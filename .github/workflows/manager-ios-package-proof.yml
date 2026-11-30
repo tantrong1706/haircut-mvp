@@ -71,7 +71,7 @@ jobs:
           info="$app/Info.plist"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$info")" = vn.haircut.manager
           binary="$app/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$info")"
-          xcrun lipo -verify_arch arm64 "$binary"
+          xcrun lipo "$binary" -verify_arch arm64
           xcrun vtool -show-build "$binary" | grep -E 'platform[[:space:]]+IOS[[:space:]]*$'
           cmp ios/App/App/GoogleService-Info.plist "$app/GoogleService-Info.plist"
           test -f "$app/public/index.html"
