@@ -36,7 +36,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>HAIRCUT Manager dùng camera để quét mã quà của khách.</string>
+	<string>HAIRCUT Manager dùng camera để quét mã quà và chụp ảnh kiểu tóc khi khách đã đồng ý.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>HAIRCUT Manager dùng Face ID để bảo vệ dữ liệu vận hành salon.</string>
 	<key>UILaunchStoryboardName</key>
