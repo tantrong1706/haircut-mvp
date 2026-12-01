@@ -2,6 +2,8 @@
 
 Các tài liệu bắt đầu nên đọc:
 
+- [Mục tiêu hoàn thiện CH Hair và ledger bằng chứng](goal/LEDGER.md)
+
 - [Tổng hợp toàn dự án và Admin mới](PROJECT_OVERVIEW.md)
 - [Trạng thái source và bản đang phục vụ](RELEASE_STATUS.md)
 - [Luồng sản phẩm hiện tại](PRODUCT_SPEC.md)
