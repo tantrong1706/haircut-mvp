@@ -115,6 +115,11 @@ export const MANAGER_FEATURE_PLACEMENTS: readonly ManagerFeaturePlacement[] = [
   { id: "staff.personal_deletion", staff: { tab: "account", taps: 2 } },
   { id: "staff.sign_out", staff: { tab: "account", taps: 1 } },
   {
+    id: "shared.free_wheel",
+    owner: { tab: "today", taps: 1 },
+    staff: { tab: "queue", taps: 1 },
+  },
+  {
     id: "shared.authentication",
     owner: { tab: "settings", taps: 1 },
     staff: { tab: "account", taps: 1 },

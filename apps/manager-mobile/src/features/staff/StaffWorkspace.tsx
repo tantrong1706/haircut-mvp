@@ -189,6 +189,7 @@ export function StaffWorkspace({ currentUser }: { currentUser: AppUser }) {
       salonName={salonName || "Salon của bạn"}
       branchName={branchName}
       activeStaffTab={activeTab}
+      hideFreeWheel={Boolean(selectedSession)}
       onStaffTabChange={setActiveTab}
       badgeCounts={{ queue: waitingCount, active: activeCount, history: pendingCount }}
     >

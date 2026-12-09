@@ -84,6 +84,7 @@ const REQUIRED_STAFF_FEATURES = [
 ] as const;
 
 const REQUIRED_SHARED_FEATURES = [
+  "shared.free_wheel",
   "shared.authentication",
   "shared.offline",
   "shared.app_check",

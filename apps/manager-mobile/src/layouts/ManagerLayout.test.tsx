@@ -35,7 +35,7 @@ describe("ManagerLayout accessibility", () => {
     );
 
     expect(html).toContain('aria-label="Điều hướng chính"');
-    expect((html.match(/<button/g) || []).length).toBe(5);
+    expect((html.split("<nav")[1].match(/<button/g) || []).length).toBe(5);
     expect((html.match(/aria-current="page"/g) || []).length).toBe(1);
     expect(html).toContain("Hôm nay");
     expect(html).toContain("Cài đặt");
@@ -70,7 +70,7 @@ describe("ManagerLayout accessibility", () => {
       </ManagerLayout>,
     );
 
-    expect((html.match(/<button/g) || []).length).toBe(5);
+    expect((html.split("<nav")[1].match(/<button/g) || []).length).toBe(5);
     for (const label of ["Hàng chờ", "Đang làm", "Điểm và quà", "Lịch sử", "Tài khoản"]) {
       expect(html).toContain(label);
     }

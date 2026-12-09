@@ -142,3 +142,10 @@ Các chức năng đổi quà/quét mã là `ROLE_GATED`. Duyệt điểm, ảnh
 - Số chức năng mới chỉ có UI/trạng thái quyền: **1**
 - Business rule bị thay đổi: **Không**
 - Backend schema bị thay đổi: **Không**
+
+## Tiện ích Vòng quay tự do (chưa phát hành)
+
+- Chủ: thẻ ngay dưới tên salon tại tab Hôm nay. Thợ: thẻ cùng vị trí tại tab Hàng chờ.
+- Nhập và lưu 2–16 lựa chọn; mỗi lựa chọn có cơ hội bằng nhau. Có thể quay lại nhiều lần.
+- Danh sách lưu trên thiết bị, riêng theo salon và tài khoản. Không gửi nội dung hoặc kết quả lên Firebase.
+- Tách biệt với vòng quay tích điểm của khách và không ghi lượt khách, điểm hay quà.

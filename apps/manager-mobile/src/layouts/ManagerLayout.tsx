@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { BrandMark } from "../components/BrandMark";
+import { FreeWheelShortcut } from "../features/free-wheel/FreeWheel";
+import { freeWheelStorageKey } from "../features/free-wheel/freeWheel";
 import type {
   OwnerPrimaryTab,
   StaffPrimaryTab,
@@ -50,6 +52,7 @@ export function ManagerLayout({
   onOwnerTabChange,
   onStaffTabChange,
   badgeCounts,
+  hideFreeWheel = false,
   children,
 }: {
   user: AppUser;
@@ -60,10 +63,13 @@ export function ManagerLayout({
   onOwnerTabChange?: (tab: OwnerPrimaryTab) => void;
   onStaffTabChange?: (tab: StaffPrimaryTab) => void;
   badgeCounts?: Partial<Record<OwnerPrimaryTab | StaffPrimaryTab, number>>;
+  hideFreeWheel?: boolean;
   children: ReactNode;
 }) {
   const isOwner = user.role === "owner";
   const tabs = isOwner ? OWNER_PRIMARY_TABS : STAFF_PRIMARY_TABS;
+  const onHome = isOwner ? activeOwnerTab === "today" : activeStaffTab === "queue";
+  const wheelKey = freeWheelStorageKey(user.salonId, user.uid);
 
   return (
     <div className="manager-app-shell">
@@ -82,7 +88,10 @@ export function ManagerLayout({
         </span>
       </header>
 
-      <main className="manager-main">{children}</main>
+      <main className="manager-main">
+        {onHome && !hideFreeWheel ? <FreeWheelShortcut key={wheelKey} storageKey={wheelKey} /> : null}
+        {children}
+      </main>
 
       <nav className="manager-bottom-nav" aria-label="Điều hướng chính">
         {tabs.map((tab) => {
