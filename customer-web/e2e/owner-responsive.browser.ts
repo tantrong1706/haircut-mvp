@@ -8,13 +8,16 @@ test.beforeEach(async ({ page }) => {
   });
   await page.goto("/e2e/fixtures/owner-responsive.html", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: "CH Hair Studio" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Làm mới", exact: true })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Quay ngay", exact: true })).toBeEnabled();
 });
 
 test("owner spins for fun and finds an existing customer with three digits", async ({ page }) => {
   const wheel = page.getByRole("region", { name: "Vòng quay tự do" });
   await expect(wheel).toBeInViewport();
-  await expect(page.getByRole("button", { name: "Thêm khách trực tiếp" })).toBeInViewport();
+  await expect(wheel).toHaveCount(1);
+  await expect(wheel.getByRole("button")).toHaveCount(1);
+  await expect(page.locator(".owner-branch-filter, .manual-customer, .overview-panel")).toHaveCount(0);
+  await expect(wheel.getByRole("button")).toBeInViewport({ ratio: 1 });
   await wheel.getByRole("button", { name: "Quay ngay" }).click();
   await expect(wheel.getByText(/^Ô [1-6]$/)).toBeVisible();
   await page.getByRole("button", { name: "Khách hàng", exact: true }).click();
@@ -212,6 +215,9 @@ test("settings shows three choices and opens only the requested controls", async
 });
 
 test("daily numbers have readable labels and quick actions precede retention", async ({ page }) => {
+  await page.getByRole("button", { name: "Duyệt điểm", exact: true }).click();
+  await page.getByRole("button", { name: "Báo cáo salon" }).click();
+  await expect(page.getByRole("button", { name: "Làm mới", exact: true })).toBeEnabled();
   const sizes = await page
     .locator(".overview-metric > span")
     .evaluateAll((nodes) => nodes.map((node) => parseFloat(getComputedStyle(node).fontSize)));

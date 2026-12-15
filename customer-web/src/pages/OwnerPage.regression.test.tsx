@@ -119,7 +119,7 @@ const request: PointRequest = {
 async function openPage() {
   const view = render(<OwnerPage currentUser={owner} />);
   await screen.findByRole("heading", { name: "Salon mẫu" });
-  await waitFor(() => expect(screen.getByRole("button", { name: "Làm mới" })).toBeEnabled());
+  await screen.findByRole("region", { name: "Vòng quay tự do" });
   return view;
 }
 async function openTab(name: string) {
@@ -168,11 +168,22 @@ describe("OwnerPage behavior before extraction", () => {
     );
   });
 
-  it("offers a separate free spin and direct intake on the owner overview", async () => {
+  it("keeps only the free wheel in overview and opens reports from approvals", async () => {
     await openPage();
     const user = userEvent.setup();
     const wheel = screen.getByRole("region", { name: "Vòng quay tự do" });
+    expect(within(wheel).getAllByRole("button")).toHaveLength(1);
     expect(within(wheel).getByRole("button", { name: "Quay ngay" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "Thêm khách trực tiếp" })).toBeNull();
+    expect(screen.queryByLabelText("Chi nhánh đang xem")).toBeNull();
+    expect(screen.queryByText("Khách hôm nay")).toBeNull();
+    expect(screen.queryByRole("region", { name: "Thao tác nhanh" })).toBeNull();
+    expect(mocks.overview).not.toHaveBeenCalled();
+    await openTab("Duyệt điểm");
+    await user.click(screen.getByRole("button", { name: "Báo cáo salon" }));
+    expect(await screen.findByText("Khách hôm nay")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Báo cáo salon" }));
+    expect(screen.queryByText("Khách hôm nay")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Thêm khách trực tiếp" }));
     expect(screen.getByRole("form", { name: "Tạo lượt khách trực tiếp" })).toBeVisible();
     await openTab("Vòng quay");
@@ -375,7 +386,10 @@ describe("OwnerPage behavior before extraction", () => {
       expect.any(Function),
       expect.any(Function),
     );
-    await userEvent.setup().selectOptions(screen.getByLabelText("Chi nhánh đang xem"), "two");
+    await openTab("Duyệt điểm");
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Báo cáo salon" }));
+    await user.selectOptions(screen.getByLabelText("Chi nhánh đang xem"), "two");
     expect(mocks.unsubscribe).toHaveBeenCalledOnce();
     expect(mocks.subscribe).toHaveBeenLastCalledWith(
       "salon-fixture",
