@@ -29,6 +29,7 @@ const mocks = vi.hoisted(() => ({
   adjustPoints: vi.fn(),
   searchCustomers: vi.fn(),
   listGifts: vi.fn(),
+  previewSpin: vi.fn(),
 }));
 vi.mock("../services/operations", () => ({
   listenPendingPointRequests: mocks.subscribe,
@@ -37,6 +38,7 @@ vi.mock("../services/operations", () => ({
   getSalonProfile: mocks.profile,
   updateSalonProfile: mocks.updateProfile,
   searchSalonCustomers: mocks.searchCustomers,
+  previewSalonWheel: mocks.previewSpin,
   getLuckyWheelConfig: mocks.wheel,
   saveLuckyWheelConfig: mocks.saveWheel,
   approvePointRequest: mocks.approve,
@@ -172,8 +174,8 @@ describe("OwnerPage behavior before extraction", () => {
     await openPage();
     const user = userEvent.setup();
     const wheel = screen.getByRole("region", { name: "Vòng quay tự do" });
-    expect(within(wheel).getAllByRole("button")).toHaveLength(1);
-    expect(within(wheel).getByRole("button", { name: "Quay ngay" })).toBeEnabled();
+    expect(within(wheel).getByRole("textbox", { name: "Số điện thoại hoặc tên khách" })).toBeVisible();
+    expect(within(wheel).getByRole("button", { name: "Quay ngay" })).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Thêm khách trực tiếp" })).toBeNull();
     expect(screen.queryByLabelText("Chi nhánh đang xem")).toBeNull();
     expect(screen.queryByText("Khách hôm nay")).toBeNull();
@@ -559,13 +561,19 @@ describe("OwnerPage behavior before extraction", () => {
     const config = structuredClone(defaultLuckyWheelConfig);
     config.slots.forEach((slot, index) => { slot.active = index === 1; });
     mocks.wheel.mockResolvedValue(config);
+    mocks.searchCustomers.mockResolvedValue({customers:[{id:"customer",name:"Lan",phoneLast3:"007",points:5}],nextCursor:null});
+    const checked = {points:5,requiredPoints:5,configVersion:1,slots:[config.slots[1]],selectedSlotId:null};
+    mocks.previewSpin.mockResolvedValueOnce(checked).mockResolvedValueOnce({...checked,selectedSlotId:config.slots[1].slotId});
     vi.stubGlobal("matchMedia", () => ({ matches: true }));
     await openPage();
     const wheel = screen.getByRole("region", { name: "Vòng quay tự do" });
     expect(within(wheel).queryByText(config.slots[0].label)).toBeNull();
     expect(within(wheel).getByText(config.slots[1].label)).toBeVisible();
-    await userEvent.setup().click(within(wheel).getByRole("button", { name: "Quay ngay" }));
-    expect(within(wheel).getByRole("status")).toHaveTextContent(config.slots[1].label);
+    const user=userEvent.setup();
+    await user.type(within(wheel).getByRole("textbox"),"0900000007{Enter}");
+    await user.click(await within(wheel).findByRole("button",{name:/Lan/}));
+    await user.click(within(wheel).getByRole("button", { name: "Quay ngay" }));
+    expect(await within(wheel).findByText(/Quay thử:/)).toHaveTextContent(config.slots[1].label);
     expect(mocks.saveWheel).not.toHaveBeenCalled();
     expect(mocks.approve).not.toHaveBeenCalled();
     expect(mocks.overview).not.toHaveBeenCalled();
