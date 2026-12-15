@@ -534,6 +534,9 @@ describe("OwnerPage behavior before extraction", () => {
     await user.clear(screen.getByLabelText("Tên ô 1"));
     await user.type(screen.getByLabelText("Tên ô 1"), "Quà mẫu");
     await openTab("Tổng quan");
+    const preview = screen.getByRole("region", { name: "Vòng quay tự do" });
+    expect(within(preview).getByText(defaultLuckyWheelConfig.slots[0].label)).toBeVisible();
+    expect(within(preview).queryByText("Quà mẫu")).toBeNull();
     await openTab("Vòng quay");
     expect(screen.getByLabelText("Tên ô 1")).toHaveValue("Quà mẫu");
     await user.click(screen.getByRole("button", { name: "Lưu vòng quay" }));
@@ -548,6 +551,24 @@ describe("OwnerPage behavior before extraction", () => {
       ...expected,
       configVersion: 9,
     });
+    await openTab("Tổng quan");
+    expect(within(screen.getByRole("region", { name: "Vòng quay tự do" })).getByText("Quà mẫu")).toBeVisible();
+  });
+
+  it("previews only enabled salon gifts and never awards a real reward", async () => {
+    const config = structuredClone(defaultLuckyWheelConfig);
+    config.slots.forEach((slot, index) => { slot.active = index === 1; });
+    mocks.wheel.mockResolvedValue(config);
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    await openPage();
+    const wheel = screen.getByRole("region", { name: "Vòng quay tự do" });
+    expect(within(wheel).queryByText(config.slots[0].label)).toBeNull();
+    expect(within(wheel).getByText(config.slots[1].label)).toBeVisible();
+    await userEvent.setup().click(within(wheel).getByRole("button", { name: "Quay ngay" }));
+    expect(within(wheel).getByRole("status")).toHaveTextContent(config.slots[1].label);
+    expect(mocks.saveWheel).not.toHaveBeenCalled();
+    expect(mocks.approve).not.toHaveBeenCalled();
+    expect(mocks.overview).not.toHaveBeenCalled();
   });
 
   it("keeps wheel drafts and existing error text when saving fails", async () => {
