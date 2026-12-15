@@ -85,6 +85,16 @@ const waitingSession: StaffSession = {
 let sessionsForTest: StaffSession[] = [waitingSession];
 
 describe("StaffPage", () => {
+  it("offers a free spin next to direct intake and masks pending phone numbers", async () => {
+    render(<StaffPage currentUser={{uid:"staff-a",salonId:"salon-a",name:"Nam",avatarUrl:"",
+      role:"staff",isActive:true,branchId:"branch-a",branchIds:["branch-a"]}} />);
+    expect(await screen.findByRole("button", {name:"Thêm khách trực tiếp"})).toBeVisible();
+    expect(screen.getByRole("region", {name:"Vòng quay tự do"})).toBeVisible();
+    expect(screen.getByText("••• 789")).toBeVisible();
+    expect(screen.queryByText(/6789/)).not.toBeInTheDocument();
+    expect(mocks.createManualCustomer).not.toHaveBeenCalled();
+  });
+
   it("keeps a response-first manual visit selected while its listener is delayed", async () => {
     const actor = userEvent.setup();
     mocks.createManualCustomer.mockResolvedValue({ customerId: "manual-customer", sessionId: "manual-delayed" });

@@ -168,6 +168,18 @@ describe("OwnerPage behavior before extraction", () => {
     );
   });
 
+  it("offers a separate free spin and direct intake on the owner overview", async () => {
+    await openPage();
+    const user = userEvent.setup();
+    const wheel = screen.getByRole("region", { name: "Vòng quay tự do" });
+    expect(within(wheel).getByRole("button", { name: "Quay ngay" })).toBeEnabled();
+    await user.click(screen.getByRole("button", { name: "Thêm khách trực tiếp" }));
+    expect(screen.getByRole("form", { name: "Tạo lượt khách trực tiếp" })).toBeVisible();
+    await openTab("Vòng quay");
+    expect(screen.queryByRole("region", { name: "Vòng quay tự do" })).not.toBeInTheDocument();
+    expect(mocks.saveWheel).not.toHaveBeenCalled();
+  });
+
   it("lets the owner confirm a manual subtraction with a reason, without changing visit history", async () => {
     mocks.directory.mockResolvedValue({
       customers: [
@@ -225,8 +237,8 @@ describe("OwnerPage behavior before extraction", () => {
     await openPage();
     await openTab("Khách hàng");
     const user = userEvent.setup();
-    const search = screen.getByRole("textbox", { name: "Tìm khách theo tên hoặc 4 số cuối" });
-    await user.type(search, "12 34");
+    const search = screen.getByRole("textbox", { name: "Tìm khách theo tên hoặc 3 số cuối" });
+    await user.type(search, "2 34");
     await user.click(screen.getByRole("button", { name: /^Tìm$/u }));
     await user.click(await screen.findByRole("button", { name: "Xem quà có thể dùng" }));
     expect(await screen.findByText("Không có quà dùng được tại chi nhánh này.")).toBeVisible();

@@ -250,6 +250,39 @@ describe("adversarial tenant access", () => {
   });
 
   describe("searchSalonCustomers", () => {
+    it("paginates the last three digits across prefixes without crossing salons", async () => {
+      const ids = ["0", "2", "4", "5", "6", "9"];
+      await Promise.all(
+        ids.map((digit) =>
+          db.doc(`customers/short-${digit}`).set({
+            salonId: SALON_A,
+            name: "Lan",
+            phoneLast4: `${digit}007`,
+          }),
+        ),
+      );
+      await db.doc("customers/customer-b1").update({ phoneLast4: "5007" });
+      const input = { salonId: SALON_A, branchId: BRANCH_A1, term: "007", pageSize: 5 };
+      for (const uid of ["owner-a", "staff-a1"]) {
+        const first = await searchSalonCustomers.run(requestFor(uid, input));
+        expect(first.nextCursor).toBe("short-6");
+        const last = await searchSalonCustomers.run(
+          requestFor(uid, { ...input, cursor: first.nextCursor }),
+        );
+        expect([...first.customers, ...last.customers].map((row) => row.id)).toEqual(
+          ids.map((id) => `short-${id}`),
+        );
+        expect(last.nextCursor).toBeNull();
+        expect(first.customers[0]).not.toHaveProperty("phone");
+      }
+      await expect(
+        searchSalonCustomers.run(requestFor("staff-a1", { ...input, branchId: BRANCH_A2 })),
+      ).rejects.toMatchObject({ code: "permission-denied" });
+      await expect(
+        searchSalonCustomers.run(requestFor("owner-a", { ...input, term: "07" })),
+      ).rejects.toMatchObject({ code: "invalid-argument" });
+    });
+
     it("allows an owner to search customers in the authenticated salon", async () => {
       const result = await searchSalonCustomers.run(
         requestFor("owner-a", { salonId: SALON_A, term: "1111" }),

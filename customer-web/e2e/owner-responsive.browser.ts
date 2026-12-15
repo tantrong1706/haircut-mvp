@@ -309,7 +309,7 @@ test("directory offers points with an explicit customer and branch confirmation,
     .click();
   await page.getByRole("button", { name: "Tích điểm cho Khách mẫu trong danh bạ" }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("******5678");
+  await expect(dialog).toContainText("••• 678");
   await expect(dialog).toContainText("Chi nhánh Nguyễn Văn Linh");
   await page.getByRole("button", { name: "Hủy", exact: true }).click();
   await expect(dialog).not.toBeVisible();
