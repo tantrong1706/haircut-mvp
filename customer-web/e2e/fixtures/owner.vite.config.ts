@@ -3,6 +3,8 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 export default defineConfig({
   envDir: false,
+  // The staff fixture uses different service aliases; keep Vite's optimized imports separate.
+  cacheDir: "node_modules/.vite-owner-fixture",
   optimizeDeps: { entries: ["e2e/fixtures/owner-responsive.html"] },
   plugins: [react()],
   resolve: {

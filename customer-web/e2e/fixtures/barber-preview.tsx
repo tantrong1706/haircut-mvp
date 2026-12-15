@@ -55,7 +55,9 @@ const page = new URLSearchParams(location.search).get("page") || "home";
 const isOps = page === "staff" || page === "owner";
 const screen =
   page === "staff" ? (
-    <StaffPage currentUser={{ ...user, role: "staff" }} />
+    <StaffPage
+      currentUser={{ ...user, role: "staff", canAwardPointsDirectly: true, canRedeemRewards: true }}
+    />
   ) : page === "owner" ? (
     <OwnerPage currentUser={user} />
   ) : page === "history" ? (

@@ -1021,8 +1021,8 @@ export async function searchSalonCustomers(input: {
     return { customers: [], nextCursor: null };
   }
   const phoneDigits = term.replace(/\D/g, "");
-  if (phoneDigits.length === term.replace(/\s/g, "").length && phoneDigits.length !== 4) {
-    throw new Error("Vui lòng nhập đủ 4 số cuối điện thoại");
+  if (phoneDigits.length === term.replace(/\s/g, "").length && phoneDigits.length !== 3) {
+    throw new Error("Vui lòng nhập 3 số cuối điện thoại");
   }
 
   return callFunction<

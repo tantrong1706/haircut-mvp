@@ -11,6 +11,22 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByRole("button", { name: "Làm mới", exact: true })).toBeEnabled();
 });
 
+test("owner spins for fun and finds an existing customer with three digits", async ({ page }) => {
+  const wheel = page.getByRole("region", { name: "Vòng quay tự do" });
+  await expect(wheel).toBeInViewport();
+  await expect(page.getByRole("button", { name: "Thêm khách trực tiếp" })).toBeInViewport();
+  await wheel.getByRole("button", { name: "Quay ngay" }).click();
+  await expect(wheel.getByText(/^Ô [1-6]$/)).toBeVisible();
+  await page.getByRole("button", { name: "Khách hàng", exact: true }).click();
+  const term = page.getByLabel("Tìm khách theo tên hoặc 3 số cuối");
+  await term.fill("5678");
+  await expect(page.getByRole("button", { name: "Tìm", exact: true })).toBeDisabled();
+  await term.fill("678");
+  await term.press("Enter");
+  await expect(page.getByText("SĐT: ••• 678")).toBeVisible();
+  await expect(page.getByText(/5678/)).toHaveCount(0);
+});
+
 test("owner can add a customer with only a name", async ({ page }) => {
   await page.getByRole("button", { name: "Khách hàng", exact: true }).click();
   await page.getByRole("button", { name: "Thêm khách", exact: true }).click();

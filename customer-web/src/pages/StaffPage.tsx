@@ -14,6 +14,9 @@ import { BrandLogo } from "../components/BrandLogo";
 import { ReturningCustomerPoints } from "../components/ReturningCustomerPoints";
 import { ManualCustomerForm } from "../components/ManualCustomerForm";
 import { CustomerNameEditor } from "../components/CustomerNameEditor";
+import { SalonFreeWheel } from "../features/salon/SalonFreeWheel";
+import { salonCustomerName, salonPhoneLabel } from "../features/salon/customerLabel";
+import "../styles/salon-counter.css";
 import {
   StaffSession,
   cancelServiceSession,
@@ -578,6 +581,7 @@ export function StaffPage({ currentUser }: Props) {
         </div>
       </header>
 
+      {salonId ? <SalonFreeWheel /> : null}
       {branches.length > 0 ? (
         <label className="field compact-field">
           <span>Chi nhánh hiện tại</span>
@@ -590,6 +594,21 @@ export function StaffPage({ currentUser }: Props) {
             ))}
           </select>
         </label>
+      ) : null}
+
+      {branches.some((branch) => branch.id === branchFilter) ? (
+        <ManualCustomerForm
+          mode="visit"
+          salonId={salonId}
+          branchId={branchFilter}
+          branchName={currentBranchName}
+          onCreated={(sessionId) => {
+            if (sessionId) {
+              setPendingVisit({id: sessionId, salonId, branchId: branchFilter});
+              setSelectedId(sessionId);
+            }
+          }}
+        />
       ) : null}
 
       <ReturningCustomerPoints
@@ -624,20 +643,6 @@ export function StaffPage({ currentUser }: Props) {
         ) : null}
       </div>
 
-      {branches.some((branch) => branch.id === branchFilter) ? (
-        <ManualCustomerForm
-          mode="visit"
-          salonId={salonId}
-          branchId={branchFilter}
-          branchName={currentBranchName}
-          onCreated={(sessionId) => {
-            if (sessionId) {
-              setPendingVisit({id: sessionId, salonId, branchId: branchFilter});
-              setSelectedId(sessionId);
-            }
-          }}
-        />
-      ) : null}
       <div className="ops-grid staff-workspace">
         <div className="ops-list">
           {!loaded ? (
@@ -666,7 +671,7 @@ export function StaffPage({ currentUser }: Props) {
                 onClick={() => { setPendingVisit(null); setSelectedId(session.id); }}
               >
                 <div className="ops-card-row">
-                  <span className="ops-card-title">{session.customer?.name || "Khách hàng"}</span>
+                  <span className="ops-card-title">{salonCustomerName(session.customer)}</span>
                   <span className={statusPillClass(session.status)}>
                     {session.approvalMode === "staff_confirmation"
                       ? "Chờ xác nhận"
@@ -691,7 +696,7 @@ export function StaffPage({ currentUser }: Props) {
             <div className="detail-heading">
               <div>
                 <p className="eyebrow">{selectedSession.branchName || "Chi nhánh"}</p>
-                <h2>{selectedSession.customer?.name || "Khách hàng"}</h2>
+                <h2>{salonCustomerName(selectedSession.customer)}</h2>
               </div>
               <span className="pill">{selectedSession.customer?.points ?? 0} điểm</span>
             </div>
@@ -699,7 +704,8 @@ export function StaffPage({ currentUser }: Props) {
             {canConfirmRequest && selectedSession.customer ? (
               <CustomerNameEditor key={`${salonId}:${selectedSession.id}`}
                 salonId={salonId} customerId={selectedSession.customerId}
-                customerName={selectedSession.customer.name || ""} pointRequestId={selectedSession.id}
+                customerName={selectedSession.customer.name || ""} displayName={salonCustomerName(selectedSession.customer)}
+                pointRequestId={selectedSession.id}
                 disabled={loading || photoBusy}
                 onSaved={name => setSessions(current => current.map(session =>
                   session.customerId === selectedSession.customerId && session.customer
@@ -710,9 +716,7 @@ export function StaffPage({ currentUser }: Props) {
               <div className="summary-item">
                 <span>SĐT</span>
                 <strong>
-                  {selectedSession.customer?.phoneLast4
-                    ? `******${selectedSession.customer.phoneLast4}`
-                    : "Chưa có"}
+                  {salonPhoneLabel(selectedSession.customer)}
                 </strong>
               </div>
               <div className="summary-item">
@@ -925,7 +929,7 @@ function customerLine(session: StaffSession) {
     return "Đang tải hồ sơ";
   }
 
-  const phone = customer.phoneLast4 ? `******${customer.phoneLast4}` : "Chưa có SĐT";
+  const phone = salonPhoneLabel(customer);
   return `${phone} · ${customer.points} điểm`;
 }
 

@@ -7,6 +7,7 @@ import {
 import { MAX_HAIRCUT_PHOTOS } from "../../services/customerPhotos";
 import { formatDateTime, type PointRequest } from "../../services/operations";
 import { photoItemsFor } from "../../services/pointRequestPhotos";
+import { salonCustomerName } from "../salon/customerLabel";
 import { ownerPhoneLabel } from "./ownerFormatters";
 export function ApprovalsPanel({
   requests,
@@ -52,7 +53,7 @@ export function ApprovalsPanel({
       ) : (
         requests.map((request) => (
           <article className="ops-card static-card approval-card" key={request.id}>
-            <span className="ops-card-title">{request.customer?.name || "Khách hàng"}</span>
+            <span className="ops-card-title">{salonCustomerName(request.customer)}</span>
             <span>SĐT: {request.customer ? ownerPhoneLabel(request.customer) : "Chưa có"}</span>
             <span>Thợ: {request.staffName || "Nhân viên"}</span>
             <span>Chi nhánh: {request.branchName || "Chi nhánh"}</span>
@@ -93,8 +94,8 @@ export function ApprovalsPanel({
               busy={photoBusyId === request.id}
               disabled={busyId === request.id || Boolean(photoBusyId)}
               disabledReason="Chụp hoặc chọn ảnh trước khi duyệt điểm."
-              captureLabel={`Chụp ảnh kiểu tóc cho ${request.customer?.name || "khách hàng"}`}
-              galleryLabel={`Chọn ảnh kiểu tóc cho ${request.customer?.name || "khách hàng"}`}
+              captureLabel={`Chụp ảnh kiểu tóc cho ${salonCustomerName(request.customer)}`}
+              galleryLabel={`Chọn ảnh kiểu tóc cho ${salonCustomerName(request.customer)}`}
               maxPhotos={MAX_HAIRCUT_PHOTOS}
               progress={photoBusyId === request.id ? photoProgress : undefined}
               onCancelUpload={onCancelPhotoUpload}

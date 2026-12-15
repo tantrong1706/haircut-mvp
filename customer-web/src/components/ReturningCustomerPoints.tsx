@@ -10,6 +10,12 @@ import { SalonVisitDetails } from "./SalonVisitDetails";
 import { SalonHaircutHistory } from "./SalonHaircutHistory";
 import { CustomerRewardActions } from "./CustomerRewardActions";
 import { ManualCustomerForm } from "./ManualCustomerForm";
+import {
+  matchingCustomerSuffix,
+  phoneTail,
+  salonCustomerName,
+  salonPhoneLabel,
+} from "../features/salon/customerLabel";
 
 type Props = {
   salonId: string;
@@ -59,10 +65,12 @@ function CustomerLookup({
   const trimmedTerm = term.trim();
   const digitsOnly = /^[\d\s]+$/.test(trimmedTerm);
   const lookupTerm = digitsOnly ? trimmedTerm.replace(/\s/g, "") : trimmedTerm;
-  const suffixLookup = /^\d{4}$/.test(lookupTerm);
+  const suffixLookup = /^\d{3}$/.test(lookupTerm);
   const validLookup =
     suffixLookup || (!digitsOnly && lookupTerm.length >= 2 && /\p{L}/u.test(lookupTerm));
-  const confirmedSuffix = suffixLookup ? lookupTerm : verificationDigits;
+  const confirmedSuffix = suffixLookup
+    ? (matchingCustomerSuffix(selected?.customer, lookupTerm) ?? "")
+    : verificationDigits;
   const suffixMatches =
     /^\d{4}$/.test(confirmedSuffix) && selected?.customer.phoneLast4 === confirmedSuffix;
   useEffect(
@@ -121,7 +129,7 @@ function CustomerLookup({
       });
       if (current !== revision.current) return;
       setMessage(
-        `${result.alreadyProcessed ? "Lượt này đã được ghi nhận" : `Đã cộng ${result.pointsAdded} điểm`} cho ${selected.customer.name || "khách"}. Tổng: ${result.pointsAfter} điểm.`,
+        `${result.alreadyProcessed ? "Lượt này đã được ghi nhận" : `Đã cộng ${result.pointsAdded} điểm`} cho ${salonCustomerName(selected.customer)}. Tổng: ${result.pointsAfter} điểm.`,
       );
       setCompletedCustomer({ ...selected.customer, points: result.pointsAfter });
       setSelected(null);
@@ -147,9 +155,9 @@ function CustomerLookup({
           <h2 id="returning-customer-title">
             {canRedeem
               ? canAward
-                ? "Tìm khách để tích điểm hoặc dùng quà"
-                : "Tìm khách để dùng quà"
-              : "Tích điểm không cần quét QR"}
+                ? "Tích điểm và đổi quà"
+                : "Đổi quà cho khách"
+              : "Tích điểm cho khách"}
           </h2>
         </div>
         <UserRoundCheck size={24} aria-hidden="true" />
@@ -163,17 +171,18 @@ function CustomerLookup({
         <p>Chọn chi nhánh hiện tại trước khi tìm khách.</p>
       ) : (
         <>
-          <p>Nhập tên hoặc 4 số cuối điện thoại để tìm đúng khách tại {branchName}.</p>
           <form className="button-row wrap-row" onSubmit={findCustomers}>
             <label className="field">
-              <span>Tên khách hoặc 4 số cuối điện thoại</span>
+              <span>Tên khách hoặc 3 số cuối điện thoại</span>
               <input
+                name="customerLookup"
+                enterKeyHint="search"
                 value={term}
                 inputMode="text"
                 autoComplete="off"
                 maxLength={80}
                 disabled={busy}
-                placeholder="Ví dụ: Anh Bình hoặc 5678"
+                placeholder="Tên hoặc 3 số cuối…"
                 onChange={(event) => {
                   revision.current += 1;
                   setTerm(event.target.value);
@@ -195,12 +204,12 @@ function CustomerLookup({
               disabled={busy || searching || !validLookup}
             >
               <Search size={18} aria-hidden="true" />
-              {searching ? "Đang tìm..." : "Tìm khách"}
+              <span>{searching ? "Đang tìm…" : "Tìm khách"}</span>
             </button>
           </form>
-          {customers.length > 1 ? (
+          {customers.length > 1 || nextCursor ? (
             <p>
-              {suffixLookup ? "Nhiều khách trùng 4 số cuối." : "Nhiều khách khớp tên."} Hãy hỏi tên
+              {suffixLookup ? "Nhiều khách trùng 3 số cuối." : "Nhiều khách khớp tên."} Hãy hỏi tên
               và chọn đúng người; nếu vẫn chưa phân biệt được, dùng QR của salon.
             </p>
           ) : null}
@@ -215,16 +224,16 @@ function CustomerLookup({
                 className={`ops-card${selected?.customer.id === customer.id ? " active" : ""}`}
                 disabled={busy || searching}
                 aria-pressed={selected?.customer.id === customer.id}
-                aria-label={`Chọn ${customer.name || "Khách hàng"}, đuôi ${customer.phoneLast4}, ${customer.points} điểm`}
+                aria-label={`Chọn ${salonCustomerName(customer)}, đuôi ${phoneTail(customer) || "chưa có"}, ${customer.points} điểm`}
                 onClick={() => {
                   setSelected({ customer, operationId: crypto.randomUUID() });
                   setVerificationDigits("");
                   setError("");
                 }}
               >
-                <strong>{customer.name || "Khách hàng"}</strong>
+                <strong>{salonCustomerName(customer)}</strong>
                 <span>
-                  ******{customer.phoneLast4} · {customer.points} điểm
+                  {salonPhoneLabel(customer)} · {customer.points} điểm
                 </span>
                 {customer.lastVisitAtMs ? (
                   <small>
@@ -248,7 +257,7 @@ function CustomerLookup({
             <div className="service-state-card">
               <div>
                 <strong>
-                  {selected.customer.name || "Khách hàng"} · ******{selected.customer.phoneLast4}
+                  {salonCustomerName(selected.customer)} · {salonPhoneLabel(selected.customer)}
                 </strong>
                 {canAward ? <p>Xác nhận khách đã sử dụng dịch vụ tại {branchName}.</p> : null}
                 {canAward ? (
@@ -294,7 +303,7 @@ function CustomerLookup({
                     branchId={branchId}
                     branchName={branchName}
                     customerId={selected.customer.id}
-                    customerName={selected.customer.name}
+                    customerName={salonCustomerName(selected.customer)}
                     verifiedPhoneLast4={confirmedSuffix}
                     disabled={busy || searching}
                   />
@@ -317,7 +326,7 @@ function CustomerLookup({
       {completedCustomer ? (
         <div className="service-state-card">
           <strong>
-            {completedCustomer.name || "Khách hàng"} · {completedCustomer.points} điểm
+            {salonCustomerName(completedCustomer)} · {completedCustomer.points} điểm
           </strong>
           <SalonVisitDetails salonId={salonId} customerId={completedCustomer.id} />
         </div>

@@ -6794,16 +6794,23 @@ export const searchSalonCustomers = onCall(functionOptions, async (request) => {
 
   const phoneDigits = term.replace(/\D/g, "");
   const isPhoneSearch = !directory && phoneDigits.length === term.replace(/\s/g, "").length;
-  if (isPhoneSearch && phoneDigits.length !== 4) {
-    throw new HttpsError("invalid-argument", "Vui lòng nhập đủ 4 số cuối điện thoại");
+  if (isPhoneSearch && phoneDigits.length !== 3 && phoneDigits.length !== 4) {
+    throw new HttpsError("invalid-argument", "Vui lòng nhập 3 số cuối điện thoại");
   }
 
   const tenantCustomers = db.collection("customers").where("salonId", "==", salonId);
-  let customersQuery = (
-    directory ? tenantCustomers : isPhoneSearch
-      ? tenantCustomers.where("phoneLast4", "==", phoneDigits)
-      : tenantCustomers.where("namePrefixes", "array-contains", normalizedTerm)
-  ).orderBy(FieldPath.documentId());
+  // Reuse the salon + phoneLast4 index without scanning or rewriting existing profiles.
+  const shortLookup = isPhoneSearch && phoneDigits.length === 3;
+  let customersQuery = tenantCustomers;
+  if (shortLookup) {
+    const suffixes = Array.from({ length: 10 }, (_, digit) => `${digit}${phoneDigits}`);
+    customersQuery = tenantCustomers.where("phoneLast4", "in", suffixes);
+  } else if (isPhoneSearch) {
+    customersQuery = tenantCustomers.where("phoneLast4", "==", phoneDigits);
+  } else if (!directory) {
+    customersQuery = tenantCustomers.where("namePrefixes", "array-contains", normalizedTerm);
+  }
+  customersQuery = customersQuery.orderBy(FieldPath.documentId());
 
   if (cursor) {
     const cursorSnap = await db.collection("customers").doc(cursor).get();
@@ -6821,7 +6828,7 @@ export const searchSalonCustomers = onCall(functionOptions, async (request) => {
     return {
       id: doc.id,
       name: String(data.name ?? ""),
-      ...(user.role === "owner" ? { phone: String(data.phone ?? "") } : {}),
+      ...(user.role === "owner" && !shortLookup ? { phone: String(data.phone ?? "") } : {}),
       phoneLast4: String(data.phoneLast4 ?? ""),
       points: Number(data.points ?? 0),
       allowPhoto: Boolean(data.allowPhoto),

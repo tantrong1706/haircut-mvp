@@ -86,7 +86,13 @@ export const listenStaffProfiles = (_salon: string, next: (items: unknown[]) => 
   next([]);
   return () => undefined;
 };
-export const searchSalonCustomers = async () => ({ customers: [], nextCursor: null });
+export const searchSalonCustomers = async ({ term }: { term: string }) => {
+  const { customers } = await listSalonCustomerDirectory();
+  return {
+    customers: customers.filter((customer) => customer.phoneLast4.endsWith(term)),
+    nextCursor: null,
+  };
+};
 const fixtureReward = { id: "fixture-reward", rewardName: "Gội đầu kiểm thử", expiresAtMs: null };
 export const listRedeemableCustomerRewards = async (input: {
   customerId: string;

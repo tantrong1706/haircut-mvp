@@ -1,0 +1,540 @@
+/* Owner and staff only. The guest wheel remains server-backed and uses its own styles. */
+.app-shell .ops-page .salon-free-wheel {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(110px, 35vw, 168px);
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: clamp(15px, 4vw, 23px);
+  border-radius: 17px;
+  border: 1px solid #584537;
+  background: #211b17;
+  color: #fffaf3;
+}
+.salon-free-wheel .salon-dial-studio,
+.salon-free-wheel::before {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 45% 58%;
+}
+.salon-free-wheel::before {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    #120f0dee,
+    rgba(24, 16, 10, 0.65) 45%,
+    rgba(22, 17, 13, 0.1) 83%
+  );
+}
+.salon-free-wheel-visual {
+  grid-area: 1/2;
+  width: 100%;
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(
+    145deg,
+    #ac7839 1%,
+    #fff0bf 23%,
+    #d8a456 45%,
+    #87522d 70%,
+    #f5dca6 95%
+  );
+  box-shadow:
+    0 3px 0 #7a4d22,
+    0 11px 19px #0009,
+    inset 0 0 0 1px #f8dfaa;
+}
+.salon-dial-rim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+.salon-free-wheel-disc {
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  background:
+    repeating-conic-gradient(from -30deg, #e8c887 0deg 1deg, transparent 1deg 60deg),
+    repeating-conic-gradient(from -30deg, #fae7bc 0deg 60deg, #a63b26 60deg 120deg);
+  box-shadow: inset 0 0 7px #1f180c60;
+  transition: transform 1700ms cubic-bezier(0.16, 0.7, 0.2, 1);
+}
+.salon-free-wheel-disc > span {
+  position: absolute;
+  color: #542419;
+  font-size: clamp(15px, 4.5vw, 20px);
+  font-weight: 700;
+  line-height: 1;
+  transition: inherit;
+}
+.salon-free-wheel-disc > span:nth-child(even) {
+  color: #fff3d9;
+}
+.salon-free-wheel-pointer {
+  position: absolute;
+  z-index: 1;
+  width: 15.5%;
+  top: -4.5%;
+  filter: drop-shadow(0 2px 1px #33211755);
+}
+.salon-free-wheel-hub {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #30241e;
+  color: #ffe0a3;
+  border: 2px solid #ffdb9a;
+  box-shadow:
+    0 2px 4px #21140e75,
+    0 0 0 1px #765226;
+}
+.salon-free-wheel-hub svg {
+  width: 57%;
+  height: auto;
+  stroke-width: 1.7;
+}
+.salon-free-wheel-copy {
+  grid-area: 1/1;
+}
+.app-shell .ops-page .salon-free-wheel-copy h2 {
+  margin: 0;
+  font-size: clamp(20px, 5.7vw, 30px);
+  line-height: 1.22;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  color: #fffaf3;
+}
+.salon-free-wheel-result {
+  margin: 6px 0 13px;
+  color: #f4eade;
+  font-size: 13px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.salon-free-wheel-result > span:first-child {
+  margin-right: 8px;
+  color: #ffda9d;
+  font-weight: 700;
+}
+.salon-spin-prefix {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.app-shell .ops-page .salon-spin-action {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 22px;
+  color: #3c2113;
+  background: #f2ce94;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.salon-spin-action svg {
+  width: 17px;
+  height: 17px;
+}
+.app-shell .ops-page .salon-spin-action:hover {
+  background: #ffe1b1;
+}
+.app-shell .ops-page .salon-spin-action:disabled {
+  opacity: 0.85;
+  cursor: progress;
+}
+.app-shell .ops-page .salon-spin-action:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+.app-shell .ops-page:has(.salon-free-wheel) > .manual-customer > button {
+  background: var(--action);
+  color: #fff;
+  border: 1px solid transparent;
+  width: 100%;
+  font-size: 16px;
+  min-height: 50px;
+  font-weight: 600;
+}
+.app-shell .ops-page:has(.salon-free-wheel) > .manual-customer > button:hover {
+  background: #9b3323;
+}
+.app-shell .ops-page:has(.salon-free-wheel) > .manual-customer > button[aria-expanded="true"] {
+  background: var(--paper-soft);
+  border-color: var(--line);
+}
+.app-shell .ops-page > .manual-customer > div[hidden] {
+  display: none;
+}
+.app-shell .ops-page:has(.salon-free-wheel) > .manual-customer {
+  gap: 0;
+}
+.app-shell .ops-page:has(.salon-free-wheel) > .manual-customer > :not(button, [hidden]) {
+  margin-top: 12px;
+  width: 100%;
+}
+.app-shell .ops-page:has(.salon-free-wheel) > :is(.owner-branch-filter, .compact-field) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  max-width: none;
+}
+.app-shell .ops-page:has(.salon-free-wheel) > :is(.owner-branch-filter, .compact-field) > span {
+  flex: 0 0 auto;
+  font-size: 13px;
+  color: var(--muted);
+}
+.app-shell .ops-page:has(.salon-free-wheel) > :is(.owner-branch-filter, .compact-field) select {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding-block: 9px;
+}
+.app-shell .ops-page:has(.salon-free-wheel) .returning-customer-panel :is(h2, p) {
+  margin-block: 0;
+}
+.app-shell .ops-page:has(.salon-free-wheel) .returning-customer-panel h2 {
+  font-size: 18px;
+  line-height: 1.4;
+}
+.app-shell .ops-page:has(.salon-free-wheel) .returning-customer-panel > form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+.app-shell .ops-page:has(.salon-free-wheel) .returning-customer-panel > form label {
+  min-width: 0;
+  gap: 6px;
+}
+.app-shell .ops-page:has(.salon-free-wheel) .returning-customer-panel > form button {
+  min-height: 48px;
+  min-width: 48px;
+  white-space: nowrap;
+  margin: 0;
+}
+.app-shell .ops-page:has(.salon-free-wheel) .returning-customer-panel > form input {
+  min-width: 0;
+  height: 48px;
+  font-size: 16px;
+}
+.app-shell .ops-page:has(.salon-free-wheel) .returning-customer-panel > form input::placeholder {
+  font-size: 14px;
+  color: var(--muted);
+}
+.app-shell .ops-page:has(.salon-free-wheel) .returning-customer-results:empty {
+  display: none;
+}
+.app-shell .ops-page:has(.salon-free-wheel) .compact-metrics .metric-card {
+  padding: 9px 0;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  gap: 5px;
+}
+.app-shell .ops-page:has(.salon-free-wheel) .compact-metrics .metric-card svg {
+  display: none;
+}
+.app-shell .ops-page:has(.salon-free-wheel) .compact-metrics .metric-card strong {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.app-shell .ops-page:has(.salon-free-wheel) .compact-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 0 20px;
+}
+@media (max-width: 759px) {
+  .app-shell .wide-main:has(.salon-free-wheel) {
+    padding-top: calc(10px + env(safe-area-inset-top));
+    padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right));
+  }
+  .app-shell .wide-main:has(.salon-free-wheel) .auth-bar {
+    min-height: 44px;
+    margin: 0 0 10px;
+    padding: 0;
+    gap: 8px;
+    background: none;
+    border: 0;
+  }
+  .app-shell .wide-main:has(.salon-free-wheel) .auth-bar > span {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12px;
+  }
+  .app-shell .wide-main:has(.salon-free-wheel) .auth-bar button {
+    min-height: 44px;
+    flex: none;
+    padding-inline: 10px;
+  }
+  .app-shell .ops-page:has(.salon-free-wheel) {
+    gap: 12px;
+  }
+  .app-shell .ops-page:has(.salon-free-wheel) > .ops-topbar {
+    min-height: 0;
+    padding: 0 0 10px;
+    gap: 8px;
+    align-items: center;
+  }
+  .app-shell .ops-page:has(.salon-free-wheel) > .ops-topbar > .brand-mark {
+    display: none;
+  }
+  .app-shell .ops-page:has(.salon-free-wheel) > .ops-topbar h1 {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.34;
+    overflow-wrap: anywhere;
+  }
+  .app-shell .ops-page:has(.salon-free-wheel) > .owner-topbar > div > span {
+    display: none;
+  }
+  .app-shell .ops-page:has(.salon-free-wheel) > .owner-tabs {
+    position: static;
+    gap: 2px;
+    padding: 3px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .app-shell .ops-page:has(.salon-free-wheel) > .owner-tabs button {
+    font-size: 12px;
+    min-height: 46px;
+    padding: 4px 0;
+    gap: 3px;
+  }
+  .app-shell .ops-page:has(.salon-free-wheel) > .owner-tabs svg {
+    height: 16px;
+    width: 16px;
+  }
+  .app-shell .owner-page:has(.salon-free-wheel) .owner-next-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .app-shell .owner-page:has(.salon-free-wheel) .owner-next-actions button {
+    flex-direction: column;
+    min-height: 84px;
+    padding: 9px 3px;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+  }
+  .app-shell .owner-page:has(.salon-free-wheel) .owner-next-actions :is(strong, small) {
+    display: block;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .app-shell .owner-page:has(.salon-free-wheel) .owner-next-actions small {
+    color: var(--muted);
+    font-size: 11px;
+  }
+}
+@media (max-width: 380px) {
+  .app-shell .ops-page .salon-free-wheel {
+    grid-template-columns: minmax(0, 1fr) 106px;
+    padding: 13px;
+    gap: 6px;
+  }
+  .app-shell .ops-page:has(.salon-free-wheel) > .owner-tabs button {
+    font-size: 11px;
+  }
+  .app-shell .ops-page:has(.salon-free-wheel) > :is(.owner-branch-filter, .compact-field) > span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}
+@media (min-width: 900px) {
+  .app-shell .ops-page:has(.salon-free-wheel) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 16px 26px;
+    align-items: start;
+  }
+  .app-shell .ops-page:has(.salon-free-wheel) > * {
+    grid-column: 1/-1;
+    min-width: 0;
+  }
+  .app-shell .ops-page:has(.salon-free-wheel) > .salon-free-wheel {
+    grid-column: 1;
+    grid-row: span 2;
+    align-self: stretch;
+  }
+  .app-shell
+    .ops-page:has(.salon-free-wheel)
+    > :is(.owner-branch-filter, .compact-field, .manual-customer) {
+    grid-column: 2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .salon-free-wheel-disc,
+  .salon-free-wheel-disc > span {
+    transition: none;
+  }
+}
+
+.app-shell .owner-page:has(.salon-free-wheel) .overview-panel {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  gap: 16px;
+}
+.app-shell .owner-page:has(.salon-free-wheel) .overview-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+  row-gap: 0;
+  border-block: 1px solid var(--line);
+}
+.app-shell .owner-page:has(.salon-free-wheel) .overview-grid .overview-metric {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-column: auto;
+  gap: 8px;
+  align-items: center;
+  align-content: center;
+  padding: 12px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  min-height: 56px;
+}
+.app-shell .owner-page:has(.salon-free-wheel) .overview-metric svg {
+  display: none;
+}
+.app-shell .owner-page:has(.salon-free-wheel) .overview-metric strong {
+  grid-area: 1/2;
+  color: var(--ink);
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.app-shell .owner-page:has(.salon-free-wheel) .owner-next-actions button {
+  align-items: center;
+  justify-content: center;
+}
+.app-shell .owner-page:has(.salon-free-wheel) .owner-next-actions button > svg {
+  align-self: center;
+}
+.app-shell .owner-page:has(.salon-free-wheel) .owner-next-actions button:first-child {
+  background: #392720;
+  border-color: #694235;
+}
+.app-shell .owner-page:has(.salon-free-wheel) .owner-next-actions button:hover {
+  border-color: var(--accent);
+}
+.app-shell .ops-page:has(.salon-free-wheel) :is(button, input, select) {
+  touch-action: manipulation;
+}
+@media (max-width: 639px) {
+  .app-shell .owner-page:has(.salon-free-wheel) .owner-next-actions button {
+    display: flex;
+    text-align: center;
+  }
+  .app-shell .owner-page:has(.salon-free-wheel) .overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 18px;
+  }
+  .app-shell .owner-page:has(.salon-free-wheel) .overview-grid .overview-metric {
+    padding-block: 10px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+  .app-shell .owner-page:has(.salon-free-wheel) .overview-metric strong {
+    grid-area: 2/1;
+    font-size: 23px;
+  }
+  .app-shell .ops-page:has(.salon-free-wheel) .returning-customer-panel > form {
+    gap: 8px;
+  }
+  .app-shell .ops-page:has(.salon-free-wheel) .returning-customer-panel > form button {
+    width: 48px;
+    padding: 0;
+  }
+  .app-shell
+    .ops-page:has(.salon-free-wheel)
+    .returning-customer-panel
+    > form
+    :is(button > span, label > span) {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .app-shell .ops-page:has(.salon-free-wheel) .compact-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 14px;
+  }
+  .app-shell .ops-page:has(.salon-free-wheel) .compact-metrics .metric-card {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .app-shell .ops-page:has(.salon-free-wheel) .compact-metrics .metric-card strong {
+    text-align: left;
+  }
+  .app-shell
+    .owner-page:has(.salon-free-wheel)
+    .overview-grid
+    .overview-metric:nth-child(n + 5)
+    > strong {
+    margin: 0;
+  }
+}
+@media (min-width: 900px) {
+  .app-shell .ops-page:has(.salon-free-wheel) > :is(.owner-branch-filter, .compact-field) {
+    align-self: end;
+  }
+  .app-shell .ops-page:has(.salon-free-wheel) > .salon-free-wheel {
+    align-self: start;
+  }
+  .app-shell .ops-page:has(.salon-free-wheel) > .manual-customer:has(button[aria-expanded="true"]) {
+    grid-column: 1/-1;
+  }
+  .app-shell .ops-page:has(> .manual-customer > button[aria-expanded="true"]) > .salon-free-wheel {
+    grid-row: span 1;
+  }
+  .app-shell
+    .ops-page:has(> .manual-customer > button[aria-expanded="true"])
+    > :is(.owner-branch-filter, .compact-field) {
+    align-self: center;
+  }
+  .app-shell .owner-page:has(.salon-free-wheel) .overview-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

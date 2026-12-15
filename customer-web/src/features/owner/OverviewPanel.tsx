@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { formatDateTime, type OwnerOverview } from "../../services/operations";
 import type { OwnerTab } from "./useOwnerNavigation";
+import { salonCustomerName } from "../salon/customerLabel";
 import { ownerPhoneLabel } from "./ownerFormatters";
 export function OverviewPanel({
   overview,
@@ -138,7 +139,7 @@ export function OverviewPanel({
             {data.inactiveCustomers.map((customer) => (
               <article className="retention-card" key={customer.id}>
                 <div>
-                  <strong>{customer.name}</strong>
+                  <strong>{salonCustomerName(customer)}</strong>
                   <span>
                     {ownerPhoneLabel(customer)} · {customer.points} điểm
                   </span>

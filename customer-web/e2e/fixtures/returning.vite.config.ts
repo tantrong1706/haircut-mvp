@@ -4,6 +4,7 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   envDir: false,
+  cacheDir: "node_modules/.vite-returning-fixture",
   optimizeDeps: { entries: ["e2e/fixtures/returning-customer.html"] },
   plugins: [react()],
   resolve: {
