@@ -581,7 +581,14 @@ export function StaffPage({ currentUser }: Props) {
         </div>
       </header>
 
-      {salonId ? <SalonFreeWheel /> : null}
+      {salonId ? (
+        <SalonFreeWheel
+          key={JSON.stringify([salonId, branchFilter, canAwardPointsDirectly, canRedeemRewards])}
+          salonId={salonId}
+          branchId={branchFilter}
+          canLookup={Boolean(branchFilter && branchFilter !== "all" && (canAwardPointsDirectly || canRedeemRewards))}
+        />
+      ) : null}
       {branches.length > 0 ? (
         <label className="field compact-field">
           <span>Chi nhánh hiện tại</span>

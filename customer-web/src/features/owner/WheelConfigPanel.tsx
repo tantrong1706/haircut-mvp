@@ -57,7 +57,8 @@ export function WheelConfigPanel({
           <div>
             <h2>Cấu hình vòng quay</h2>
             <p className="muted">
-              Chủ salon có thể đổi điểm cần quay, nội dung và trọng số xác suất từng ô.
+              Chỉnh gói quà, điểm cần quay và trọng số từng ô. Lưu để cập nhật vòng quay ở Tổng
+              quan.
             </p>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import { createHash, createHmac, randomBytes, randomInt } from "node:crypto";
+import { assertWheelLookupRole, checkWheelPreview, wheelPhoneVariants } from "./domains/rewards/wheelPreview";
 import {
   ApiErrorCode,
   DeviceTokenSchema,
@@ -220,6 +221,7 @@ const AUTHENTICATED_RATE_LIMITS = {
   listRedeemableCustomerRewards: 30,
   redeemRewardCode: 30,
   spinLuckyWheel: 20,
+  previewSalonWheel: 20,
   getWebCustomerContext: 30,
   checkInWebCustomer: 10,
   withdrawWebCustomerPhotoConsent: 20,
@@ -5973,6 +5975,17 @@ export const updateLuckyWheel = onCall(functionOptions, async (request) => {
   return { ok: true, configVersion };
 });
 
+export const previewSalonWheel = onCall(functionOptions, async (request) => {
+  const uid = currentUid(request.auth);
+  const salonId = requireString(request.data?.salonId, "salonId");
+  const user = await assertSalonRole(uid, salonId, ["owner", "staff"]);
+  assertWheelLookupRole(user);
+  await resolveAuthorizedBranchScope(user, salonId, request.data?.branchId);
+  await enforceAuthenticatedRateLimit("previewSalonWheel", uid, salonId);
+  await assertFeatureEnabled(salonId, "luckyWheelEnabled", "Vòng quay đang tạm dừng.", request.data?.appVersion);
+  return checkWheelPreview(db, salonId, request.data);
+});
+
 export const spinLuckyWheel = onCall(functionOptions, async (request) => {
   const uid = currentUid(request.auth);
   const salonId = requireString(request.data?.salonId, "salonId");
@@ -6781,6 +6794,11 @@ export const searchSalonCustomers = onCall(functionOptions, async (request) => {
     : 10;
   const user = await assertSalonRole(uid, salonId, ["owner", "staff"]);
   const directory = request.data?.directory === true;
+  const wheelLookup = request.data?.wheelLookup === true;
+  if (wheelLookup) {
+    assertWheelLookupRole(user);
+    if (directory) throw new HttpsError("invalid-argument", "Cần nhập thông tin khách.");
+  }
   if (directory && user.role !== "owner") {
     throw new HttpsError("permission-denied", "Chỉ chủ salon được xem toàn bộ danh sách khách");
   }
@@ -6793,8 +6811,9 @@ export const searchSalonCustomers = onCall(functionOptions, async (request) => {
   }
 
   const phoneDigits = term.replace(/\D/g, "");
+  const fullPhones = wheelLookup ? wheelPhoneVariants(term) : null;
   const isPhoneSearch = !directory && phoneDigits.length === term.replace(/\s/g, "").length;
-  if (isPhoneSearch && phoneDigits.length !== 3 && phoneDigits.length !== 4) {
+  if (!fullPhones && isPhoneSearch && phoneDigits.length !== 3 && phoneDigits.length !== 4) {
     throw new HttpsError("invalid-argument", "Vui lòng nhập 3 số cuối điện thoại");
   }
 
@@ -6802,7 +6821,9 @@ export const searchSalonCustomers = onCall(functionOptions, async (request) => {
   // Reuse the salon + phoneLast4 index without scanning or rewriting existing profiles.
   const shortLookup = isPhoneSearch && phoneDigits.length === 3;
   let customersQuery = tenantCustomers;
-  if (shortLookup) {
+  if (fullPhones) {
+    customersQuery = tenantCustomers.where("phone", "in", fullPhones);
+  } else if (shortLookup) {
     const suffixes = Array.from({ length: 10 }, (_, digit) => `${digit}${phoneDigits}`);
     customersQuery = tenantCustomers.where("phoneLast4", "in", suffixes);
   } else if (isPhoneSearch) {
@@ -6825,11 +6846,14 @@ export const searchSalonCustomers = onCall(functionOptions, async (request) => {
   const pageDocs = customersSnap.docs.slice(0, pageSize);
   const customers = pageDocs.map((doc) => {
     const data = doc.data();
+    const name = String(data.name ?? "");
+    const suffix = String(data.phoneLast4 || data.phone || "").replace(/\D/g, "").slice(-4);
     return {
       id: doc.id,
-      name: String(data.name ?? ""),
-      ...(user.role === "owner" && !shortLookup ? { phone: String(data.phone ?? "") } : {}),
-      phoneLast4: String(data.phoneLast4 ?? ""),
+      name: wheelLookup && suffix && name === `Khách ${suffix}` ? `Khách ${suffix.slice(-3)}` : name,
+      ...(user.role === "owner" && !wheelLookup && !shortLookup ? { phone: String(data.phone ?? "") } : {}),
+      ...(wheelLookup ? {phoneLast3: suffix.slice(-3)} : {}),
+      phoneLast4: wheelLookup ? "" : String(data.phoneLast4 ?? ""),
       points: Number(data.points ?? 0),
       allowPhoto: Boolean(data.allowPhoto),
       lastVisitAtMs: timestampMillis(data.lastVisitAt),

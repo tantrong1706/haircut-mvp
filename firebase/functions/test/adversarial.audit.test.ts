@@ -252,48 +252,85 @@ describe("adversarial tenant access", () => {
 
   describe("searchSalonCustomers", () => {
     it("finds a wheel customer by full mobile, last three or name without showing the phone", async () => {
-      await db.doc("customers/customer-a1").update({phone:"+84900001111", name:"Khách 1111"});
-      await db.doc("customers/customer-a2").update({phone:"0901111111", phoneLast4:"1111"});
-      await db.doc("customers/customer-b1").update({phone:"0900001111", phoneLast4:"1111"});
+      await db.doc("customers/customer-a1").update({ phone: "+84900001111", name: "Khách 1111" });
+      await db.doc("customers/customer-a2").update({ phone: "0901111111", phoneLast4: "1111" });
+      await db.doc("customers/customer-b1").update({ phone: "0900001111", phoneLast4: "1111" });
       const input = { salonId: SALON_A, branchId: BRANCH_A1, wheelLookup: true };
       for (const term of ["0900001111", "+84 900 001 111", "customer a1"]) {
         const page = await searchSalonCustomers.run(requestFor("staff-a1", { ...input, term }));
         expect(page.customers).toHaveLength(1);
-        expect(page.customers[0]).toMatchObject({id:"customer-a1",name:"Khách 111",phoneLast3:"111",phoneLast4:""});
+        expect(page.customers[0]).toMatchObject({
+          id: "customer-a1",
+          name: "Khách 111",
+          phoneLast3: "111",
+          phoneLast4: "",
+        });
         expect(page.customers[0]).not.toHaveProperty("phone");
       }
-      const suffix = await searchSalonCustomers.run(requestFor("owner-a", {...input,term:"111"}));
+      const suffix = await searchSalonCustomers.run(
+        requestFor("owner-a", { ...input, term: "111" }),
+      );
       expect(suffix.customers).toHaveLength(2);
-      await expect(searchSalonCustomers.run(requestFor("staff-a1-view-only", {...input,term:"111"}))).rejects.toMatchObject({code:"permission-denied"});
-      await expect(searchSalonCustomers.run(requestFor("owner-a", {...input,term:"1111"}))).rejects.toMatchObject({code:"invalid-argument"});
+      await expect(
+        searchSalonCustomers.run(requestFor("staff-a1-view-only", { ...input, term: "111" })),
+      ).rejects.toMatchObject({ code: "permission-denied" });
+      await expect(
+        searchSalonCustomers.run(requestFor("owner-a", { ...input, term: "1111" })),
+      ).rejects.toMatchObject({ code: "invalid-argument" });
     });
 
     it("checks current points and enabled gifts at every free spin without creating a reward", async () => {
       const wheel = db.doc(`lucky_wheel/${SALON_A}`);
-      await wheel.set({configVersion: 8, requiredPoints: 5, deductPointsAfterSpin: true,
-        slots:[{slotId:"off", label:"Tắt", active:false, type:"reward",weight:20},{slotId:"gift",label:"Gội đầu",active:true,type:"reward",weight:1}]});
-      const customer=db.doc("customers/customer-a1");
-      const input={salonId:SALON_A, branchId:BRANCH_A1,customerId:"customer-a1"};
-      const spin={...input,spin:true,configVersion:8};
-      const before=(await db.collection("reward_history").get()).size;
+      await wheel.set({
+        configVersion: 8,
+        requiredPoints: 5,
+        deductPointsAfterSpin: true,
+        slots: [
+          { slotId: "off", label: "Tắt", active: false, type: "reward", weight: 20 },
+          { slotId: "gift", label: "Gội đầu", active: true, type: "reward", weight: 1 },
+        ],
+      });
+      const customer = db.doc("customers/customer-a1");
+      const input = { salonId: SALON_A, branchId: BRANCH_A1, customerId: "customer-a1" };
+      const spin = { ...input, spin: true, configVersion: 8 };
+      const before = (await db.collection("reward_history").get()).size;
       const check = await previewSalonWheel.run(requestFor("staff-a1", input));
-      expect(check).toMatchObject({points:1,requiredPoints:5, slots:[{slotId:"gift",label:"Gội đầu"}], selectedSlotId:null});
+      expect(check).toMatchObject({
+        points: 1,
+        requiredPoints: 5,
+        slots: [{ slotId: "gift", label: "Gội đầu" }],
+        selectedSlotId: null,
+      });
       expect(check.slots[0]).not.toHaveProperty("weight");
-      await customer.update({points:5});
-      const result=await previewSalonWheel.run(requestFor("owner-a",spin));
+      await customer.update({ points: 5 });
+      const result = await previewSalonWheel.run(requestFor("owner-a", spin));
       expect(result.selectedSlotId).toBe("gift");
       expect((await customer.get()).get("points")).toBe(5);
       expect((await db.collection("reward_history").get()).size).toBe(before);
-      await customer.update({points:4});
-      expect(await previewSalonWheel.run(requestFor("staff-a1",spin))).toMatchObject({points:4,selectedSlotId:null});
-      await customer.update({points:8});
-      await wheel.update({configVersion:9,requiredPoints:7});
-      expect(await previewSalonWheel.run(requestFor("owner-a",spin))).toMatchObject({configVersion:9,selectedSlotId:null});
-      await expect(previewSalonWheel.run(requestFor("staff-a1-view-only",spin))).rejects.toMatchObject({code:"permission-denied"});
-      await expect(previewSalonWheel.run(requestFor("staff-a1",{...spin,branchId:BRANCH_A2}))).rejects.toMatchObject({code:"permission-denied"});
-      await expect(previewSalonWheel.run(requestFor("owner-a",{...spin,customerId:"customer-b1"}))).rejects.toMatchObject({code:"not-found"});
-      await db.doc(`salons/${SALON_A}`).update({allowWebWheel:false});
-      await expect(previewSalonWheel.run(requestFor("owner-a",input))).rejects.toMatchObject({code:"failed-precondition"});
+      await customer.update({ points: 4 });
+      expect(await previewSalonWheel.run(requestFor("staff-a1", spin))).toMatchObject({
+        points: 4,
+        selectedSlotId: null,
+      });
+      await customer.update({ points: 8 });
+      await wheel.update({ configVersion: 9, requiredPoints: 7 });
+      expect(await previewSalonWheel.run(requestFor("owner-a", spin))).toMatchObject({
+        configVersion: 9,
+        selectedSlotId: null,
+      });
+      await expect(
+        previewSalonWheel.run(requestFor("staff-a1-view-only", spin)),
+      ).rejects.toMatchObject({ code: "permission-denied" });
+      await expect(
+        previewSalonWheel.run(requestFor("staff-a1", { ...spin, branchId: BRANCH_A2 })),
+      ).rejects.toMatchObject({ code: "permission-denied" });
+      await expect(
+        previewSalonWheel.run(requestFor("owner-a", { ...spin, customerId: "customer-b1" })),
+      ).rejects.toMatchObject({ code: "not-found" });
+      await db.doc(`salons/${SALON_A}`).update({ allowWebWheel: false });
+      await expect(previewSalonWheel.run(requestFor("owner-a", input))).rejects.toMatchObject({
+        code: "failed-precondition",
+      });
     });
 
     it("paginates the last three digits across prefixes without crossing salons", async () => {

@@ -265,6 +265,7 @@ export type CustomerBranchVisit = {
 };
 
 export type CustomerLookupResult = CustomerSummary & {
+  phoneLast3?: string;
   detailsLoaded: boolean;
   createdAtMs?: number | null;
   lastVisitAtMs: number | null;
@@ -1012,6 +1013,7 @@ export async function searchSalonCustomers(input: {
   salonId: string;
   branchId?: string;
   term: string;
+  wheelLookup?: boolean;
   cursor?: string | null;
   pageSize?: number;
 }): Promise<CustomerSearchPage> {
@@ -1021,20 +1023,39 @@ export async function searchSalonCustomers(input: {
     return { customers: [], nextCursor: null };
   }
   const phoneDigits = term.replace(/\D/g, "");
-  if (phoneDigits.length === term.replace(/\s/g, "").length && phoneDigits.length !== 3) {
+  if (!input.wheelLookup && phoneDigits.length === term.replace(/\s/g, "").length && phoneDigits.length !== 3) {
     throw new Error("Vui lòng nhập 3 số cuối điện thoại");
   }
 
   return callFunction<
-    { salonId: string; branchId?: string; term: string; cursor?: string; pageSize: number },
+    { salonId: string; branchId?: string; term: string; cursor?: string; pageSize: number; wheelLookup?: boolean },
     CustomerSearchPage
   >("searchSalonCustomers", {
     salonId: input.salonId,
     branchId: input.branchId,
     term,
+    ...(input.wheelLookup ? { wheelLookup: true } : {}),
     cursor: input.cursor || undefined,
     pageSize: input.pageSize || 10,
   });
+}
+
+export type SalonWheelCheck = {
+  points: number;
+  requiredPoints: number;
+  configVersion: number;
+  selectedSlotId: string | null;
+  slots: { slotId: string; label: string }[];
+};
+
+export function previewSalonWheel(input: {
+  salonId: string;
+  branchId?: string;
+  customerId: string;
+  spin?: true;
+  configVersion?: number;
+}) {
+  return callFunction<typeof input, SalonWheelCheck>("previewSalonWheel", input);
 }
 
 export async function getSalonCustomerDetails(input: {

@@ -174,7 +174,9 @@ describe("OwnerPage behavior before extraction", () => {
     await openPage();
     const user = userEvent.setup();
     const wheel = screen.getByRole("region", { name: "Vòng quay tự do" });
-    expect(within(wheel).getByRole("textbox", { name: "Số điện thoại hoặc tên khách" })).toBeVisible();
+    expect(
+      within(wheel).getByRole("textbox", { name: "Số điện thoại hoặc tên khách" }),
+    ).toBeVisible();
     expect(within(wheel).getByRole("button", { name: "Quay ngay" })).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Thêm khách trực tiếp" })).toBeNull();
     expect(screen.queryByLabelText("Chi nhánh đang xem")).toBeNull();
@@ -191,6 +193,28 @@ describe("OwnerPage behavior before extraction", () => {
     await openTab("Vòng quay");
     expect(screen.queryByRole("region", { name: "Vòng quay tự do" })).not.toBeInTheDocument();
     expect(mocks.saveWheel).not.toHaveBeenCalled();
+  });
+
+  it("loads the report on demand and stops refreshing when returning to the wheel", async () => {
+    await openPage();
+    const user = userEvent.setup();
+    mocks.overview.mockRejectedValueOnce(new Error("Chưa đọc được báo cáo"));
+    await openTab("Duyệt điểm");
+    await user.click(screen.getByRole("button", { name: "Báo cáo salon" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Chưa đọc được báo cáo");
+    await user.click(screen.getByRole("button", { name: "Làm mới" }));
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+    const count = mocks.overview.mock.calls.length;
+    await act(async () => {
+      window.dispatchEvent(new Event("focus"));
+    });
+    expect(mocks.overview.mock.calls.length).toBeGreaterThan(count);
+    await openTab("Tổng quan");
+    const closed = mocks.overview.mock.calls.length;
+    await act(async () => {
+      window.dispatchEvent(new Event("focus"));
+    });
+    expect(mocks.overview).toHaveBeenCalledTimes(closed);
   });
 
   it("lets the owner confirm a manual subtraction with a reason, without changing visit history", async () => {
@@ -554,24 +578,39 @@ describe("OwnerPage behavior before extraction", () => {
       configVersion: 9,
     });
     await openTab("Tổng quan");
-    expect(within(screen.getByRole("region", { name: "Vòng quay tự do" })).getByText("Quà mẫu")).toBeVisible();
+    expect(
+      within(screen.getByRole("region", { name: "Vòng quay tự do" })).getByText("Quà mẫu"),
+    ).toBeVisible();
   });
 
   it("previews only enabled salon gifts and never awards a real reward", async () => {
     const config = structuredClone(defaultLuckyWheelConfig);
-    config.slots.forEach((slot, index) => { slot.active = index === 1; });
+    config.slots.forEach((slot, index) => {
+      slot.active = index === 1;
+    });
     mocks.wheel.mockResolvedValue(config);
-    mocks.searchCustomers.mockResolvedValue({customers:[{id:"customer",name:"Lan",phoneLast3:"007",points:5}],nextCursor:null});
-    const checked = {points:5,requiredPoints:5,configVersion:1,slots:[config.slots[1]],selectedSlotId:null};
-    mocks.previewSpin.mockResolvedValueOnce(checked).mockResolvedValueOnce({...checked,selectedSlotId:config.slots[1].slotId});
+    mocks.searchCustomers.mockResolvedValue({
+      customers: [{ id: "customer", name: "Lan", phoneLast3: "007", points: 5 }],
+      nextCursor: null,
+    });
+    const checked = {
+      points: 5,
+      requiredPoints: 5,
+      configVersion: 1,
+      slots: [config.slots[1]],
+      selectedSlotId: null,
+    };
+    mocks.previewSpin
+      .mockResolvedValueOnce(checked)
+      .mockResolvedValueOnce({ ...checked, selectedSlotId: config.slots[1].slotId });
     vi.stubGlobal("matchMedia", () => ({ matches: true }));
     await openPage();
     const wheel = screen.getByRole("region", { name: "Vòng quay tự do" });
     expect(within(wheel).queryByText(config.slots[0].label)).toBeNull();
     expect(within(wheel).getByText(config.slots[1].label)).toBeVisible();
-    const user=userEvent.setup();
-    await user.type(within(wheel).getByRole("textbox"),"0900000007{Enter}");
-    await user.click(await within(wheel).findByRole("button",{name:/Lan/}));
+    const user = userEvent.setup();
+    await user.type(within(wheel).getByRole("textbox"), "0900000007{Enter}");
+    await user.click(await within(wheel).findByRole("button", { name: /Lan/ }));
     await user.click(within(wheel).getByRole("button", { name: "Quay ngay" }));
     expect(await within(wheel).findByText(/Quay thử:/)).toHaveTextContent(config.slots[1].label);
     expect(mocks.saveWheel).not.toHaveBeenCalled();

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { OverviewPanel } from "../features/owner/OverviewPanel";
+import { OwnerReport } from "../features/owner/OwnerReport";
+import { normalizeLuckyWheelConfig } from "../services/wheel";
 import { ApprovalsPanel } from "../features/owner/ApprovalsPanel";
 import { WheelConfigPanel } from "../features/owner/WheelConfigPanel";
 import { OwnerSettingsPanel } from "../features/owner/OwnerSettingsPanel";
@@ -51,7 +52,6 @@ import { SalonBrandingPanel } from "../features/owner/branding/SalonBrandingPane
 import {
   CustomerLookupResult,
   SalonBranch,
-  OwnerOverview,
   PointRequest,
   SalonProfile,
   type SalonProfileUpdate,
@@ -63,7 +63,6 @@ import {
   formatDateTime,
   getLuckyWheelConfig,
   getBranchQrSettings,
-  getOwnerOverview,
   getSalonCustomerDetails,
   getSalonProfile,
   listenStaffProfiles,
@@ -106,14 +105,13 @@ export function OwnerPage({ currentUser }: Props) {
   const [ownerBranches, setOwnerBranches] = useState<SalonBranch[]>([]);
   const [branchFilter, setBranchFilter] = useState("all");
 
-  const [overview, setOverview] = useState<OwnerOverview | null>(null);
+  const [savedWheel, setSavedWheel] = useState<{ salonId: string; config: LuckyWheelConfig } | null>(null);
   const [salonProfile, setSalonProfile] = useState<SalonProfile | null>(null);
   const [wheelConfig, setWheelConfig] = useState<LuckyWheelConfig>(defaultLuckyWheelConfig);
   const [busyId, setBusyId] = useState("");
   const [photoBusyId, setPhotoBusyId] = useState("");
   const [photoProgress, setPhotoProgress] = useState(0);
   const photoAbortRef = useRef<AbortController | null>(null);
-  const [loadingOverview, setLoadingOverview] = useState(true);
 
   useEffect(() => () => photoAbortRef.current?.abort(), []);
   const [savingSalonProfile, setSavingSalonProfile] = useState(false);
@@ -137,9 +135,6 @@ export function OwnerPage({ currentUser }: Props) {
       (nextRequests) => {
         setRequests(nextRequests);
         setError("");
-        void getOwnerOverview(salonId, branchFilter === "all" ? null : branchFilter)
-          .then(setOverview)
-          .catch(() => undefined);
       },
       setError,
     );
@@ -159,37 +154,18 @@ export function OwnerPage({ currentUser }: Props) {
       return;
     }
 
+    let active = true;
     getLuckyWheelConfig(salonId)
-      .then(setWheelConfig)
-      .catch((err) => setError(err instanceof Error ? err.message : "Không tải được vòng quay"));
+      .then((config) => {
+        if (!active) return;
+        setWheelConfig(config);
+        setSavedWheel({ salonId, config });
+      })
+      .catch((err) => {
+        if (active) setError(err instanceof Error ? err.message : "Không tải được vòng quay");
+      });
+    return () => { active = false; };
   }, [salonId]);
-
-  useEffect(() => {
-    refreshOverview();
-  }, [branchFilter, salonId]);
-
-  useEffect(() => {
-    if (!salonId) {
-      return undefined;
-    }
-
-    const refreshSilently = () => {
-      if (document.visibilityState === "visible") {
-        void getOwnerOverview(salonId, branchFilter === "all" ? null : branchFilter)
-          .then(setOverview)
-          .catch(() => undefined);
-      }
-    };
-    const intervalId = window.setInterval(refreshSilently, 60_000);
-    window.addEventListener("focus", refreshSilently);
-    document.addEventListener("visibilitychange", refreshSilently);
-
-    return () => {
-      window.clearInterval(intervalId);
-      window.removeEventListener("focus", refreshSilently);
-      document.removeEventListener("visibilitychange", refreshSilently);
-    };
-  }, [branchFilter, salonId]);
 
   useEffect(() => {
     refreshSalonProfile();
@@ -205,21 +181,6 @@ export function OwnerPage({ currentUser }: Props) {
       tab: activeTab,
     });
   }, [activeTab, salonId]);
-
-  async function refreshOverview() {
-    if (!salonId) {
-      return;
-    }
-
-    setLoadingOverview(true);
-    try {
-      setOverview(await getOwnerOverview(salonId, branchFilter === "all" ? null : branchFilter));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Không tải được tổng quan");
-    } finally {
-      setLoadingOverview(false);
-    }
-  }
 
   async function refreshSalonProfile() {
     if (!salonId) {
@@ -255,7 +216,6 @@ export function OwnerPage({ currentUser }: Props) {
         salon_id: salonId,
       });
       setMessage("Đã cập nhật thông tin salon.");
-      refreshOverview();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Không lưu được thông tin salon");
     } finally {
@@ -300,7 +260,6 @@ export function OwnerPage({ currentUser }: Props) {
         salon_id: salonId,
         points_added: request.pointsAdded,
       });
-      refreshOverview();
       trackEvent("owner_point_request_approved", {
         salon_id: salonId,
         points_added: request.pointsAdded,
@@ -332,7 +291,6 @@ export function OwnerPage({ currentUser }: Props) {
       await withMonitoringTrace("owner_reject_point_request", () => rejectPointRequest(request), {
         salon_id: salonId,
       });
-      refreshOverview();
       trackEvent("owner_point_request_rejected", {
         salon_id: salonId,
       });
@@ -494,6 +452,10 @@ export function OwnerPage({ currentUser }: Props) {
         },
       );
       setWheelConfig((current) => ({ ...current, configVersion: saved.configVersion }));
+      setSavedWheel({
+        salonId,
+        config: normalizeLuckyWheelConfig({ ...wheelConfig, configVersion: saved.configVersion }),
+      });
       trackEvent("owner_wheel_config_saved", {
         salon_id: salonId,
         required_points: wheelConfig.requiredPoints,
@@ -727,51 +689,52 @@ export function OwnerPage({ currentUser }: Props) {
         />
       </nav>
 
-      {activeTab === "overview" ? <SalonFreeWheel /> : null}
-      {activeTab === "overview" || activeTab === "approvals" ? (
-        <label className="field owner-branch-filter">
-          <span>Chi nhánh đang xem</span>
-          <select value={branchFilter} onChange={(event) => setBranchFilter(event.target.value)}>
-            <option value="all">Tất cả chi nhánh</option>
-            {ownerBranches.map((branch) => (
-              <option key={branch.id} value={branch.id}>
-                {branch.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : null}
-
-      {activeTab === "overview" || activeTab === "approvals" ? (
-        <ManualCustomerForm
-          mode="visit"
-          salonId={salonId}
-          branchId={branchFilter === "all" ? undefined : branchFilter}
-          branches={ownerBranches.filter((branch) => branch.salonId === salonId && branch.isActive)}
-        />
-      ) : null}
       {activeTab === "overview" ? (
-        <OverviewPanel
-          overview={overview}
-          loading={loadingOverview}
-          onRefresh={refreshOverview}
-          onOpenTab={setActiveTab}
+        <SalonFreeWheel
+          key={`${salonId}:${savedWheel?.config.configVersion ?? "loading"}`}
+          salonId={salonId}
+          preview={savedWheel?.salonId === salonId ? savedWheel.config : null}
         />
       ) : activeTab === "approvals" ? (
-        <ApprovalsPanel
-          requests={requests}
-          noteDrafts={noteDrafts}
-          onNoteChange={(requestId, note) => setNoteDrafts(current => ({ ...current, [requestId]: note }))}
-          onSaveNote={saveOwnerNote}
-          busyId={busyId}
-          photoBusyId={photoBusyId}
-          photoProgress={photoProgress}
-          onApprove={approve}
-          onReject={reject}
-          onAddPhotos={addOwnerPhotos}
-          onRemovePhoto={removeOwnerPhoto}
-          onCancelPhotoUpload={() => photoAbortRef.current?.abort()}
-        />
+        <>
+          <label className="field owner-branch-filter">
+            <span>Chi nhánh đang xem</span>
+            <select value={branchFilter} onChange={(event) => setBranchFilter(event.target.value)}>
+              <option value="all">Tất cả chi nhánh</option>
+              {ownerBranches.map((branch) => (
+                <option key={branch.id} value={branch.id}>
+                  {branch.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <ManualCustomerForm
+            mode="visit"
+            salonId={salonId}
+            branchId={branchFilter === "all" ? undefined : branchFilter}
+            branches={ownerBranches.filter((branch) => branch.salonId === salonId && branch.isActive)}
+          />
+          <OwnerReport
+            salonId={salonId}
+            branchId={branchFilter === "all" ? null : branchFilter}
+            requests={requests}
+            onOpenTab={setActiveTab}
+          />
+          <ApprovalsPanel
+            requests={requests}
+            noteDrafts={noteDrafts}
+            onNoteChange={(requestId, note) => setNoteDrafts(current => ({ ...current, [requestId]: note }))}
+            onSaveNote={saveOwnerNote}
+            busyId={busyId}
+            photoBusyId={photoBusyId}
+            photoProgress={photoProgress}
+            onApprove={approve}
+            onReject={reject}
+            onAddPhotos={addOwnerPhotos}
+            onRemovePhoto={removeOwnerPhoto}
+            onCancelPhotoUpload={() => photoAbortRef.current?.abort()}
+          />
+        </>
       ) : activeTab === "branches" ? (
         <BranchesPanel
           salonId={salonId}
@@ -834,7 +797,7 @@ export function OwnerPage({ currentUser }: Props) {
         />
       )}
 
-      {message ? <p className="alert success">{message}</p> : null}
+      {message && activeTab !== "overview" ? <p className="alert success">{message}</p> : null}
       {error ? <p className="alert error">{error}</p> : null}
       <OwnerConfirmDialog
         request={confirmRequest}

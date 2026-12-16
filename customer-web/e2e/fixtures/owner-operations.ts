@@ -86,11 +86,32 @@ export const listenStaffProfiles = (_salon: string, next: (items: unknown[]) => 
   next([]);
   return () => undefined;
 };
-export const searchSalonCustomers = async ({ term }: { term: string }) => {
+export const searchSalonCustomers = async ({
+  term,
+  wheelLookup,
+}: {
+  term: string;
+  wheelLookup?: boolean;
+}) => {
   const { customers } = await listSalonCustomerDirectory();
   return {
-    customers: customers.filter((customer) => customer.phoneLast4.endsWith(term)),
+    customers: customers.filter(
+      (customer) =>
+        customer.phoneLast4.endsWith(term) ||
+        (wheelLookup &&
+          (term === "0900005678" || customer.name.toLowerCase().includes(term.toLowerCase()))),
+    ),
     nextCursor: null,
+  };
+};
+export const previewSalonWheel = async (input: { customerId: string; spin?: boolean }) => {
+  if (input.customerId !== "customer-fixture") throw new Error("Unknown fixture customer");
+  return {
+    points: 7,
+    requiredPoints: defaultLuckyWheelConfig.requiredPoints,
+    configVersion: defaultLuckyWheelConfig.configVersion,
+    slots: defaultLuckyWheelConfig.slots.filter((slot) => slot.active),
+    selectedSlotId: input.spin ? defaultLuckyWheelConfig.slots[1].slotId : null,
   };
 };
 const fixtureReward = { id: "fixture-reward", rewardName: "Gội đầu kiểm thử", expiresAtMs: null };
