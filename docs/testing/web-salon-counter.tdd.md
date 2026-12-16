@@ -31,3 +31,27 @@ cache Vite và chạy lại cả hai bộ trình duyệt thành công, không n�
 Chưa chạy CI hay thử dữ liệu thật. Không gửi OTP, không cộng điểm hoặc cấp quà thật.
 Khi được duyệt, cần triển khai API tìm khách trước bản Web; API vẫn nhận truy vấn 4 số
 từ trình duyệt cũ. Không cần sửa hàng loạt hồ sơ.
+
+## Bổ sung: Tổng quan chỉ còn một vòng quay có kiểm tra điểm
+
+Chủ chọn khách ngay trên vòng quay. Thợ có quyền tra cứu dùng luồng tương tự tại chi
+nhánh được phân công. Gói quà chỉnh ở Vòng quay; thêm khách và báo cáo nằm trong
+Duyệt điểm. Chỉ tải và làm mới báo cáo khi chủ mở mục này.
+
+- RED `1f6f0a9`, `0196242`, `950f1de`: còn biểu mẫu ở Tổng quan, thiếu nhãn quà đã lưu,
+  thiếu ô tìm khách và chưa chấp nhận số di động đầy đủ trong chế độ vòng quay.
+- GREEN `3768dbf`: trình duyệt khóa nút cho đến khi chủ hoặc thợ chọn khách đủ điểm.
+  Server xác minh lại khi quay, bỏ qua ô đã tắt, từ chối cấu hình cũ, không ghi lịch
+  sử quà và không trừ điểm. Kết quả không phải là mã đổi quà.
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| Web `npm run test:run -- --maxWorkers=2 --minWorkers=1 --fileParallelism --testTimeout=18000 --coverage --coverage.include=src/features/salon/** --coverage.include=src/features/owner/OwnerReport.tsx --coverage.reporter=text --coverage.reportsDirectory=../.tmp/new-wheel-coverage` | 432/432. Độ phủ trên phạm vi đã chọn: 98,67% dòng, 92,14% nhánh. |
+| `npm run test:owner:browser -- --output=../.tmp/owner-points-gate --reporter=line --workers=2` | 70/70, gồm chọn khách, vòng quay, quản lý quà, chuyển tab, báo cáo và nhập trực tiếp. |
+| `npm run test:returning:browser -- --output=../.tmp/staff-points-gate --reporter=line` | 12/12 kiểm thử hồi quy tìm khách và thao tác thợ. |
+| Functions `npm run check` và `npm run build` | 119/119 bài đơn vị, đồng bộ hợp đồng, kiểu, lint, định dạng và build đạt. |
+| Firestore Emulator `test/adversarial.audit.test.ts` như lệnh ở trên | 30/30, gồm sai salon/chi nhánh, thợ chưa được cấp quyền, số đầy đủ, tên, ba số, điểm vừa giảm và thay đổi cấu hình. |
+| Web `npm run lint`, `npm run format:check`, `npm run build:test`, `npm run build:web` | Đạt. |
+
+Phạm vi cần phát hành sau khi duyệt: `searchSalonCustomers`, `previewSalonWheel` và Web.
+Chưa phát hành, chưa sửa Rules/IAM, không dùng hồ sơ thật để thử.
