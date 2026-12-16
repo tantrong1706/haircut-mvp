@@ -1052,10 +1052,26 @@ export function previewSalonWheel(input: {
   salonId: string;
   branchId?: string;
   customerId: string;
-  spin?: true;
-  configVersion?: number;
 }) {
   return callFunction<typeof input, SalonWheelCheck>("previewSalonWheel", input);
+}
+
+export function spinSalonWheel(input: {
+  salonId: string;
+  branchId?: string;
+  customerId: string;
+  expectedPoints: number;
+  configVersion: number;
+  idempotencyKey: string;
+}) {
+  return callFunction<typeof input, {
+    rewardId: string;
+    rewardName: string;
+    isWinning: boolean;
+    pointsAfter: number;
+    selectedSlotId: string;
+    configVersion: number;
+  }>("spinSalonWheel", input);
 }
 
 export async function getSalonCustomerDetails(input: {

@@ -104,14 +104,37 @@ export const searchSalonCustomers = async ({
     nextCursor: null,
   };
 };
-export const previewSalonWheel = async (input: { customerId: string; spin?: boolean }) => {
+export const previewSalonWheel = async (input: { customerId: string }) => {
   if (input.customerId !== "customer-fixture") throw new Error("Unknown fixture customer");
   return {
     points: 7,
     requiredPoints: defaultLuckyWheelConfig.requiredPoints,
     configVersion: defaultLuckyWheelConfig.configVersion,
     slots: defaultLuckyWheelConfig.slots.filter((slot) => slot.active),
-    selectedSlotId: input.spin ? defaultLuckyWheelConfig.slots[1].slotId : null,
+    selectedSlotId: null,
+  };
+};
+export const spinSalonWheel = async (input: {
+  customerId: string;
+  expectedPoints: number;
+  configVersion: number;
+  idempotencyKey: string;
+}) => {
+  if (
+    input.customerId !== "customer-fixture" ||
+    input.expectedPoints !== 7 ||
+    input.configVersion !== defaultLuckyWheelConfig.configVersion ||
+    !input.idempotencyKey
+  )
+    throw new Error("Unexpected spin");
+  const slot = defaultLuckyWheelConfig.slots[1];
+  return {
+    rewardId: "gift-fixture",
+    isWinning: true,
+    rewardName: slot.label,
+    pointsAfter: 7 - defaultLuckyWheelConfig.requiredPoints,
+    selectedSlotId: slot.slotId,
+    configVersion: input.configVersion,
   };
 };
 const fixtureReward = { id: "fixture-reward", rewardName: "Gội đầu kiểm thử", expiresAtMs: null };

@@ -1,11 +1,6 @@
-import { randomInt } from "node:crypto";
 import type { Firestore } from "firebase-admin/firestore";
 import { HttpsError } from "firebase-functions/v2/https";
-import {
-  normalizeWheelSlots,
-  selectWeightedWheelSlotByDraw,
-  wheelConfigVersion,
-} from "../../businessRules";
+import { normalizeWheelSlots, wheelConfigVersion } from "../../businessRules";
 import { salonOwnerSwitches } from "../salons/publicContact";
 import { requireRewardDocumentId } from "./customerRedemption";
 
@@ -36,11 +31,11 @@ export function wheelPhoneVariants(term: string) {
   return [national, "+84" + national.slice(1), "84" + national.slice(1)];
 }
 
-// No reward, points or ledger writes. Only the server can return an eligible preview sector.
+// Eligibility is read-only. Only a committed spin may reveal the outcome.
 export async function checkWheelPreview(
   db: Firestore,
   salonId: string,
-  input: { customerId?: unknown; spin?: unknown; configVersion?: unknown },
+  input: { customerId?: unknown },
 ) {
   const customerId = requireRewardDocumentId(input.customerId);
   const [salon, customer, wheel] = await db.getAll(
@@ -76,16 +71,11 @@ export async function checkWheelPreview(
   }
   if (!active.length) throw new HttpsError("failed-precondition", "Chưa có ô quà đang bật.");
   const configVersion = wheelConfigVersion(data.configVersion);
-  let selectedSlotId: string | null = null;
-  if (input.spin === true && input.configVersion === configVersion && points >= requiredPoints) {
-    const total = active.reduce((sum, slot) => sum + slot.weight, 0);
-    selectedSlotId = selectWeightedWheelSlotByDraw(active, randomInt(total))?.slotId ?? null;
-  }
   return {
     points,
     requiredPoints,
     configVersion,
-    selectedSlotId,
+    selectedSlotId: null,
     slots: active.map(({ slotId, label }) => ({ slotId, label })),
   };
 }

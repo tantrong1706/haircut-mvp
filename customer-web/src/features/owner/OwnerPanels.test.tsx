@@ -177,7 +177,7 @@ describe("extracted owner panels", () => {
     expect(latest.requiredPoints).toBe(1);
     expect(latest.rewardValidityDays).toBe(365);
     const user = userEvent.setup();
-    await user.click(screen.getByLabelText("Trừ điểm sau khi khách quay"));
+    await user.click(screen.getByLabelText("Trừ điểm khi khách tự quay"));
     await user.click(
       within(screen.getByLabelText("Danh sách ô vòng quay")).getAllByRole("checkbox")[0],
     );

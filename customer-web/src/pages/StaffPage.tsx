@@ -586,7 +586,7 @@ export function StaffPage({ currentUser }: Props) {
           key={JSON.stringify([salonId, branchFilter, canAwardPointsDirectly, canRedeemRewards])}
           salonId={salonId}
           branchId={branchFilter}
-          canLookup={Boolean(branchFilter && branchFilter !== "all" && (canAwardPointsDirectly || canRedeemRewards))}
+          canLookup={Boolean(branchFilter && branchFilter !== "all" && canRedeemRewards)}
         />
       ) : null}
       {branches.length > 0 ? (

@@ -55,3 +55,18 @@ Duyệt điểm. Chỉ tải và làm mới báo cáo khi chủ mở mục này.
 
 Phạm vi cần phát hành sau khi duyệt: `searchSalonCustomers`, `previewSalonWheel` và Web.
 Chưa phát hành, chưa sửa Rules/IAM, không dùng hồ sơ thật để thử.
+
+## Quay thưởng tại quầy thay cho quay thử
+
+- RED `d049d14`: 4 bài Web thiếu hộp xác nhận/lượt thật, 4 bài Firestore thiếu
+  API hoặc bước xem điểm còn trả về một kết quả quay thử.
+- Chủ salon hoặc thợ có quyền đổi quà, đúng chi nhánh, tìm và chọn một khách,
+  xác nhận mức trừ trước khi quay. Cài đặt trừ điểm khi khách tự quay không đổi.
+  Máy chủ trừ điểm và ghi kết quả cùng giao dịch. Ô không trúng không sinh mã quà.
+  Nút thử lại giữ nguyên mã lượt, không cho tự chọn kết quả hay quay lại miễn phí.
+- Kiểm thử bằng dữ liệu giả: Web tập trung 50/50 (99,38% dòng, 93,30% nhánh
+  trên phạm vi salon và OwnerReport), Playwright chủ 70/70, tìm khách thợ 12/12;
+  Functions đơn vị 119/119, Firestore adversarial 34/34 gồm hai người thao tác
+  đồng thời. Lint, định dạng, build Functions, Web test và Web production đạt.
+- Mục tiêu phát hành: `searchSalonCustomers`, `previewSalonWheel` (chỉ đọc),
+  `spinSalonWheel` và Customer Hosting. Không thử ghi dữ liệu production.

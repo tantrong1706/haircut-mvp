@@ -311,6 +311,25 @@ describe("adversarial tenant access", () => {
       expect((await customer.get()).get("points")).toBe(5);
     });
 
+    it("does not let two operators spend the same confirmed balance", async () => {
+      const before = (await db.collection("reward_history").get()).size;
+      const outcomes = await Promise.allSettled([
+        spinSalonWheel.run(requestFor("staff-a1", input)),
+        spinSalonWheel.run(
+          requestFor("owner-a", { ...input, idempotencyKey: "other-counter-fixture" }),
+        ),
+      ]);
+      expect(outcomes.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+      expect(outcomes).toContainEqual(
+        expect.objectContaining({
+          status: "rejected",
+          reason: expect.objectContaining({ code: "failed-precondition" }),
+        }),
+      );
+      expect((await customer.get()).get("points")).toBe(5);
+      expect((await db.collection("reward_history").get()).size).toBe(before + 1);
+    });
+
     it("records a no-prize owner spin without issuing a gift, and permits a zero balance", async () => {
       await wheel.update({
         slots: [{ slotId: "empty", label: "Lần sau", type: "no_prize", active: true, weight: 1 }],
