@@ -30,6 +30,7 @@ const mocks = vi.hoisted(() => ({
   searchCustomers: vi.fn(),
   listGifts: vi.fn(),
   previewSpin: vi.fn(),
+  counterSpin: vi.fn(),
 }));
 vi.mock("../services/operations", () => ({
   listenPendingPointRequests: mocks.subscribe,
@@ -39,6 +40,7 @@ vi.mock("../services/operations", () => ({
   updateSalonProfile: mocks.updateProfile,
   searchSalonCustomers: mocks.searchCustomers,
   previewSalonWheel: mocks.previewSpin,
+  spinSalonWheel: mocks.counterSpin,
   getLuckyWheelConfig: mocks.wheel,
   saveLuckyWheelConfig: mocks.saveWheel,
   approvePointRequest: mocks.approve,
@@ -583,7 +585,7 @@ describe("OwnerPage behavior before extraction", () => {
     ).toBeVisible();
   });
 
-  it("previews only enabled salon gifts and never awards a real reward", async () => {
+  it("spins only enabled salon gifts after confirming the cost and customer", async () => {
     const config = structuredClone(defaultLuckyWheelConfig);
     config.slots.forEach((slot, index) => {
       slot.active = index === 1;
@@ -600,9 +602,15 @@ describe("OwnerPage behavior before extraction", () => {
       slots: [config.slots[1]],
       selectedSlotId: null,
     };
-    mocks.previewSpin
-      .mockResolvedValueOnce(checked)
-      .mockResolvedValueOnce({ ...checked, selectedSlotId: config.slots[1].slotId });
+    mocks.previewSpin.mockResolvedValueOnce(checked);
+    mocks.counterSpin.mockResolvedValueOnce({
+      rewardId: "fixture",
+      rewardName: config.slots[1].label,
+      isWinning: true,
+      pointsAfter: 0,
+      configVersion: 1,
+      selectedSlotId: config.slots[1].slotId,
+    });
     vi.stubGlobal("matchMedia", () => ({ matches: true }));
     await openPage();
     const wheel = screen.getByRole("region", { name: "Vòng quay tự do" });
@@ -612,7 +620,10 @@ describe("OwnerPage behavior before extraction", () => {
     await user.type(within(wheel).getByRole("textbox"), "0900000007{Enter}");
     await user.click(await within(wheel).findByRole("button", { name: /Lan/ }));
     await user.click(within(wheel).getByRole("button", { name: "Quay ngay" }));
-    expect(await within(wheel).findByText(/Quay thử:/)).toHaveTextContent(config.slots[1].label);
+    expect(mocks.counterSpin).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Quay và trừ 5 điểm" }));
+    await within(wheel).findByText(/Đã lưu quà/);
+    expect(within(wheel).getByRole("status")).toHaveTextContent(config.slots[1].label);
     expect(mocks.saveWheel).not.toHaveBeenCalled();
     expect(mocks.approve).not.toHaveBeenCalled();
     expect(mocks.overview).not.toHaveBeenCalled();

@@ -8,6 +8,7 @@ import {
   listRedeemableCustomerRewards,
   lookupRewardCode,
   previewSalonWheel,
+  spinSalonWheel,
   redeemRewardCode,
   searchSalonCustomers,
 } from "../src/index";
@@ -250,6 +251,116 @@ describe("adversarial tenant access", () => {
     });
   });
 
+  describe("counter wheel", () => {
+    const input = {
+      salonId: SALON_A,
+      branchId: BRANCH_A1,
+      customerId: "customer-a1",
+      expectedPoints: 10,
+      configVersion: 8,
+      idempotencyKey: "counter-spin-fixture-one",
+    };
+    const customer = db.doc("customers/customer-a1");
+    const wheel = db.doc(`lucky_wheel/${SALON_A}`);
+    beforeEach(async () => {
+      await customer.update({ points: 10 });
+      await wheel.set({
+        requiredPoints: 5,
+        configVersion: 8,
+        deductPointsAfterSpin: false,
+        slots: [
+          { slotId: "off", label: "Tắt", active: false, type: "reward", weight: 20 },
+          { slotId: "gift", label: "Gội đầu", active: true, type: "reward", weight: 1 },
+        ],
+      });
+    });
+
+    it("charges once, even on concurrent retry, and issues a gift visible on the selected profile", async () => {
+      const run = () => spinSalonWheel.run(requestFor("staff-a1", input));
+      const [first, retry] = await Promise.all([run(), run()]);
+      expect(retry).toEqual(first);
+      expect(first).toMatchObject({
+        pointsAfter: 5,
+        isWinning: true,
+        selectedSlotId: "gift",
+        rewardName: "Gội đầu",
+      });
+      expect(first).not.toHaveProperty("rewardCode");
+      const gift = await db.doc(`reward_history/${first.rewardId}`).get();
+      expect(gift.data()).toMatchObject({
+        salonId: SALON_A,
+        customerId: "customer-a1",
+        branchId: BRANCH_A1,
+        operatorUid: "staff-a1",
+        status: "unused",
+        pointsSpent: 5,
+      });
+      expect(gift.get("rewardCode")).toBeTruthy();
+      const list = await listRedeemableCustomerRewards.run(
+        requestFor("owner-a", { ...input, phoneLast4: "1111" }),
+      );
+      expect(list.rewards).toContainEqual(expect.objectContaining({ id: first.rewardId }));
+      await expect(
+        spinSalonWheel.run(
+          requestFor("staff-a1", { ...input, idempotencyKey: "counter-spin-fixture-two" }),
+        ),
+      ).rejects.toMatchObject({ code: "failed-precondition" });
+      await expect(
+        spinSalonWheel.run(requestFor("staff-a1", { ...input, expectedPoints: 5 })),
+      ).rejects.toMatchObject({ code: "already-exists" });
+      expect((await customer.get()).get("points")).toBe(5);
+    });
+
+    it("records a no-prize owner spin without issuing a gift, and permits a zero balance", async () => {
+      await wheel.update({
+        slots: [{ slotId: "empty", label: "Lần sau", type: "no_prize", active: true, weight: 1 }],
+      });
+      await customer.update({ points: 5 });
+      const result = await spinSalonWheel.run(
+        requestFor("owner-a", { ...input, branchId: undefined, expectedPoints: 5 }),
+      );
+      expect(result).toMatchObject({ pointsAfter: 0, isWinning: false });
+      expect((await db.doc(`reward_history/${result.rewardId}`).get()).data()).toMatchObject({
+        pointsSpent: 5,
+        status: "no_prize",
+        rewardCode: null,
+      });
+      expect((await customer.get()).get("points")).toBe(0);
+    });
+
+    it("rejects invalid identities, disabled wheels, stale versions and insufficient points without any charge", async () => {
+      const size = (await db.collection("reward_history").get()).size;
+      const run = (uid: string, fields: Record<string, unknown> = {}) =>
+        spinSalonWheel.run(requestFor(uid, { ...input, ...fields }));
+      await db.doc("users/staff-a1-view-only").update({ canAwardPointsDirectly: true });
+      await expect(run("staff-a1-view-only")).rejects.toMatchObject({ code: "permission-denied" });
+      await expect(run("staff-a1", { branchId: BRANCH_A2 })).rejects.toMatchObject({
+        code: "permission-denied",
+      });
+      await expect(run("owner-a", { customerId: "customer-b1" })).rejects.toMatchObject({
+        code: "not-found",
+      });
+      await expect(run("owner-a", { configVersion: 7 })).rejects.toMatchObject({
+        code: "failed-precondition",
+      });
+      await expect(run("owner-a", { configVersion: undefined })).rejects.toMatchObject({
+        code: "invalid-argument",
+      });
+      await expect(run("owner-a", { expectedPoints: undefined })).rejects.toMatchObject({
+        code: "invalid-argument",
+      });
+      await wheel.update({ requiredPoints: 0 });
+      await expect(run("owner-a")).rejects.toMatchObject({ code: "failed-precondition" });
+      await wheel.update({ requiredPoints: 11 });
+      await expect(run("owner-a")).rejects.toMatchObject({ code: "failed-precondition" });
+      await wheel.update({ requiredPoints: 5 });
+      await db.doc(`salons/${SALON_A}`).update({ allowWebWheel: false });
+      await expect(run("owner-a")).rejects.toMatchObject({ code: "failed-precondition" });
+      expect((await customer.get()).get("points")).toBe(10);
+      expect((await db.collection("reward_history").get()).size).toBe(size);
+    });
+  });
+
   describe("searchSalonCustomers", () => {
     it("finds a wheel customer by full mobile, last three or name without showing the phone", async () => {
       await db.doc("customers/customer-a1").update({ phone: "+84900001111", name: "Khách 1111" });
@@ -279,7 +390,7 @@ describe("adversarial tenant access", () => {
       ).rejects.toMatchObject({ code: "invalid-argument" });
     });
 
-    it("checks current points and enabled gifts at every free spin without creating a reward", async () => {
+    it("checks eligibility without ever drawing a slot or creating a reward", async () => {
       const wheel = db.doc(`lucky_wheel/${SALON_A}`);
       await wheel.set({
         configVersion: 8,
@@ -304,7 +415,7 @@ describe("adversarial tenant access", () => {
       expect(check.slots[0]).not.toHaveProperty("weight");
       await customer.update({ points: 5 });
       const result = await previewSalonWheel.run(requestFor("owner-a", spin));
-      expect(result.selectedSlotId).toBe("gift");
+      expect(result.selectedSlotId).toBeNull();
       expect((await customer.get()).get("points")).toBe(5);
       expect((await db.collection("reward_history").get()).size).toBe(before);
       await customer.update({ points: 4 });

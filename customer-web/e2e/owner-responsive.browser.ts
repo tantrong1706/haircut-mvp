@@ -11,7 +11,9 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByRole("button", { name: "Quay ngay", exact: true })).toBeDisabled();
 });
 
-test("owner spins for fun and finds an existing customer with three digits", async ({ page }) => {
+test("owner confirms the cost, receives a gift and finds an existing customer with three digits", async ({
+  page,
+}) => {
   const wheel = page.getByRole("region", { name: "Vòng quay tự do" });
   await expect(wheel).toBeInViewport();
   await expect(wheel).toHaveCount(1);
@@ -27,7 +29,11 @@ test("owner spins for fun and finds an existing customer with three digits", asy
   await wheel.getByRole("button", { name: /Khách mẫu trong danh bạ/ }).click();
   await expect(spin).toBeEnabled();
   await wheel.getByRole("button", { name: "Quay ngay" }).click();
-  await expect(wheel.getByText(/Quay thử:/)).toBeVisible();
+  const confirm = page.getByRole("dialog");
+  await expect(confirm).toContainText("Khách mẫu trong danh bạ");
+  await confirm.getByRole("button", { name: /Quay và trừ \d+ điểm/ }).click();
+  await expect(wheel.getByText(/Đã lưu quà/)).toBeVisible();
+  await expect(spin).toBeDisabled();
   await page.getByRole("button", { name: "Khách hàng", exact: true }).click();
   const term = page.getByLabel("Tìm khách theo tên hoặc 3 số cuối");
   await term.fill("5678");

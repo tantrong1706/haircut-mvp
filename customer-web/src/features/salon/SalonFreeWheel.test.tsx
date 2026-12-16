@@ -9,7 +9,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const api = vi.hoisted(() => ({ searchSalonCustomers: vi.fn(), previewSalonWheel: vi.fn() }));
+const api = vi.hoisted(() => ({
+  searchSalonCustomers: vi.fn(),
+  previewSalonWheel: vi.fn(),
+  spinSalonWheel: vi.fn(),
+}));
 vi.mock("../../services/operations", () => api);
 const page = {
   customers: [
@@ -59,42 +63,76 @@ describe("salon free wheel", () => {
     expect(screen.getByRole("textbox")).toHaveValue("");
     expect(api.previewSalonWheel).toHaveBeenCalledTimes(1);
   });
-  it("checks current balance on every spin and only reveals the server's chosen slot", async () => {
+  it("requires explicit confirmation and charges the chosen customer only once", async () => {
     const spin = await select();
-    api.previewSalonWheel.mockResolvedValueOnce({ ...state, selectedSlotId: "2" });
+    api.spinSalonWheel.mockResolvedValueOnce({
+      rewardId: "gift",
+      isWinning: true,
+      rewardName: "Tặng sáp",
+      pointsAfter: 0,
+      configVersion: 3,
+      selectedSlotId: "2",
+    });
+    fireEvent.click(spin);
+    expect(screen.getByRole("dialog")).toHaveTextContent(/Bình.*007/);
+    fireEvent.click(screen.getByRole("button", { name: "Hủy" }));
+    expect(api.spinSalonWheel).not.toHaveBeenCalled();
+    fireEvent.click(spin);
+    const confirm = screen.getByRole("button", { name: "Quay và trừ 5 điểm" });
     vi.useFakeTimers();
     await act(async () => {
-      fireEvent.click(spin);
-      fireEvent.click(spin);
+      fireEvent.click(confirm);
+      fireEvent.click(confirm);
     });
-    expect(api.previewSalonWheel).toHaveBeenCalledTimes(2);
-    expect(api.previewSalonWheel).toHaveBeenLastCalledWith({
+    expect(api.previewSalonWheel).toHaveBeenCalledTimes(1);
+    expect(api.spinSalonWheel).toHaveBeenCalledTimes(1);
+    expect(api.spinSalonWheel).toHaveBeenCalledWith({
       salonId: "salon",
       branchId: "branch",
       customerId: "b",
-      spin: true,
+      expectedPoints: 5,
       configVersion: 3,
+      idempotencyKey: expect.stringMatching(/^[A-Za-z0-9_-]{16,128}$/),
     });
     expect(spin).toBeDisabled();
     act(() => vi.advanceTimersByTime(1700));
-    expect(screen.getByRole("status")).toHaveTextContent("Quay thử: Tặng sáp");
-    api.previewSalonWheel.mockResolvedValueOnce({ ...state, points: 2 });
-    await act(async () => {
-      fireEvent.click(spin);
-    });
-    expect(screen.getByRole("status")).toHaveTextContent("Còn thiếu 3 điểm.");
+    expect(screen.getByRole("status")).toHaveTextContent("Tặng sáp");
+    expect(screen.getByRole("status")).toHaveTextContent("Đã lưu quà");
+    expect(screen.getByText("0 / 5 điểm")).toBeVisible();
     expect(spin).toBeDisabled();
   });
-  it("never spins on stale configuration or a failed check", async () => {
+  it("retries an interrupted request with the same key and never presents a losing spin as a gift", async () => {
     const spin = await select();
-    api.previewSalonWheel.mockResolvedValueOnce({ ...state, configVersion: 4 });
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    api.spinSalonWheel.mockRejectedValueOnce(new Error("Mất kết nối")).mockResolvedValueOnce({
+      rewardId: "none",
+      isWinning: false,
+      rewardName: "Lần sau",
+      pointsAfter: 0,
+      configVersion: 3,
+      selectedSlotId: "1",
+    });
     fireEvent.click(spin);
-    expect(await screen.findByRole("alert")).toHaveTextContent("vừa thay đổi");
-    api.previewSalonWheel.mockRejectedValueOnce(new Error("Mất kết nối"));
-    fireEvent.click(spin);
+    fireEvent.click(screen.getByRole("button", { name: "Quay và trừ 5 điểm" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Mất kết nối");
     expect(spin).toBeDisabled();
-    expect(screen.queryByText(/Quay thử:/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Thử lại lượt này" }));
+    await screen.findByText(/Chưa trúng quà/);
+    expect(api.spinSalonWheel.mock.calls[0][0]).toEqual(api.spinSalonWheel.mock.calls[1][0]);
+    expect(screen.queryByText(/Đã lưu quà/)).toBeNull();
+    expect(spin).toBeDisabled();
+  });
+  it("does not animate an inconsistent receipt or start another spin", async () => {
+    const spin = await select();
+    api.spinSalonWheel.mockResolvedValueOnce({
+      configVersion: 4,
+      selectedSlotId: "2",
+      pointsAfter: 0,
+    });
+    fireEvent.click(spin);
+    fireEvent.click(screen.getByRole("button", { name: "Quay và trừ 5 điểm" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Chưa xác nhận");
+    expect(spin).toBeDisabled();
   });
   it("keeps short numbers disabled, accepts a name, ignores an outdated response and paginates", async () => {
     let resolve!: (response: typeof page) => void;
