@@ -6938,7 +6938,7 @@ export const searchSalonCustomers = onCall(functionOptions, async (request) => {
     return {
       id: doc.id,
       name: wheelLookup && suffix && name === `Khách ${suffix}` ? `Khách ${suffix.slice(-3)}` : name,
-      ...(user.role === "owner" && !wheelLookup && !shortLookup ? { phone: String(data.phone ?? "") } : {}),
+      ...(user.role === "owner" && data.phone ? { phone: String(data.phone) } : {}),
       ...(wheelLookup ? {phoneLast3: suffix.slice(-3)} : {}),
       phoneLast4: wheelLookup ? "" : String(data.phoneLast4 ?? ""),
       points: Number(data.points ?? 0),

@@ -693,6 +693,7 @@ export function OwnerPage({ currentUser }: Props) {
         <SalonFreeWheel
           key={`${salonId}:${savedWheel?.config.configVersion ?? "loading"}`}
           salonId={salonId}
+          phoneLabel={ownerPhoneLabel}
           preview={savedWheel?.salonId === salonId ? {
             requiredPoints: savedWheel.config.requiredPoints,
             slots: activeWheelSlots(savedWheel.config),

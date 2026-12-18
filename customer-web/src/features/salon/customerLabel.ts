@@ -1,4 +1,4 @@
-type Contact = { name?: string; phone?: string; phoneLast4?: string; phoneLast3?: string };
+export type Contact = { name?: string; phone?: string; phoneLast4?: string; phoneLast3?: string };
 export function phoneTail(customer?: Contact | null) {
   const digits = (customer?.phoneLast3 || customer?.phoneLast4 || customer?.phone || "").replace(
     /\D/g,

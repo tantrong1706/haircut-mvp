@@ -28,6 +28,7 @@ type Props = {
   branchId?: string;
   preview?: Pick<SalonWheelDisplay, "slots" | "requiredPoints"> | null;
   previewMessage?: string;
+  phoneLabel?: typeof salonPhoneLabel;
   canLookup?: boolean;
 };
 
@@ -72,6 +73,7 @@ export function SalonFreeWheel({
   branchId,
   preview,
   previewMessage,
+  phoneLabel = salonPhoneLabel,
   canLookup = true,
 }: Props) {
   const [query, setQuery] = useState("");
@@ -258,7 +260,7 @@ export function SalonFreeWheel({
             <div className="wheel-selection">
               <div>
                 <strong>{salonCustomerName(selected)}</strong>{" "}
-                <small>{salonPhoneLabel(selected)}</small>
+                <small>{phoneLabel(selected)}</small>
                 <p>
                   {check.points} / {check.requiredPoints} điểm
                 </p>
@@ -314,7 +316,7 @@ export function SalonFreeWheel({
                       onClick={() => void choose(customer)}
                     >
                       <span>
-                        {salonCustomerName(customer)} <small>{salonPhoneLabel(customer)}</small>
+                        {salonCustomerName(customer)} <small>{phoneLabel(customer)}</small>
                       </span>
                       <strong>{customer.points} điểm</strong>
                     </button>
@@ -421,7 +423,7 @@ export function SalonFreeWheel({
           confirming && ready && selected && check
             ? {
                 title: "Xác nhận quay thưởng",
-                description: `${salonCustomerName(selected)} · ${salonPhoneLabel(selected)}. Lượt này trừ ${check.requiredPoints} điểm kể cả khi không trúng quà. Còn lại ${check.points - check.requiredPoints} điểm.`,
+                description: `${salonCustomerName(selected)} · ${phoneLabel(selected)}. Lượt này trừ ${check.requiredPoints} điểm kể cả khi không trúng quà. Còn lại ${check.points - check.requiredPoints} điểm.`,
                 confirmLabel: `Quay và trừ ${check.requiredPoints} điểm`,
                 onConfirm: spin,
               }

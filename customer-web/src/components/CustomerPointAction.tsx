@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { UserRoundCheck } from "lucide-react";
 import { awardReturningCustomerPoints } from "../services/returningCustomerPoints";
-import { salonCustomerName, salonPhoneLabel } from "../features/salon/customerLabel";
+import { salonCustomerName } from "../features/salon/customerLabel";
+import { ownerPhoneLabel } from "../features/owner/ownerFormatters";
 import { OwnerConfirmDialog } from "./OwnerConfirmDialog";
 
 type Props = {
@@ -9,7 +10,7 @@ type Props = {
   branchId: string;
   branchName: string;
   pointPerVisit: number;
-  customer: { id: string; name: string; phoneLast4: string };
+  customer: { id: string; name: string; phone?: string; phoneLast4: string };
   onAwarded: (pointsAfter: number) => void;
 };
 
@@ -101,7 +102,7 @@ function PointAction({ salonId, branchId, branchName, pointPerVisit, customer, o
           open
             ? {
                 title: "Xác nhận lượt cắt?",
-                description: `${salonCustomerName(customer)} · ${salonPhoneLabel(customer)} · ${branchName}. Chỉ xác nhận khi khách đã sử dụng dịch vụ. Có thể bổ sung ảnh và ghi chú vào lượt này sau khi cộng điểm.`,
+                description: `${salonCustomerName(customer)} · ${ownerPhoneLabel(customer)} · ${branchName}. Chỉ xác nhận khi khách đã sử dụng dịch vụ. Có thể bổ sung ảnh và ghi chú vào lượt này sau khi cộng điểm.`,
                 confirmLabel: `Xác nhận cộng ${pointPerVisit} điểm`,
                 onConfirm: confirm,
               }
