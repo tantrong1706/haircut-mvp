@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { OwnerReport } from "../features/owner/OwnerReport";
-import { normalizeLuckyWheelConfig } from "../services/wheel";
+import { activeWheelSlots, normalizeLuckyWheelConfig } from "../services/wheel";
 import { ApprovalsPanel } from "../features/owner/ApprovalsPanel";
 import { WheelConfigPanel } from "../features/owner/WheelConfigPanel";
 import { OwnerSettingsPanel } from "../features/owner/OwnerSettingsPanel";
@@ -693,7 +693,10 @@ export function OwnerPage({ currentUser }: Props) {
         <SalonFreeWheel
           key={`${salonId}:${savedWheel?.config.configVersion ?? "loading"}`}
           salonId={salonId}
-          preview={savedWheel?.salonId === salonId ? savedWheel.config : null}
+          preview={savedWheel?.salonId === salonId ? {
+            requiredPoints: savedWheel.config.requiredPoints,
+            slots: activeWheelSlots(savedWheel.config),
+          } : null}
         />
       ) : activeTab === "approvals" ? (
         <>

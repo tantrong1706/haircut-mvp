@@ -1040,13 +1040,21 @@ export async function searchSalonCustomers(input: {
   });
 }
 
-export type SalonWheelCheck = {
-  points: number;
+export type SalonWheelDisplay = {
   requiredPoints: number;
   configVersion: number;
-  selectedSlotId: string | null;
   slots: { slotId: string; label: string }[];
 };
+
+export type SalonWheelCheck = SalonWheelDisplay & {
+  points: number;
+  selectedSlotId: string | null;
+};
+
+export function getSalonWheelDisplay(input: { salonId: string; branchId: string }) {
+  const payload = { ...input, displayOnly: true };
+  return callFunction<typeof payload, SalonWheelDisplay>("previewSalonWheel", payload);
+}
 
 export function previewSalonWheel(input: {
   salonId: string;

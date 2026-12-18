@@ -1,14 +1,14 @@
-import { RotateCw, Scissors, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { OwnerConfirmDialog } from "../../components/OwnerConfirmDialog";
-import type { LuckyWheelConfig } from "../../services/types";
-import { activeWheelSlots } from "../../services/wheel";
 import {
+  getSalonWheelDisplay,
   previewSalonWheel,
   spinSalonWheel,
   searchSalonCustomers,
   type CustomerLookupResult,
   type SalonWheelCheck,
+  type SalonWheelDisplay,
 } from "../../services/operations";
 import { salonCustomerName, salonPhoneLabel } from "./customerLabel";
 
@@ -26,7 +26,8 @@ function previewFace(count: number) {
 type Props = {
   salonId: string;
   branchId?: string;
-  preview?: LuckyWheelConfig | null;
+  preview?: Pick<SalonWheelDisplay, "slots" | "requiredPoints"> | null;
+  previewMessage?: string;
   canLookup?: boolean;
 };
 
@@ -39,8 +40,40 @@ function validQuery(term: string) {
   );
 }
 
-export function SalonFreeWheel({ salonId, branchId, preview, canLookup = true }: Props) {
-  const standalone = preview !== undefined;
+// Staff cannot read the owner's private wheel document. Request just its visible face.
+export function StaffCounterWheel(props: {
+  salonId: string;
+  branchId: string;
+  canLookup: boolean;
+}) {
+  const { salonId, branchId, canLookup } = props;
+  const [display, setDisplay] = useState<SalonWheelDisplay | null>(null);
+  const [message, setMessage] = useState("Đang tải quà của salon…");
+  useEffect(() => {
+    if (!canLookup) return;
+    let current = true;
+    getSalonWheelDisplay({ salonId, branchId }).then(
+      (face) => {
+        if (current) setDisplay(face);
+      },
+      () => {
+        if (current) setMessage("Chưa tải được quà. Chọn khách để kiểm tra lại.");
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [salonId, branchId, canLookup]);
+  return <SalonFreeWheel {...props} preview={display} previewMessage={message} />;
+}
+
+export function SalonFreeWheel({
+  salonId,
+  branchId,
+  preview,
+  previewMessage,
+  canLookup = true,
+}: Props) {
   const [query, setQuery] = useState("");
   const [matches, setMatches] = useState<CustomerLookupResult[] | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -55,12 +88,8 @@ export function SalonFreeWheel({ salonId, branchId, preview, canLookup = true }:
   const timer = useRef<number>();
   const revision = useRef(0);
   const locked = useRef(false);
-  const slots = check?.slots ?? (preview ? activeWheelSlots(preview) : []);
-  const labels = slots.length
-    ? slots.map((slot) => slot.label)
-    : standalone
-      ? []
-      : ["1", "2", "3", "4", "5", "6"];
+  const slots = check?.slots ?? preview?.slots ?? [];
+  const labels = slots.map((slot) => slot.label);
   const busy = phase !== "idle";
   const ready =
     canLookup &&
@@ -206,14 +235,7 @@ export function SalonFreeWheel({ salonId, branchId, preview, canLookup = true }:
 
   return (
     <>
-      <section
-        className={
-          standalone
-            ? "salon-free-wheel owner-wheel-preview"
-            : "salon-free-wheel staff-wheel-preview"
-        }
-        aria-label="Vòng quay tự do"
-      >
+      <section className="salon-free-wheel" aria-label="Vòng quay tự do">
         <img
           className="salon-dial-studio"
           src="/assets/salon-hero.webp"
@@ -223,11 +245,13 @@ export function SalonFreeWheel({ salonId, branchId, preview, canLookup = true }:
         />
         <div className="salon-free-wheel-copy">
           <h2>Vòng quay tự do</h2>
-          <p className="wheel-terms">
-            {threshold
-              ? `${threshold} điểm mỗi lượt. Quà trúng được lưu vào hồ sơ.`
-              : "Chọn khách để kiểm tra điểm trước khi quay."}
-          </p>
+          {canLookup && (
+            <p className="wheel-terms">
+              {threshold
+                ? `${threshold} điểm mỗi lượt. Quà trúng được lưu vào hồ sơ.`
+                : (previewMessage ?? "Chọn khách để kiểm tra điểm trước khi quay.")}
+            </p>
+          )}
           {!canLookup ? (
             <p>Chọn chi nhánh và dùng tài khoản có quyền đổi quà.</p>
           ) : selected && check ? (
@@ -329,17 +353,6 @@ export function SalonFreeWheel({ salonId, branchId, preview, canLookup = true }:
               Thử lại lượt này
             </button>
           )}
-          {!standalone && (
-            <button
-              className="salon-spin-action"
-              type="button"
-              onClick={() => setConfirming(true)}
-              disabled={busy || !ready || !!pendingKey}
-            >
-              <RotateCw aria-hidden="true" />
-              {phase === "spin" ? "Đang quay…" : "Quay ngay"}
-            </button>
-          )}
         </div>
         <div className="wheel-stage-counter">
           <div className="salon-free-wheel-visual" aria-hidden="true">
@@ -370,7 +383,7 @@ export function SalonFreeWheel({ salonId, branchId, preview, canLookup = true }:
               className="salon-free-wheel-disc"
               style={{
                 transform: `rotate(${rotation}deg)`,
-                background: previewFace(labels.length),
+                background: previewFace(labels.length || 6),
               }}
             >
               {labels.map((outcome, index) => {
@@ -385,30 +398,22 @@ export function SalonFreeWheel({ salonId, branchId, preview, canLookup = true }:
                       transform: `translate(-50%, -50%) rotate(${-rotation}deg)`,
                     }}
                   >
-                    {standalone ? outcome : index + 1}
+                    {outcome}
                   </span>
                 );
               })}
             </div>
-
-            {!standalone && (
-              <span className="salon-free-wheel-hub">
-                <Scissors />
-              </span>
-            )}
           </div>
-          {standalone && (
-            <button
-              type="button"
-              className="owner-spin-hub"
-              aria-label={phase === "spin" ? "Đang quay…" : "Quay ngay"}
-              aria-description={labels.join(", ")}
-              disabled={busy || !ready || !!pendingKey}
-              onClick={() => setConfirming(true)}
-            >
-              {phase === "spin" ? "…" : "Quay"}
-            </button>
-          )}
+          <button
+            type="button"
+            className="salon-spin-hub"
+            aria-label={phase === "spin" ? "Đang quay…" : "Quay ngay"}
+            aria-description={labels.join(", ")}
+            disabled={busy || !ready || !!pendingKey}
+            onClick={() => setConfirming(true)}
+          >
+            {phase === "spin" ? "…" : "Quay"}
+          </button>
         </div>
       </section>
       <OwnerConfirmDialog

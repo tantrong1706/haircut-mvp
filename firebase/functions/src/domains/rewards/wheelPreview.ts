@@ -35,22 +35,23 @@ export function wheelPhoneVariants(term: string) {
 export async function checkWheelPreview(
   db: Firestore,
   salonId: string,
-  input: { customerId?: unknown },
+  input: { customerId?: unknown; displayOnly?: unknown },
 ) {
-  const customerId = requireRewardDocumentId(input.customerId);
-  const [salon, customer, wheel] = await db.getAll(
+  const displayOnly = input.displayOnly === true;
+  const customerId = displayOnly ? null : requireRewardDocumentId(input.customerId);
+  const [salon, wheel, customer] = await db.getAll(
     db.doc(`salons/${salonId}`),
-    db.doc(`customers/${customerId}`),
     db.doc(`lucky_wheel/${salonId}`),
+    ...(customerId ? [db.doc(`customers/${customerId}`)] : []),
   );
   if (!salon.exists || !salonOwnerSwitches(salon.data()).allowWebWheel) {
     throw new HttpsError("failed-precondition", "Vòng quay đang tạm dừng.");
   }
-  if (!customer.exists || customer.get("salonId") !== salonId) {
+  if (!displayOnly && (!customer?.exists || customer.get("salonId") !== salonId)) {
     throw new HttpsError("not-found", "Không tìm thấy khách trong salon.");
   }
   const data = wheel.data();
-  const points = customer.get("points") ?? 0;
+  const points = customer?.get("points") ?? 0;
   const requiredPoints = data?.requiredPoints;
   if (
     !Number.isSafeInteger(points) ||
@@ -72,10 +73,9 @@ export async function checkWheelPreview(
   if (!active.length) throw new HttpsError("failed-precondition", "Chưa có ô quà đang bật.");
   const configVersion = wheelConfigVersion(data.configVersion);
   return {
-    points,
+    ...(displayOnly ? {} : { points, selectedSlotId: null }),
     requiredPoints,
     configVersion,
-    selectedSlotId: null,
     slots: active.map(({ slotId, label }) => ({ slotId, label })),
   };
 }
