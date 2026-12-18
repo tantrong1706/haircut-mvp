@@ -22,7 +22,7 @@ vi.mock("../services/returningCustomerPoints", () => ({
   awardReturningCustomerPoints: mocks.award,
 }));
 const customers = [
-  { id: "customer-a", name: "An", phoneLast4: "5678", points: 4, lastVisitAtMs: null },
+  { id: "customer-a", name: "An", phoneLast4: "9678", points: 4, lastVisitAtMs: null },
   { id: "customer-b", name: "Bình", phoneLast4: "5678", points: 7, lastVisitAtMs: null },
 ];
 const props = {
@@ -34,7 +34,7 @@ const props = {
 };
 async function search() {
   const user = userEvent.setup();
-  await user.type(screen.getByLabelText("Tên khách hoặc 4 số cuối điện thoại"), "5678");
+  await user.type(screen.getByLabelText("Tên khách hoặc 3 số cuối điện thoại"), "678");
   await user.click(screen.getByRole("button", { name: "Tìm khách" }));
   await screen.findByRole("button", { name: /Chọn An/ });
   return user;
@@ -85,7 +85,7 @@ describe("ReturningCustomerPoints", () => {
   it("accepts a pasted Vietnamese name, but requires the customer's suffix before awarding", async () => {
     const user = userEvent.setup();
     render(<ReturningCustomerPoints {...props} />);
-    const lookup = screen.getByRole("textbox", { name: "Tên khách hoặc 4 số cuối điện thoại" });
+    const lookup = screen.getByRole("textbox", { name: "Tên khách hoặc 3 số cuối điện thoại" });
     expect(lookup).not.toHaveAttribute("inputmode", "numeric");
     await user.click(lookup);
     await user.paste("Bình");
@@ -113,7 +113,10 @@ describe("ReturningCustomerPoints", () => {
     expect(screen.getByRole("button", { name: "Tìm khách" })).toBeDisabled();
     const user = await search();
     expect(mocks.award).not.toHaveBeenCalled();
-    expect(screen.getByText(/trùng 4 số/i)).toBeInTheDocument();
+    expect(screen.getByText(/trùng 3 số/i)).toBeInTheDocument();
+    expect(mocks.search).toHaveBeenCalledWith(expect.objectContaining({ term: "678" }));
+    expect(screen.queryByText(/9678|5678/)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Chọn Bình, đuôi 678/ })).toBeEnabled();
     await user.click(screen.getByRole("button", { name: /Chọn Bình/ }));
     expect(mocks.award).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Xác nhận cộng 2 điểm" }));
@@ -159,16 +162,16 @@ describe("ReturningCustomerPoints", () => {
   });
   it("fails closed without a branch or permission", () => {
     const { rerender } = render(<ReturningCustomerPoints {...props} branchId="" />);
-    expect(screen.queryByLabelText("Tên khách hoặc 4 số cuối điện thoại")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Tên khách hoặc 3 số cuối điện thoại")).not.toBeInTheDocument();
     rerender(<ReturningCustomerPoints {...props} canAward={false} />);
-    expect(screen.queryByLabelText("Tên khách hoặc 4 số cuối điện thoại")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Tên khách hoặc 3 số cuối điện thoại")).not.toBeInTheDocument();
     expect(mocks.search).not.toHaveBeenCalled();
   });
   it("clears the selection when the search term changes", async () => {
     render(<ReturningCustomerPoints {...props} />);
     const user = await search();
     await user.click(screen.getByRole("button", { name: /Chọn An/ }));
-    await user.clear(screen.getByLabelText("Tên khách hoặc 4 số cuối điện thoại"));
+    await user.clear(screen.getByLabelText("Tên khách hoặc 3 số cuối điện thoại"));
     expect(screen.queryByRole("button", { name: "Xác nhận cộng 2 điểm" })).not.toBeInTheDocument();
   });
   it("keeps the same operation ID for a failed-response retry and prevents double click", async () => {
@@ -187,7 +190,7 @@ describe("ReturningCustomerPoints", () => {
     mocks.search.mockResolvedValue({ customers: [], nextCursor: null });
     render(<ReturningCustomerPoints {...props} />);
     const user = userEvent.setup();
-    await user.type(screen.getByLabelText("Tên khách hoặc 4 số cuối điện thoại"), "5678");
+    await user.type(screen.getByLabelText("Tên khách hoặc 3 số cuối điện thoại"), "678");
     await user.click(screen.getByRole("button", { name: "Tìm khách" }));
     expect(await screen.findByText(/Chưa tìm thấy khách/)).toBeInTheDocument();
     expect(mocks.award).not.toHaveBeenCalled();
@@ -199,7 +202,7 @@ describe("ReturningCustomerPoints", () => {
     await user.click(screen.getByRole("button", { name: /Chọn An/ }));
     rerender(<ReturningCustomerPoints {...props} branchId="branch-b" branchName="Chi nhánh B" />);
     expect(screen.queryByRole("button", { name: "Xác nhận cộng 2 điểm" })).not.toBeInTheDocument();
-    expect(screen.getByLabelText("Tên khách hoặc 4 số cuối điện thoại")).toHaveValue("");
+    expect(screen.getByLabelText("Tên khách hoặc 3 số cuối điện thoại")).toHaveValue("");
   });
 
   it("does not display stale search results after the suffix changes", async () => {
@@ -212,9 +215,9 @@ describe("ReturningCustomerPoints", () => {
     );
     render(<ReturningCustomerPoints {...props} />);
     const user = userEvent.setup();
-    await user.type(screen.getByLabelText("Tên khách hoặc 4 số cuối điện thoại"), "5678");
+    await user.type(screen.getByLabelText("Tên khách hoặc 3 số cuối điện thoại"), "678");
     await user.click(screen.getByRole("button", { name: "Tìm khách" }));
-    await user.clear(screen.getByLabelText("Tên khách hoặc 4 số cuối điện thoại"));
+    await user.clear(screen.getByLabelText("Tên khách hoặc 3 số cuối điện thoại"));
     complete({ customers, nextCursor: null });
     await waitFor(() =>
       expect(screen.queryByRole("button", { name: /Chọn An/ })).not.toBeInTheDocument(),
@@ -225,7 +228,7 @@ describe("ReturningCustomerPoints", () => {
     mocks.search.mockRejectedValueOnce(new Error("Không tìm được khách"));
     render(<ReturningCustomerPoints {...props} />);
     const user = userEvent.setup();
-    await user.type(screen.getByLabelText("Tên khách hoặc 4 số cuối điện thoại"), "5678");
+    await user.type(screen.getByLabelText("Tên khách hoặc 3 số cuối điện thoại"), "678");
     await user.click(screen.getByRole("button", { name: "Tìm khách" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Không tìm được khách");
     await user.click(screen.getByRole("button", { name: "Tìm khách" }));

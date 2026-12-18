@@ -15,11 +15,11 @@ vi.mock("../../services/customerPhotos", () => ({ MAX_HAIRCUT_PHOTOS: 3 }));
 
 describe("extracted owner panels", () => {
   it.each([
-    [{ phone: "+84 912 345 678", phoneLast4: "5678" }, "0912345678"],
-    [{ phone: "0912-345-678", phoneLast4: "5678" }, "0912345678"],
-    [{ phoneLast4: "5678" }, "******5678"],
+    [{ phone: "+84 912 345 678", phoneLast4: "5678" }, "••• 678"],
+    [{ phone: "0912-345-678", phoneLast4: "5678" }, "••• 678"],
+    [{ phoneLast4: "5678" }, "••• 678"],
     [{ phone: "letters", phoneLast4: "" }, "Chưa có SĐT"],
-  ])("preserves the existing owner phone label for %j", (customer, label) => {
+  ])("only shows three digits for %j", (customer, label) => {
     expect(ownerPhoneLabel(customer)).toBe(label);
   });
 
@@ -177,7 +177,7 @@ describe("extracted owner panels", () => {
     expect(latest.requiredPoints).toBe(1);
     expect(latest.rewardValidityDays).toBe(365);
     const user = userEvent.setup();
-    await user.click(screen.getByLabelText("Trừ điểm sau khi khách quay"));
+    await user.click(screen.getByLabelText("Trừ điểm khi khách tự quay"));
     await user.click(
       within(screen.getByLabelText("Danh sách ô vòng quay")).getAllByRole("checkbox")[0],
     );

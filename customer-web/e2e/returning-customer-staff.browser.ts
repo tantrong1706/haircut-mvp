@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
     route.fulfill({
       json: {
         customers: [
-          { id: "fixture-a", name: "Minh An", phoneLast4: "5678", points: 4 },
+          { id: "fixture-a", name: "Minh An", phoneLast4: "9678", points: 4 },
           { id: "fixture-b", name: "Quốc Bình", phoneLast4: "5678", points: 7 },
         ],
         nextCursor: null,
@@ -61,9 +61,9 @@ test("search, disambiguate and confirm once on a real browser", async ({ page },
     submissions.push(route.request().postDataJSON());
     return route.fulfill({ json: { pointsAdded: 1, pointsAfter: 8, alreadyProcessed: false } });
   });
-  await page.getByLabel("Tên khách hoặc 4 số cuối điện thoại").fill("5678");
+  await page.getByLabel("Tên khách hoặc 3 số cuối điện thoại").fill("678");
   await page.getByRole("button", { name: "Tìm khách" }).click();
-  await expect(page.getByText(/Nhiều khách trùng 4 số/)).toBeVisible();
+  await expect(page.getByText(/Nhiều khách trùng 3 số/)).toBeVisible();
   await page.getByRole("button", { name: /Chọn Quốc Bình/ }).click();
   expect(submissions).toHaveLength(0);
   const violations = (await new AxeBuilder({ page }).include("main").analyze()).violations.filter(
@@ -132,7 +132,7 @@ test("a lost response retries with the same operation ID", async ({ page }) => {
       ? route.fulfill({ status: 503, body: "fixture-unavailable" })
       : route.fulfill({ json: { pointsAdded: 1, pointsAfter: 5, alreadyProcessed: true } });
   });
-  await page.getByLabel("Tên khách hoặc 4 số cuối điện thoại").fill("5678");
+  await page.getByLabel("Tên khách hoặc 3 số cuối điện thoại").fill("678");
   await page.getByRole("button", { name: "Tìm khách" }).click();
   await page.getByRole("button", { name: /Chọn Minh An/ }).click();
   await page.getByRole("button", { name: "Xác nhận cộng 1 điểm" }).click();
@@ -146,7 +146,7 @@ test("a lost response retries with the same operation ID", async ({ page }) => {
 test("staff can search a Vietnamese name on mobile and must verify the suffix", async ({
   page,
 }) => {
-  const lookup = page.getByLabel("Tên khách hoặc 4 số cuối điện thoại");
+  const lookup = page.getByLabel("Tên khách hoặc 3 số cuối điện thoại");
   await expect(lookup).toHaveAttribute("inputmode", "text");
   await lookup.fill("Quốc Bình");
   const pending = page.waitForRequest((request) => request.url().endsWith("/__fixture/search"));

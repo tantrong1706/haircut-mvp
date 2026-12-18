@@ -8,7 +8,40 @@ test.beforeEach(async ({ page }) => {
   });
   await page.goto("/e2e/fixtures/owner-responsive.html", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: "CH Hair Studio" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Làm mới", exact: true })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Quay ngay", exact: true })).toBeDisabled();
+});
+
+test("owner confirms the cost, receives a gift and finds an existing customer with three digits", async ({
+  page,
+}) => {
+  const wheel = page.getByRole("region", { name: "Vòng quay tự do" });
+  await expect(wheel).toBeInViewport();
+  await expect(wheel).toHaveCount(1);
+  await expect(wheel.getByRole("button", { name: "Quay ngay" })).toHaveCount(1);
+  await expect(page.locator(".owner-branch-filter, .manual-customer, .overview-panel")).toHaveCount(
+    0,
+  );
+  const spin = wheel.getByRole("button", { name: "Quay ngay" });
+  await expect(spin).toBeInViewport({ ratio: 1 });
+  await wheel.getByLabel("Số điện thoại hoặc tên khách").fill("678");
+  await wheel.getByRole("button", { name: "Tìm khách quay" }).click();
+  await expect(spin).toBeDisabled();
+  await wheel.getByRole("button", { name: /Khách mẫu trong danh bạ/ }).click();
+  await expect(spin).toBeEnabled();
+  await wheel.getByRole("button", { name: "Quay ngay" }).click();
+  const confirm = page.getByRole("dialog");
+  await expect(confirm).toContainText("Khách mẫu trong danh bạ");
+  await confirm.getByRole("button", { name: /Quay và trừ \d+ điểm/ }).click();
+  await expect(wheel.getByText(/Đã lưu quà/)).toBeVisible();
+  await expect(spin).toBeDisabled();
+  await page.getByRole("button", { name: "Khách hàng", exact: true }).click();
+  const term = page.getByLabel("Tìm khách theo tên hoặc 3 số cuối");
+  await term.fill("5678");
+  await expect(page.getByRole("button", { name: "Tìm", exact: true })).toBeDisabled();
+  await term.fill("678");
+  await term.press("Enter");
+  await expect(page.getByText("SĐT: ••• 678")).toBeVisible();
+  await expect(page.getByText(/5678/)).toHaveCount(0);
 });
 
 test("owner can add a customer with only a name", async ({ page }) => {
@@ -196,6 +229,9 @@ test("settings shows three choices and opens only the requested controls", async
 });
 
 test("daily numbers have readable labels and quick actions precede retention", async ({ page }) => {
+  await page.getByRole("button", { name: "Duyệt điểm", exact: true }).click();
+  await page.getByRole("button", { name: "Báo cáo salon" }).click();
+  await expect(page.getByRole("button", { name: "Làm mới", exact: true })).toBeEnabled();
   const sizes = await page
     .locator(".overview-metric > span")
     .evaluateAll((nodes) => nodes.map((node) => parseFloat(getComputedStyle(node).fontSize)));
@@ -309,7 +345,7 @@ test("directory offers points with an explicit customer and branch confirmation,
     .click();
   await page.getByRole("button", { name: "Tích điểm cho Khách mẫu trong danh bạ" }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("******5678");
+  await expect(dialog).toContainText("••• 678");
   await expect(dialog).toContainText("Chi nhánh Nguyễn Văn Linh");
   await page.getByRole("button", { name: "Hủy", exact: true }).click();
   await expect(dialog).not.toBeVisible();

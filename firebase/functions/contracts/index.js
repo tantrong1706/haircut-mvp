@@ -45,6 +45,8 @@ const CloudFunctionNames = Object.freeze([
   "getOwnerOverview",
   "updateLuckyWheel",
   "spinLuckyWheel",
+  "previewSalonWheel",
+  "spinSalonWheel",
   "spinLuckyWheelFromZalo",
   "getCustomerSessionFromZalo",
   "getCustomerHistoryFromZalo",

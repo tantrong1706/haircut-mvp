@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { OverviewPanel } from "../features/owner/OverviewPanel";
+import { OwnerReport } from "../features/owner/OwnerReport";
+import { normalizeLuckyWheelConfig } from "../services/wheel";
 import { ApprovalsPanel } from "../features/owner/ApprovalsPanel";
 import { WheelConfigPanel } from "../features/owner/WheelConfigPanel";
 import { OwnerSettingsPanel } from "../features/owner/OwnerSettingsPanel";
 import { ownerPhoneLabel } from "../features/owner/ownerFormatters";
+import { matchingCustomerSuffix, salonCustomerName } from "../features/salon/customerLabel";
+import { SalonFreeWheel } from "../features/salon/SalonFreeWheel";
+import "../styles/salon-counter.css";
 import { useOwnerNavigation } from "../features/owner/useOwnerNavigation";
 import type { ReactNode } from "react";
 import {
@@ -48,7 +52,6 @@ import { SalonBrandingPanel } from "../features/owner/branding/SalonBrandingPane
 import {
   CustomerLookupResult,
   SalonBranch,
-  OwnerOverview,
   PointRequest,
   SalonProfile,
   type SalonProfileUpdate,
@@ -60,7 +63,6 @@ import {
   formatDateTime,
   getLuckyWheelConfig,
   getBranchQrSettings,
-  getOwnerOverview,
   getSalonCustomerDetails,
   getSalonProfile,
   listenStaffProfiles,
@@ -103,14 +105,13 @@ export function OwnerPage({ currentUser }: Props) {
   const [ownerBranches, setOwnerBranches] = useState<SalonBranch[]>([]);
   const [branchFilter, setBranchFilter] = useState("all");
 
-  const [overview, setOverview] = useState<OwnerOverview | null>(null);
+  const [savedWheel, setSavedWheel] = useState<{ salonId: string; config: LuckyWheelConfig } | null>(null);
   const [salonProfile, setSalonProfile] = useState<SalonProfile | null>(null);
   const [wheelConfig, setWheelConfig] = useState<LuckyWheelConfig>(defaultLuckyWheelConfig);
   const [busyId, setBusyId] = useState("");
   const [photoBusyId, setPhotoBusyId] = useState("");
   const [photoProgress, setPhotoProgress] = useState(0);
   const photoAbortRef = useRef<AbortController | null>(null);
-  const [loadingOverview, setLoadingOverview] = useState(true);
 
   useEffect(() => () => photoAbortRef.current?.abort(), []);
   const [savingSalonProfile, setSavingSalonProfile] = useState(false);
@@ -134,9 +135,6 @@ export function OwnerPage({ currentUser }: Props) {
       (nextRequests) => {
         setRequests(nextRequests);
         setError("");
-        void getOwnerOverview(salonId, branchFilter === "all" ? null : branchFilter)
-          .then(setOverview)
-          .catch(() => undefined);
       },
       setError,
     );
@@ -156,37 +154,18 @@ export function OwnerPage({ currentUser }: Props) {
       return;
     }
 
+    let active = true;
     getLuckyWheelConfig(salonId)
-      .then(setWheelConfig)
-      .catch((err) => setError(err instanceof Error ? err.message : "Không tải được vòng quay"));
+      .then((config) => {
+        if (!active) return;
+        setWheelConfig(config);
+        setSavedWheel({ salonId, config });
+      })
+      .catch((err) => {
+        if (active) setError(err instanceof Error ? err.message : "Không tải được vòng quay");
+      });
+    return () => { active = false; };
   }, [salonId]);
-
-  useEffect(() => {
-    refreshOverview();
-  }, [branchFilter, salonId]);
-
-  useEffect(() => {
-    if (!salonId) {
-      return undefined;
-    }
-
-    const refreshSilently = () => {
-      if (document.visibilityState === "visible") {
-        void getOwnerOverview(salonId, branchFilter === "all" ? null : branchFilter)
-          .then(setOverview)
-          .catch(() => undefined);
-      }
-    };
-    const intervalId = window.setInterval(refreshSilently, 60_000);
-    window.addEventListener("focus", refreshSilently);
-    document.addEventListener("visibilitychange", refreshSilently);
-
-    return () => {
-      window.clearInterval(intervalId);
-      window.removeEventListener("focus", refreshSilently);
-      document.removeEventListener("visibilitychange", refreshSilently);
-    };
-  }, [branchFilter, salonId]);
 
   useEffect(() => {
     refreshSalonProfile();
@@ -202,21 +181,6 @@ export function OwnerPage({ currentUser }: Props) {
       tab: activeTab,
     });
   }, [activeTab, salonId]);
-
-  async function refreshOverview() {
-    if (!salonId) {
-      return;
-    }
-
-    setLoadingOverview(true);
-    try {
-      setOverview(await getOwnerOverview(salonId, branchFilter === "all" ? null : branchFilter));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Không tải được tổng quan");
-    } finally {
-      setLoadingOverview(false);
-    }
-  }
 
   async function refreshSalonProfile() {
     if (!salonId) {
@@ -252,7 +216,6 @@ export function OwnerPage({ currentUser }: Props) {
         salon_id: salonId,
       });
       setMessage("Đã cập nhật thông tin salon.");
-      refreshOverview();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Không lưu được thông tin salon");
     } finally {
@@ -281,7 +244,7 @@ export function OwnerPage({ currentUser }: Props) {
     if (draft !== undefined && draft !== request.note && !(await saveOwnerNote(request))) return;
     setConfirmRequest({
       title: "Duyệt cộng điểm?",
-      description: `Cộng ${request.pointsAdded} điểm cho ${request.customer?.name || "khách hàng"} và lưu lịch sử cắt tóc.`,
+      description: `Cộng ${request.pointsAdded} điểm cho ${salonCustomerName(request.customer)} và lưu lịch sử cắt tóc.`,
       confirmLabel: "Duyệt điểm",
       onConfirm: () => approveAfterConfirm(request),
     });
@@ -297,7 +260,6 @@ export function OwnerPage({ currentUser }: Props) {
         salon_id: salonId,
         points_added: request.pointsAdded,
       });
-      refreshOverview();
       trackEvent("owner_point_request_approved", {
         salon_id: salonId,
         points_added: request.pointsAdded,
@@ -313,7 +275,7 @@ export function OwnerPage({ currentUser }: Props) {
   function reject(request: PointRequest) {
     setConfirmRequest({
       title: "Từ chối yêu cầu?",
-      description: `Yêu cầu cộng điểm của ${request.customer?.name || "khách hàng"} sẽ bị hủy, điểm khách không thay đổi.`,
+      description: `Yêu cầu cộng điểm của ${salonCustomerName(request.customer)} sẽ bị hủy, điểm khách không thay đổi.`,
       confirmLabel: "Từ chối",
       tone: "danger",
       onConfirm: () => rejectAfterConfirm(request),
@@ -329,7 +291,6 @@ export function OwnerPage({ currentUser }: Props) {
       await withMonitoringTrace("owner_reject_point_request", () => rejectPointRequest(request), {
         salon_id: salonId,
       });
-      refreshOverview();
       trackEvent("owner_point_request_rejected", {
         salon_id: salonId,
       });
@@ -411,7 +372,7 @@ export function OwnerPage({ currentUser }: Props) {
             : item,
         ),
       );
-      setMessage(`Đã lưu ${uploadedPhotos.length} ảnh cho ${request.customer?.name || "khách"}.`);
+      setMessage(`Đã lưu ${uploadedPhotos.length} ảnh cho ${salonCustomerName(request.customer)}.`);
       return { failedFiles: [] };
     } catch (err) {
       await Promise.allSettled(
@@ -491,6 +452,10 @@ export function OwnerPage({ currentUser }: Props) {
         },
       );
       setWheelConfig((current) => ({ ...current, configVersion: saved.configVersion }));
+      setSavedWheel({
+        salonId,
+        config: normalizeLuckyWheelConfig({ ...wheelConfig, configVersion: saved.configVersion }),
+      });
       trackEvent("owner_wheel_config_saved", {
         salon_id: salonId,
         required_points: wheelConfig.requiredPoints,
@@ -724,34 +689,36 @@ export function OwnerPage({ currentUser }: Props) {
         />
       </nav>
 
-      {activeTab === "overview" || activeTab === "approvals" ? (
-        <label className="field owner-branch-filter">
-          <span>Chi nhánh đang xem</span>
-          <select value={branchFilter} onChange={(event) => setBranchFilter(event.target.value)}>
-            <option value="all">Tất cả chi nhánh</option>
-            {ownerBranches.map((branch) => (
-              <option key={branch.id} value={branch.id}>
-                {branch.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : null}
-
       {activeTab === "overview" ? (
-        <OverviewPanel
-          overview={overview}
-          loading={loadingOverview}
-          onRefresh={refreshOverview}
-          onOpenTab={setActiveTab}
+        <SalonFreeWheel
+          key={`${salonId}:${savedWheel?.config.configVersion ?? "loading"}`}
+          salonId={salonId}
+          preview={savedWheel?.salonId === salonId ? savedWheel.config : null}
         />
       ) : activeTab === "approvals" ? (
         <>
+          <label className="field owner-branch-filter">
+            <span>Chi nhánh đang xem</span>
+            <select value={branchFilter} onChange={(event) => setBranchFilter(event.target.value)}>
+              <option value="all">Tất cả chi nhánh</option>
+              {ownerBranches.map((branch) => (
+                <option key={branch.id} value={branch.id}>
+                  {branch.name}
+                </option>
+              ))}
+            </select>
+          </label>
           <ManualCustomerForm
             mode="visit"
             salonId={salonId}
             branchId={branchFilter === "all" ? undefined : branchFilter}
             branches={ownerBranches.filter((branch) => branch.salonId === salonId && branch.isActive)}
+          />
+          <OwnerReport
+            salonId={salonId}
+            branchId={branchFilter === "all" ? null : branchFilter}
+            requests={requests}
+            onOpenTab={setActiveTab}
           />
           <ApprovalsPanel
             requests={requests}
@@ -830,7 +797,7 @@ export function OwnerPage({ currentUser }: Props) {
         />
       )}
 
-      {message ? <p className="alert success">{message}</p> : null}
+      {message && activeTab !== "overview" ? <p className="alert success">{message}</p> : null}
       {error ? <p className="alert error">{error}</p> : null}
       <OwnerConfirmDialog
         request={confirmRequest}
@@ -1806,10 +1773,10 @@ function CustomerSearchPanel({
   const compactTerm = term.trim().replace(/\s/g, "");
   const termDigits = compactTerm.replace(/\D/g, "");
   const isNumericTerm = compactTerm.length > 0 && termDigits.length === compactTerm.length;
-  const canSearch = term.trim().length >= 2 && (!isNumericTerm || termDigits.length === 4);
+  const canSearch = term.trim().length >= 2 && (isNumericTerm ? termDigits.length === 3 : /\p{L}/u.test(term));
   const searchedSuffix = searchedTerm.replace(/\s/g, "");
   const verifiedRewardSuffix =
-    !loading && /^\d{4}$/.test(searchedSuffix) && compactTerm === searchedSuffix
+    !loading && /^\d{3}$/.test(searchedSuffix) && compactTerm === searchedSuffix
       ? searchedSuffix
       : undefined;
 
@@ -1876,7 +1843,7 @@ function CustomerSearchPanel({
   function deleteCustomer(customer: CustomerLookupResult) {
     onConfirm({
       title: "Xóa dữ liệu khách?",
-      description: `Xóa toàn bộ hồ sơ, lịch sử, mã quà và ảnh đã lưu của ${customer.name}. Thao tác này không thể hoàn tác trong app.`,
+      description: `Xóa toàn bộ hồ sơ, lịch sử, mã quà và ảnh đã lưu của ${salonCustomerName(customer)}. Thao tác này không thể hoàn tác trong app.`,
       confirmLabel: "Xóa dữ liệu",
       tone: "danger",
       onConfirm: () => deleteCustomerAfterConfirm(customer),
@@ -1910,7 +1877,7 @@ function CustomerSearchPanel({
           <h2>Danh sách khách</h2>
           {totalCount !== null ? <p>Tổng: {totalCount} khách</p> : null}
           <p className="muted">
-            Tìm theo tên, phần đầu một từ hoặc đúng 4 số cuối SĐT để xem điểm, lịch sử và mã quà.
+            Tìm theo tên hoặc 3 số cuối điện thoại để xem điểm, lịch sử và quà.
           </p>
         </div>
       </div>
@@ -1934,14 +1901,25 @@ function CustomerSearchPanel({
       <div className="inline-form">
         <input
           value={term}
-          onChange={(event) => setTerm(event.target.value)}
+          name="customerLookup"
+          autoComplete="off"
+          enterKeyHint="search"
+          maxLength={80}
+          onChange={(event) => {
+            revision.current += 1;
+            setTerm(event.target.value);
+            setLoading(false);
+            setSearchedTerm("");
+            setNextCursor(null);
+            setResults([]);
+          }}
           onKeyDown={(event) => {
             if (event.key === "Enter" && canSearch) {
               void search(false);
             }
           }}
-          placeholder="Ví dụ: Anh Tân hoặc 8761"
-          aria-label="Tìm khách theo tên hoặc 4 số cuối"
+          placeholder="Ví dụ: Anh Tân hoặc 761…"
+          aria-label="Tìm khách theo tên hoặc 3 số cuối"
         />
         <button
           className="primary-button"
@@ -1954,40 +1932,40 @@ function CustomerSearchPanel({
         <button type="button" className="secondary-button" disabled={loading} onClick={() => { setTerm(""); void search(false, ""); }}>Tất cả khách</button>
       </div>
 
-      {verifiedRewardSuffix && results.length > 1 ? (
+      {verifiedRewardSuffix && (results.length > 1 || nextCursor) ? (
         <p className="muted">
-          Nhiều khách trùng 4 số cuối. Hỏi tên để chọn đúng khách; nếu chưa phân biệt được, dùng mã quà của khách.
+          Nhiều khách trùng 3 số cuối. Hỏi tên để chọn đúng khách; nếu chưa phân biệt được, dùng mã quà của khách.
         </p>
       ) : null}
       <div className="ops-list">
         {results.length === 0 ? (
           <div className="empty-state compact-empty">
             <Search size={28} aria-hidden="true" />
-            <strong>{loading ? "Đang tải khách" : searchedTerm ? "Chưa có kết quả" : "Salon chưa có khách"}</strong>
-            <p>Khách đã đăng ký sẽ xuất hiện trong danh sách này. Có thể tìm nhanh bằng tên hoặc 4 số cuối SĐT.</p>
+            <strong>{loading ? "Đang tải khách" : searchedTerm ? "Chưa có kết quả" : term || totalCount ? "Tìm khách" : "Salon chưa có khách"}</strong>
+            <p>Nhập tên hoặc 3 số cuối điện thoại, hoặc chọn Tất cả khách để xem danh bạ.</p>
           </div>
         ) : (
           results.map((customer) => (
             <article className="ops-card static-card customer-result-card" key={customer.id}>
               <div className="management-card-header">
-                <span className="ops-card-title">{customer.name}</span>
+                <span className="ops-card-title">{salonCustomerName(customer)}</span>
                 <span className="pill">{customer.points} điểm</span>
               </div>
               <span>SĐT: {ownerPhoneLabel(customer)}</span>
               <CustomerNameEditor key={`${salonId}:${customer.id}`} salonId={salonId}
-                customerId={customer.id} customerName={customer.name}
+                customerId={customer.id} customerName={customer.name} displayName={salonCustomerName(customer)}
                 disabled={busyCustomerId === customer.id}
                 onSaved={name => setResults(current => current.map(item => item.id === customer.id ? { ...item, name } : item))} />
               <span>Lần ghé gần nhất: {formatDateTime(customer.lastVisitAtMs) || "Chưa có"}</span>
               <CustomerPointAction salonId={salonId} branchId={awardBranch?.id || ""} branchName={awardBranch?.name || ""} pointPerVisit={pointPerVisit} customer={customer} onAwarded={pointsAfter => setResults(current => current.map(item => item.id === customer.id ? { ...item, points: pointsAfter, detailsLoaded: false } : item))} />
               <CustomerPointAdjustment key={`adjust-points:${salonId}:${customer.id}`} salonId={salonId}
-                customerId={customer.id} customerName={customer.name} points={customer.points}
+                customerId={customer.id} customerName={salonCustomerName(customer)} points={customer.points}
                 disabled={busyCustomerId === customer.id}
                 onAdjusted={points => setResults(current => current.map(item => item.id === customer.id ? { ...item, points } : item))} />
               <CustomerRewardActions salonId={salonId} branchId={awardBranch?.id || ""}
                 branchName={awardBranch?.name || ""} customerId={customer.id}
-                customerName={customer.name} disabled={busyCustomerId === customer.id}
-                verifiedPhoneLast4={customer.phoneLast4 === verifiedRewardSuffix ? verifiedRewardSuffix : undefined} />
+                customerName={salonCustomerName(customer)} disabled={busyCustomerId === customer.id}
+                verifiedPhoneLast4={matchingCustomerSuffix(customer, verifiedRewardSuffix)} />
 
               <SalonVisitDetails salonId={salonId} customerId={customer.id} onSaved={() => void loadCustomerDetails(customer.id)} />
               {customer.detailsLoaded ? (

@@ -22,7 +22,8 @@ describe("owner customer directory point action", () => {
     render(<CustomerPointAction {...props} />);
     await user.click(screen.getByRole("button", { name: "Tích điểm cho Khách mẫu" }));
     expect(award).not.toHaveBeenCalled();
-    expect(screen.getByRole("dialog")).toHaveTextContent("5678");
+    expect(screen.getByRole("dialog")).toHaveTextContent("••• 678");
+    expect(screen.getByRole("dialog")).not.toHaveTextContent("5678");
     expect(screen.getByRole("dialog")).toHaveTextContent("Chi nhánh A");
     await user.click(screen.getByRole("button", { name: "Xác nhận cộng 1 điểm" }));
     expect(await screen.findByText("Đã cộng 1 điểm.")).toBeVisible();

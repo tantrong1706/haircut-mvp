@@ -1,4 +1,5 @@
 import { createHash, createHmac, randomBytes, randomInt } from "node:crypto";
+import { assertWheelLookupRole, checkWheelPreview, wheelPhoneVariants } from "./domains/rewards/wheelPreview";
 import {
   ApiErrorCode,
   DeviceTokenSchema,
@@ -220,6 +221,8 @@ const AUTHENTICATED_RATE_LIMITS = {
   listRedeemableCustomerRewards: 30,
   redeemRewardCode: 30,
   spinLuckyWheel: 20,
+  previewSalonWheel: 20,
+  spinSalonWheel: 20,
   getWebCustomerContext: 30,
   checkInWebCustomer: 10,
   withdrawWebCustomerPhotoConsent: 20,
@@ -1712,6 +1715,42 @@ function bangkokDateKey(timestampMs: number): string {
   return new Date(timestampMs + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
+type CounterSpin = {
+  uid: string;
+  role: AppUser["role"];
+  branchId?: string;
+  expectedPoints: number;
+};
+
+async function checkCounterAccess(
+  tx: FirebaseFirestore.Transaction,
+  salonId: string,
+  counter: CounterSpin,
+  appVersion: unknown,
+) {
+  const [memberSnap, branch, system, settings] = await Promise.all([
+    tx.get(db.collection("users").doc(counter.uid)),
+    counter.branchId ? tx.get(db.collection("branches").doc(counter.branchId)) : null,
+    tx.get(db.doc("system_config/features")),
+    tx.get(db.doc(`salons/${salonId}/settings/features`)),
+  ]);
+  const member = memberSnap.data();
+  if (!member || member.salonId !== salonId || member.isActive !== true ||
+      member.role !== counter.role ||
+      (member.role === "staff" && (member.inviteStatus === "pending" ||
+       member.canRedeemRewards !== true || !counter.branchId ||
+       !canUserAccessBranch(member, counter.branchId)))) {
+    throw new HttpsError("permission-denied", "Bạn không có quyền quay thưởng tại đây.");
+  }
+  if (counter.branchId) assertBranchIsOperational(branch?.data(), salonId, counter.branchId);
+  const features = normalizeSystemFeatures(system.data(), settings.data());
+  assertSupportedAppVersion(features, appVersion);
+  if (features.maintenanceMode || !features.luckyWheelEnabled) {
+    throw new HttpsError("failed-precondition", "Vòng quay đang tạm dừng.");
+  }
+  return branch?.data();
+}
+
 async function spinWheelForCustomer(
   salonId: string,
   customerId: string,
@@ -1719,6 +1758,7 @@ async function spinWheelForCustomer(
   requestedConfigVersion: unknown,
   appVersion: unknown,
   checkWebPause = false,
+  counter?: CounterSpin,
 ): Promise<SpinWheelResult> {
   await assertFeatureEnabled(
     salonId,
@@ -1729,7 +1769,9 @@ async function spinWheelForCustomer(
   const wheelRef = db.collection("lucky_wheel").doc(salonId);
   const customerRef = db.collection("customers").doc(customerId);
   const operationId = createHash("sha256")
-    .update(`spin:${salonId}:${customerId}:${idempotencyKey}`)
+    .update(counter
+      ? JSON.stringify(["counter.spin", salonId, counter.uid, idempotencyKey])
+      : `spin:${salonId}:${customerId}:${idempotencyKey}`)
     .digest("hex");
   const operationRef = db.collection("idempotency_keys").doc(operationId);
   const rewardRef = db.collection("reward_history").doc(operationId);
@@ -1750,10 +1792,19 @@ async function spinWheelForCustomer(
       tx.get(customerRef),
       checkWebPause ? tx.get(db.collection("salons").doc(salonId)) : null,
     ]);
+    const branch = counter ? await checkCounterAccess(tx, salonId, counter, appVersion) : null;
+    if (counter) {
+      if (!salonSnap?.exists) throw new HttpsError("not-found", "Không tìm thấy salon.");
+      assertSalonIsOperational(salonSnap.data());
+    }
     if (operationSnap.exists) {
       const operation = operationSnap.data();
       if (
         operation?.operation !== "wheel.spin" ||
+        (counter && (operation.operatorUid !== counter.uid ||
+          operation.branchId !== (counter.branchId ?? null) ||
+          operation.expectedPoints !== counter.expectedPoints ||
+          operation.response?.configVersion !== requestedConfigVersion)) ||
         operation?.salonId !== salonId ||
         operation?.customerId !== customerId
       ) {
@@ -1795,6 +1846,11 @@ async function spinWheelForCustomer(
     }
     const requiredPoints = Number(wheel?.requiredPoints ?? 5);
     const points = Number(customer?.points ?? 0);
+    if (counter && (!Number.isSafeInteger(wheel?.requiredPoints) || requiredPoints < 1 ||
+        requiredPoints > 10000 || !Array.isArray(wheel?.slots) || wheel.slots.length > 6 ||
+        customer?.points !== counter.expectedPoints)) {
+      throw new HttpsError("failed-precondition", "Điểm hoặc quà đã thay đổi. Hãy chọn lại khách.");
+    }
     if (points < requiredPoints) {
       throw new HttpsError("failed-precondition", "Khách chưa đủ điểm để quay");
     }
@@ -1832,10 +1888,10 @@ async function spinWheelForCustomer(
     const rewardOutcome = wheelRewardOutcome(selectedSlot.type, rewardCode(rewardRef.id));
     isWinning = rewardOutcome.isWinning;
     selectedCode = rewardOutcome.rewardCode ?? "";
-    const deductPoints = Boolean(wheel?.deductPointsAfterSpin);
+    const deductPoints = !!counter || Boolean(wheel?.deductPointsAfterSpin);
     pointsAfter = deductPoints ? points - requiredPoints : points;
-    const sourceBranchId = String(customer?.lastBranchId || defaultBranchIdForSalon(salonId));
-    const sourceBranchName = String(customer?.lastBranchName || "Chi nhánh chính");
+    const sourceBranchId = String(counter?.branchId || customer?.lastBranchId || defaultBranchIdForSalon(salonId));
+    const sourceBranchName = String((counter?.branchId ? branch?.name : customer?.lastBranchName) || "Chi nhánh chính");
     const rewardValidityDays = Math.min(
       Math.max(Math.floor(Number(wheel?.rewardValidityDays ?? 90)), 1),
       365,
@@ -1844,8 +1900,10 @@ async function spinWheelForCustomer(
       ? Timestamp.fromMillis(rewardExpiresAtMs(now.toMillis(), rewardValidityDays))
       : null;
 
-    tx.set(rewardRef, {
+    // A receipt can expire. Never overwrite a previously issued or redeemed gift.
+    tx.create(rewardRef, {
       salonId,
+      ...(counter ? { operatorUid: counter.uid, source: "salon_counter" } : {}),
       branchId: sourceBranchId,
       branchName: sourceBranchName,
       customerId,
@@ -1873,6 +1931,7 @@ async function spinWheelForCustomer(
     }
     tx.set(operationRef, {
       operation: "wheel.spin",
+      ...(counter ? { operatorUid: counter.uid, branchId: counter.branchId ?? null, expectedPoints: counter.expectedPoints } : {}),
       salonId,
       customerId,
       response: {
@@ -5973,6 +6032,47 @@ export const updateLuckyWheel = onCall(functionOptions, async (request) => {
   return { ok: true, configVersion };
 });
 
+export const previewSalonWheel = onCall(functionOptions, async (request) => {
+  const uid = currentUid(request.auth);
+  const salonId = requireString(request.data?.salonId, "salonId");
+  const user = await assertSalonRole(uid, salonId, ["owner", "staff"]);
+  assertWheelLookupRole(user);
+  await resolveAuthorizedBranchScope(user, salonId, request.data?.branchId);
+  await enforceAuthenticatedRateLimit("previewSalonWheel", uid, salonId);
+  await assertFeatureEnabled(salonId, "luckyWheelEnabled", "Vòng quay đang tạm dừng.", request.data?.appVersion);
+  return checkWheelPreview(db, salonId, request.data);
+});
+
+export const spinSalonWheel = onCall(functionOptions, async (request) => {
+  const uid = currentUid(request.auth);
+  const salonId = requireRewardDocumentId(request.data?.salonId);
+  const customerId = requireRewardDocumentId(request.data?.customerId);
+  const idempotencyKey = requireIdempotencyKey(request.data?.idempotencyKey);
+  const { expectedPoints, configVersion } = request.data;
+  if (!Number.isSafeInteger(expectedPoints) || expectedPoints < 0 ||
+      !Number.isSafeInteger(configVersion) || configVersion < 1) {
+    throw new HttpsError("invalid-argument", "Hãy kiểm tra lại điểm và cấu hình vòng quay.");
+  }
+  const user = await assertSalonRole(uid, salonId, ["owner", "staff"]);
+  if (user.role === "staff" && user.canRedeemRewards !== true) {
+    throw new HttpsError("permission-denied", "Nhân viên cần quyền đổi quà để quay cho khách.");
+  }
+  const branchId = await resolveAuthorizedBranchScope(user, salonId, request.data?.branchId);
+  await enforceAuthenticatedRateLimit("spinSalonWheel", uid, salonId);
+  const result = await spinWheelForCustomer(
+    salonId, customerId, idempotencyKey, configVersion, request.data?.appVersion, true,
+    { uid, role: user.role, branchId, expectedPoints },
+  );
+  return {
+    rewardId: result.rewardId,
+    rewardName: result.rewardName,
+    isWinning: result.isWinning,
+    selectedSlotId: result.selectedSlotId,
+    pointsAfter: result.pointsAfter,
+    configVersion: result.configVersion,
+  };
+});
+
 export const spinLuckyWheel = onCall(functionOptions, async (request) => {
   const uid = currentUid(request.auth);
   const salonId = requireString(request.data?.salonId, "salonId");
@@ -6781,6 +6881,11 @@ export const searchSalonCustomers = onCall(functionOptions, async (request) => {
     : 10;
   const user = await assertSalonRole(uid, salonId, ["owner", "staff"]);
   const directory = request.data?.directory === true;
+  const wheelLookup = request.data?.wheelLookup === true;
+  if (wheelLookup) {
+    assertWheelLookupRole(user);
+    if (directory) throw new HttpsError("invalid-argument", "Cần nhập thông tin khách.");
+  }
   if (directory && user.role !== "owner") {
     throw new HttpsError("permission-denied", "Chỉ chủ salon được xem toàn bộ danh sách khách");
   }
@@ -6793,17 +6898,27 @@ export const searchSalonCustomers = onCall(functionOptions, async (request) => {
   }
 
   const phoneDigits = term.replace(/\D/g, "");
+  const fullPhones = wheelLookup ? wheelPhoneVariants(term) : null;
   const isPhoneSearch = !directory && phoneDigits.length === term.replace(/\s/g, "").length;
-  if (isPhoneSearch && phoneDigits.length !== 4) {
-    throw new HttpsError("invalid-argument", "Vui lòng nhập đủ 4 số cuối điện thoại");
+  if (!fullPhones && isPhoneSearch && phoneDigits.length !== 3 && phoneDigits.length !== 4) {
+    throw new HttpsError("invalid-argument", "Vui lòng nhập 3 số cuối điện thoại");
   }
 
   const tenantCustomers = db.collection("customers").where("salonId", "==", salonId);
-  let customersQuery = (
-    directory ? tenantCustomers : isPhoneSearch
-      ? tenantCustomers.where("phoneLast4", "==", phoneDigits)
-      : tenantCustomers.where("namePrefixes", "array-contains", normalizedTerm)
-  ).orderBy(FieldPath.documentId());
+  // Reuse the salon + phoneLast4 index without scanning or rewriting existing profiles.
+  const shortLookup = isPhoneSearch && phoneDigits.length === 3;
+  let customersQuery = tenantCustomers;
+  if (fullPhones) {
+    customersQuery = tenantCustomers.where("phone", "in", fullPhones);
+  } else if (shortLookup) {
+    const suffixes = Array.from({ length: 10 }, (_, digit) => `${digit}${phoneDigits}`);
+    customersQuery = tenantCustomers.where("phoneLast4", "in", suffixes);
+  } else if (isPhoneSearch) {
+    customersQuery = tenantCustomers.where("phoneLast4", "==", phoneDigits);
+  } else if (!directory) {
+    customersQuery = tenantCustomers.where("namePrefixes", "array-contains", normalizedTerm);
+  }
+  customersQuery = customersQuery.orderBy(FieldPath.documentId());
 
   if (cursor) {
     const cursorSnap = await db.collection("customers").doc(cursor).get();
@@ -6818,11 +6933,14 @@ export const searchSalonCustomers = onCall(functionOptions, async (request) => {
   const pageDocs = customersSnap.docs.slice(0, pageSize);
   const customers = pageDocs.map((doc) => {
     const data = doc.data();
+    const name = String(data.name ?? "");
+    const suffix = String(data.phoneLast4 || data.phone || "").replace(/\D/g, "").slice(-4);
     return {
       id: doc.id,
-      name: String(data.name ?? ""),
-      ...(user.role === "owner" ? { phone: String(data.phone ?? "") } : {}),
-      phoneLast4: String(data.phoneLast4 ?? ""),
+      name: wheelLookup && suffix && name === `Khách ${suffix}` ? `Khách ${suffix.slice(-3)}` : name,
+      ...(user.role === "owner" && !wheelLookup && !shortLookup ? { phone: String(data.phone ?? "") } : {}),
+      ...(wheelLookup ? {phoneLast3: suffix.slice(-3)} : {}),
+      phoneLast4: wheelLookup ? "" : String(data.phoneLast4 ?? ""),
       points: Number(data.points ?? 0),
       allowPhoto: Boolean(data.allowPhoto),
       lastVisitAtMs: timestampMillis(data.lastVisitAt),

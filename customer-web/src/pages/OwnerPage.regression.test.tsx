@@ -29,6 +29,8 @@ const mocks = vi.hoisted(() => ({
   adjustPoints: vi.fn(),
   searchCustomers: vi.fn(),
   listGifts: vi.fn(),
+  previewSpin: vi.fn(),
+  counterSpin: vi.fn(),
 }));
 vi.mock("../services/operations", () => ({
   listenPendingPointRequests: mocks.subscribe,
@@ -37,6 +39,8 @@ vi.mock("../services/operations", () => ({
   getSalonProfile: mocks.profile,
   updateSalonProfile: mocks.updateProfile,
   searchSalonCustomers: mocks.searchCustomers,
+  previewSalonWheel: mocks.previewSpin,
+  spinSalonWheel: mocks.counterSpin,
   getLuckyWheelConfig: mocks.wheel,
   saveLuckyWheelConfig: mocks.saveWheel,
   approvePointRequest: mocks.approve,
@@ -119,7 +123,7 @@ const request: PointRequest = {
 async function openPage() {
   const view = render(<OwnerPage currentUser={owner} />);
   await screen.findByRole("heading", { name: "Salon mẫu" });
-  await waitFor(() => expect(screen.getByRole("button", { name: "Làm mới" })).toBeEnabled());
+  await screen.findByRole("region", { name: "Vòng quay tự do" });
   return view;
 }
 async function openTab(name: string) {
@@ -166,6 +170,53 @@ describe("OwnerPage behavior before extraction", () => {
         static revokeObjectURL = vi.fn();
       },
     );
+  });
+
+  it("keeps only the free wheel in overview and opens reports from approvals", async () => {
+    await openPage();
+    const user = userEvent.setup();
+    const wheel = screen.getByRole("region", { name: "Vòng quay tự do" });
+    expect(
+      within(wheel).getByRole("textbox", { name: "Số điện thoại hoặc tên khách" }),
+    ).toBeVisible();
+    expect(within(wheel).getByRole("button", { name: "Quay ngay" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Thêm khách trực tiếp" })).toBeNull();
+    expect(screen.queryByLabelText("Chi nhánh đang xem")).toBeNull();
+    expect(screen.queryByText("Khách hôm nay")).toBeNull();
+    expect(screen.queryByRole("region", { name: "Thao tác nhanh" })).toBeNull();
+    expect(mocks.overview).not.toHaveBeenCalled();
+    await openTab("Duyệt điểm");
+    await user.click(screen.getByRole("button", { name: "Báo cáo salon" }));
+    expect(await screen.findByText("Khách hôm nay")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Báo cáo salon" }));
+    expect(screen.queryByText("Khách hôm nay")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Thêm khách trực tiếp" }));
+    expect(screen.getByRole("form", { name: "Tạo lượt khách trực tiếp" })).toBeVisible();
+    await openTab("Vòng quay");
+    expect(screen.queryByRole("region", { name: "Vòng quay tự do" })).not.toBeInTheDocument();
+    expect(mocks.saveWheel).not.toHaveBeenCalled();
+  });
+
+  it("loads the report on demand and stops refreshing when returning to the wheel", async () => {
+    await openPage();
+    const user = userEvent.setup();
+    mocks.overview.mockRejectedValueOnce(new Error("Chưa đọc được báo cáo"));
+    await openTab("Duyệt điểm");
+    await user.click(screen.getByRole("button", { name: "Báo cáo salon" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Chưa đọc được báo cáo");
+    await user.click(screen.getByRole("button", { name: "Làm mới" }));
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+    const count = mocks.overview.mock.calls.length;
+    await act(async () => {
+      window.dispatchEvent(new Event("focus"));
+    });
+    expect(mocks.overview.mock.calls.length).toBeGreaterThan(count);
+    await openTab("Tổng quan");
+    const closed = mocks.overview.mock.calls.length;
+    await act(async () => {
+      window.dispatchEvent(new Event("focus"));
+    });
+    expect(mocks.overview).toHaveBeenCalledTimes(closed);
   });
 
   it("lets the owner confirm a manual subtraction with a reason, without changing visit history", async () => {
@@ -225,8 +276,8 @@ describe("OwnerPage behavior before extraction", () => {
     await openPage();
     await openTab("Khách hàng");
     const user = userEvent.setup();
-    const search = screen.getByRole("textbox", { name: "Tìm khách theo tên hoặc 4 số cuối" });
-    await user.type(search, "12 34");
+    const search = screen.getByRole("textbox", { name: "Tìm khách theo tên hoặc 3 số cuối" });
+    await user.type(search, "2 34");
     await user.click(screen.getByRole("button", { name: /^Tìm$/u }));
     await user.click(await screen.findByRole("button", { name: "Xem quà có thể dùng" }));
     expect(await screen.findByText("Không có quà dùng được tại chi nhánh này.")).toBeVisible();
@@ -363,7 +414,10 @@ describe("OwnerPage behavior before extraction", () => {
       expect.any(Function),
       expect.any(Function),
     );
-    await userEvent.setup().selectOptions(screen.getByLabelText("Chi nhánh đang xem"), "two");
+    await openTab("Duyệt điểm");
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Báo cáo salon" }));
+    await user.selectOptions(screen.getByLabelText("Chi nhánh đang xem"), "two");
     expect(mocks.unsubscribe).toHaveBeenCalledOnce();
     expect(mocks.subscribe).toHaveBeenLastCalledWith(
       "salon-fixture",
@@ -508,6 +562,9 @@ describe("OwnerPage behavior before extraction", () => {
     await user.clear(screen.getByLabelText("Tên ô 1"));
     await user.type(screen.getByLabelText("Tên ô 1"), "Quà mẫu");
     await openTab("Tổng quan");
+    const preview = screen.getByRole("region", { name: "Vòng quay tự do" });
+    expect(within(preview).getByText(defaultLuckyWheelConfig.slots[0].label)).toBeVisible();
+    expect(within(preview).queryByText("Quà mẫu")).toBeNull();
     await openTab("Vòng quay");
     expect(screen.getByLabelText("Tên ô 1")).toHaveValue("Quà mẫu");
     await user.click(screen.getByRole("button", { name: "Lưu vòng quay" }));
@@ -522,6 +579,54 @@ describe("OwnerPage behavior before extraction", () => {
       ...expected,
       configVersion: 9,
     });
+    await openTab("Tổng quan");
+    expect(
+      within(screen.getByRole("region", { name: "Vòng quay tự do" })).getByText("Quà mẫu"),
+    ).toBeVisible();
+  });
+
+  it("spins only enabled salon gifts after confirming the cost and customer", async () => {
+    const config = structuredClone(defaultLuckyWheelConfig);
+    config.slots.forEach((slot, index) => {
+      slot.active = index === 1;
+    });
+    mocks.wheel.mockResolvedValue(config);
+    mocks.searchCustomers.mockResolvedValue({
+      customers: [{ id: "customer", name: "Lan", phoneLast3: "007", points: 5 }],
+      nextCursor: null,
+    });
+    const checked = {
+      points: 5,
+      requiredPoints: 5,
+      configVersion: 1,
+      slots: [config.slots[1]],
+      selectedSlotId: null,
+    };
+    mocks.previewSpin.mockResolvedValueOnce(checked);
+    mocks.counterSpin.mockResolvedValueOnce({
+      rewardId: "fixture",
+      rewardName: config.slots[1].label,
+      isWinning: true,
+      pointsAfter: 0,
+      configVersion: 1,
+      selectedSlotId: config.slots[1].slotId,
+    });
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    await openPage();
+    const wheel = screen.getByRole("region", { name: "Vòng quay tự do" });
+    expect(within(wheel).queryByText(config.slots[0].label)).toBeNull();
+    expect(within(wheel).getByText(config.slots[1].label)).toBeVisible();
+    const user = userEvent.setup();
+    await user.type(within(wheel).getByRole("textbox"), "0900000007{Enter}");
+    await user.click(await within(wheel).findByRole("button", { name: /Lan/ }));
+    await user.click(within(wheel).getByRole("button", { name: "Quay ngay" }));
+    expect(mocks.counterSpin).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Quay và trừ 5 điểm" }));
+    await within(wheel).findByText(/Đã lưu quà/);
+    expect(within(wheel).getByRole("status")).toHaveTextContent(config.slots[1].label);
+    expect(mocks.saveWheel).not.toHaveBeenCalled();
+    expect(mocks.approve).not.toHaveBeenCalled();
+    expect(mocks.overview).not.toHaveBeenCalled();
   });
 
   it("keeps wheel drafts and existing error text when saving fails", async () => {

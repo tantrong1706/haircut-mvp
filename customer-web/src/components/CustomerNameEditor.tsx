@@ -6,6 +6,7 @@ export function CustomerNameEditor({
   salonId,
   customerId,
   customerName,
+  displayName = customerName,
   pointRequestId,
   disabled = false,
   onSaved,
@@ -14,6 +15,7 @@ export function CustomerNameEditor({
   salonId: string;
   customerId: string;
   customerName: string;
+  displayName?: string;
   pointRequestId?: string;
   disabled?: boolean;
   onSaved: (name: string) => void;
@@ -128,9 +130,9 @@ export function CustomerNameEditor({
           type="button"
           className="secondary-button"
           disabled={disabled}
-          aria-label={`Sửa tên khách ${customerName || "chưa có tên"}`}
+          aria-label={`Sửa tên khách ${displayName || "chưa có tên"}`}
           onClick={() => {
-            setDraft(customerName);
+            setDraft(displayName === customerName ? customerName : "");
             setExpectedName(customerName);
             setError("");
             setMessage("");

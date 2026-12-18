@@ -57,7 +57,8 @@ export function WheelConfigPanel({
           <div>
             <h2>Cấu hình vòng quay</h2>
             <p className="muted">
-              Chủ salon có thể đổi điểm cần quay, nội dung và trọng số xác suất từng ô.
+              Chỉnh gói quà, điểm cần quay và trọng số từng ô. Lưu để cập nhật vòng quay ở Tổng
+              quan.
             </p>
           </div>
         </div>
@@ -102,8 +103,11 @@ export function WheelConfigPanel({
               onChange({ ...config, deductPointsAfterSpin: event.target.checked })
             }
           />
-          <span>Trừ điểm sau khi khách quay</span>
+          <span>Trừ điểm khi khách tự quay</span>
         </label>
+        <p className="muted">
+          Chủ và nhân viên quay tại quầy luôn trừ điểm, kể cả khi không trúng quà.
+        </p>
 
         <div className="wheel-config-list" aria-label="Danh sách ô vòng quay">
           {config.slots.map((slot, index) => (

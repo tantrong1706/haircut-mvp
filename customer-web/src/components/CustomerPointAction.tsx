@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { UserRoundCheck } from "lucide-react";
 import { awardReturningCustomerPoints } from "../services/returningCustomerPoints";
+import { salonCustomerName, salonPhoneLabel } from "../features/salon/customerLabel";
 import { OwnerConfirmDialog } from "./OwnerConfirmDialog";
 
 type Props = {
@@ -75,7 +76,7 @@ function PointAction({ salonId, branchId, branchName, pointPerVisit, customer, o
       <button
         type="button"
         className="primary-button compact"
-        aria-label={`Tích điểm cho ${customer.name}`}
+        aria-label={`Tích điểm cho ${salonCustomerName(customer)}`}
         disabled={!ready || busy}
         onClick={() => {
           operation.current ??= crypto.randomUUID();
@@ -91,7 +92,7 @@ function PointAction({ salonId, branchId, branchName, pointPerVisit, customer, o
         <p className="field-note">
           {!branchId
             ? "Chọn chi nhánh để cộng điểm."
-            : "Hồ sơ chưa đủ 4 số cuối điện thoại. Vui lòng dùng QR."}
+            : "Hồ sơ chưa có số điện thoại hợp lệ. Vui lòng dùng QR."}
         </p>
       ) : null}
       <OwnerConfirmDialog
@@ -100,7 +101,7 @@ function PointAction({ salonId, branchId, branchName, pointPerVisit, customer, o
           open
             ? {
                 title: "Xác nhận lượt cắt?",
-                description: `${customer.name} · ******${customer.phoneLast4} · ${branchName}. Chỉ xác nhận khi khách đã sử dụng dịch vụ. Có thể bổ sung ảnh và ghi chú vào lượt này sau khi cộng điểm.`,
+                description: `${salonCustomerName(customer)} · ${salonPhoneLabel(customer)} · ${branchName}. Chỉ xác nhận khi khách đã sử dụng dịch vụ. Có thể bổ sung ảnh và ghi chú vào lượt này sau khi cộng điểm.`,
                 confirmLabel: `Xác nhận cộng ${pointPerVisit} điểm`,
                 onConfirm: confirm,
               }

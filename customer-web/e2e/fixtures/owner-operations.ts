@@ -86,7 +86,57 @@ export const listenStaffProfiles = (_salon: string, next: (items: unknown[]) => 
   next([]);
   return () => undefined;
 };
-export const searchSalonCustomers = async () => ({ customers: [], nextCursor: null });
+export const searchSalonCustomers = async ({
+  term,
+  wheelLookup,
+}: {
+  term: string;
+  wheelLookup?: boolean;
+}) => {
+  const { customers } = await listSalonCustomerDirectory();
+  return {
+    customers: customers.filter(
+      (customer) =>
+        customer.phoneLast4.endsWith(term) ||
+        (wheelLookup &&
+          (term === "0900005678" || customer.name.toLowerCase().includes(term.toLowerCase()))),
+    ),
+    nextCursor: null,
+  };
+};
+export const previewSalonWheel = async (input: { customerId: string }) => {
+  if (input.customerId !== "customer-fixture") throw new Error("Unknown fixture customer");
+  return {
+    points: 7,
+    requiredPoints: defaultLuckyWheelConfig.requiredPoints,
+    configVersion: defaultLuckyWheelConfig.configVersion,
+    slots: defaultLuckyWheelConfig.slots.filter((slot) => slot.active),
+    selectedSlotId: null,
+  };
+};
+export const spinSalonWheel = async (input: {
+  customerId: string;
+  expectedPoints: number;
+  configVersion: number;
+  idempotencyKey: string;
+}) => {
+  if (
+    input.customerId !== "customer-fixture" ||
+    input.expectedPoints !== 7 ||
+    input.configVersion !== defaultLuckyWheelConfig.configVersion ||
+    !input.idempotencyKey
+  )
+    throw new Error("Unexpected spin");
+  const slot = defaultLuckyWheelConfig.slots[1];
+  return {
+    rewardId: "gift-fixture",
+    isWinning: true,
+    rewardName: slot.label,
+    pointsAfter: 7 - defaultLuckyWheelConfig.requiredPoints,
+    selectedSlotId: slot.slotId,
+    configVersion: input.configVersion,
+  };
+};
 const fixtureReward = { id: "fixture-reward", rewardName: "Gội đầu kiểm thử", expiresAtMs: null };
 export const listRedeemableCustomerRewards = async (input: {
   customerId: string;
