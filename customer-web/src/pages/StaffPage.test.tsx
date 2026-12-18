@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { StaffSession } from "../services/operations";
@@ -17,6 +17,10 @@ const mocks = vi.hoisted(() => ({
   getBranchQrSettings: vi.fn(),
   getSalonProfile: vi.fn(),
   createManualCustomer: vi.fn(),
+  getSalonWheelDisplay: vi.fn(),
+  previewSalonWheel: vi.fn(),
+  searchSalonCustomers: vi.fn(),
+  spinSalonWheel: vi.fn(),
 }));
 vi.mock("../services/manualCustomer", () => ({createManualCustomer: mocks.createManualCustomer}));
 
@@ -42,6 +46,10 @@ vi.mock("../services/operations", () => ({
   listenActiveSessions: mocks.listenActiveSessions,
   getBranchQrSettings: mocks.getBranchQrSettings,
   getSalonProfile: mocks.getSalonProfile,
+  getSalonWheelDisplay: mocks.getSalonWheelDisplay,
+  previewSalonWheel: mocks.previewSalonWheel,
+  searchSalonCustomers: mocks.searchSalonCustomers,
+  spinSalonWheel: mocks.spinSalonWheel,
   formatDateTime: () => "09:00 12/07/2026",
 }));
 
@@ -85,11 +93,38 @@ const waitingSession: StaffSession = {
 let sessionsForTest: StaffSession[] = [waitingSession];
 
 describe("StaffPage", () => {
-  it("offers a free spin next to direct intake and masks pending phone numbers", async () => {
+  it("opens the assigned salon's wheel with real gift labels, then checks the selected customer", async () => {
+    const user = userEvent.setup();
+    const display = { configVersion: 7, requiredPoints: 6, slots: [{slotId:"a", label:"Gội thư giãn"}] };
+    mocks.getSalonWheelDisplay.mockResolvedValueOnce(display);
+    mocks.searchSalonCustomers.mockResolvedValueOnce({customers:[{id:"c1",name:"Kiên",phoneLast3:"789",points:6}],nextCursor:null});
+    mocks.previewSalonWheel.mockResolvedValueOnce({...display, points:6});
+    render(<StaffPage currentUser={{uid:"staff-a",salonId:"salon-a",name:"Nam",avatarUrl:"",
+      role:"staff",isActive:true,branchId:"branch-a",branchIds:["branch-a"],canRedeemRewards:true}} />);
+    const wheel = within(await screen.findByRole("region",{name:"Vòng quay tự do"}));
+    expect(await wheel.findByText("Gội thư giãn")).toBeVisible();
+    expect(mocks.getSalonWheelDisplay).toHaveBeenCalledWith({salonId:"salon-a",branchId:"branch-a"});
+    const spin = wheel.getByRole("button",{name:"Quay ngay"});
+    expect(spin).toHaveTextContent(/^Quay$/);
+    expect(spin).toBeDisabled();
+    expect(mocks.previewSalonWheel).not.toHaveBeenCalled();
+    await user.type(wheel.getByRole("textbox"), "789{Enter}");
+    await user.click(await wheel.findByRole("button",{name:/Kiên/}));
+    await waitFor(() => expect(spin).toBeEnabled());
+    expect(mocks.previewSalonWheel).toHaveBeenCalledWith({salonId:"salon-a",branchId:"branch-a",customerId:"c1"});
+    await user.click(spin);
+    expect(screen.getByRole("dialog")).toHaveTextContent(/Kiên.*trừ 6 điểm/);
+    await user.click(screen.getByRole("button",{name:"Hủy"}));
+    expect(mocks.spinSalonWheel).not.toHaveBeenCalled();
+  });
+
+  it("shows the wheel without enabling it for staff without reward permission", async () => {
     render(<StaffPage currentUser={{uid:"staff-a",salonId:"salon-a",name:"Nam",avatarUrl:"",
       role:"staff",isActive:true,branchId:"branch-a",branchIds:["branch-a"]}} />);
     expect(await screen.findByRole("button", {name:"Thêm khách trực tiếp"})).toBeVisible();
     expect(screen.getByRole("region", {name:"Vòng quay tự do"})).toBeVisible();
+    expect(screen.getByRole("button", {name:"Quay ngay"})).toBeDisabled();
+    expect(mocks.getSalonWheelDisplay).not.toHaveBeenCalled();
     expect(screen.getByText("••• 789")).toBeVisible();
     expect(screen.queryByText(/6789/)).not.toBeInTheDocument();
     expect(mocks.createManualCustomer).not.toHaveBeenCalled();

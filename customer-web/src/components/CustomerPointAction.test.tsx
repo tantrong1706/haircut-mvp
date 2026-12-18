@@ -9,7 +9,12 @@ const props = {
   branchId: "branch-fixture",
   branchName: "Chi nhánh A",
   pointPerVisit: 1,
-  customer: { id: "customer-fixture", name: "Khách mẫu", phoneLast4: "5678" },
+  customer: {
+    id: "customer-fixture",
+    name: "Khách mẫu",
+    phone: "+84900005678",
+    phoneLast4: "5678",
+  },
   onAwarded: vi.fn(),
 };
 describe("owner customer directory point action", () => {
@@ -22,8 +27,7 @@ describe("owner customer directory point action", () => {
     render(<CustomerPointAction {...props} />);
     await user.click(screen.getByRole("button", { name: "Tích điểm cho Khách mẫu" }));
     expect(award).not.toHaveBeenCalled();
-    expect(screen.getByRole("dialog")).toHaveTextContent("••• 678");
-    expect(screen.getByRole("dialog")).not.toHaveTextContent("5678");
+    expect(screen.getByRole("dialog")).toHaveTextContent("0900005678");
     expect(screen.getByRole("dialog")).toHaveTextContent("Chi nhánh A");
     await user.click(screen.getByRole("button", { name: "Xác nhận cộng 1 điểm" }));
     expect(await screen.findByText("Đã cộng 1 điểm.")).toBeVisible();

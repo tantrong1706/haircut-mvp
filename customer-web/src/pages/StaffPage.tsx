@@ -14,7 +14,7 @@ import { BrandLogo } from "../components/BrandLogo";
 import { ReturningCustomerPoints } from "../components/ReturningCustomerPoints";
 import { ManualCustomerForm } from "../components/ManualCustomerForm";
 import { CustomerNameEditor } from "../components/CustomerNameEditor";
-import { SalonFreeWheel } from "../features/salon/SalonFreeWheel";
+import { StaffCounterWheel } from "../features/salon/SalonFreeWheel";
 import { salonCustomerName, salonPhoneLabel } from "../features/salon/customerLabel";
 import "../styles/salon-counter.css";
 import {
@@ -582,8 +582,8 @@ export function StaffPage({ currentUser }: Props) {
       </header>
 
       {salonId ? (
-        <SalonFreeWheel
-          key={JSON.stringify([salonId, branchFilter, canAwardPointsDirectly, canRedeemRewards])}
+        <StaffCounterWheel
+          key={JSON.stringify([currentUser.uid, salonId, branchFilter, canRedeemRewards])}
           salonId={salonId}
           branchId={branchFilter}
           canLookup={Boolean(branchFilter && branchFilter !== "all" && canRedeemRewards)}

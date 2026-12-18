@@ -15,13 +15,18 @@ vi.mock("../../services/customerPhotos", () => ({ MAX_HAIRCUT_PHOTOS: 3 }));
 
 describe("extracted owner panels", () => {
   it.each([
-    [{ phone: "+84 912 345 678", phoneLast4: "5678" }, "••• 678"],
-    [{ phone: "0912-345-678", phoneLast4: "5678" }, "••• 678"],
+    [{ phone: "+84 912 345 678", phoneLast4: "5678" }, "0912345678"],
+    [{ phone: "0912-345-678", phoneLast4: "5678" }, "0912345678"],
+    [{ phone: "84912345678", phoneLast3: "678" }, "0912345678"],
+    [{ phone: "••• 678", phoneLast4: "5678" }, "••• 678"],
     [{ phoneLast4: "5678" }, "••• 678"],
     [{ phone: "letters", phoneLast4: "" }, "Chưa có SĐT"],
-  ])("only shows three digits for %j", (customer, label) => {
-    expect(ownerPhoneLabel(customer)).toBe(label);
-  });
+  ])(
+    "shows a complete stored phone to the owner and never invents missing digits for %j",
+    (customer, label) => {
+      expect(ownerPhoneLabel(customer)).toBe(label);
+    },
+  );
 
   it("keeps overview loading/empty values and exact quick-action destinations", async () => {
     const onOpenTab = vi.fn(),
