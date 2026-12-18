@@ -30,6 +30,8 @@ test("staff opens the same full-size gift wheel with a centered spin control", a
   await wheel.getByRole("textbox").fill("678");
   await wheel.getByRole("button", { name: "Tìm khách quay" }).click();
   await wheel.getByRole("button", { name: /Khách mẫu trong danh bạ/ }).click();
+  await expect(wheel).toContainText("••• 678");
+  await expect(wheel).not.toContainText("0900005678");
   await spin.click();
   await page
     .getByRole("dialog")
@@ -57,10 +59,12 @@ test("owner confirms the cost, receives a gift and finds an existing customer wi
   await wheel.getByRole("button", { name: "Tìm khách quay" }).click();
   await expect(spin).toBeDisabled();
   await wheel.getByRole("button", { name: /Khách mẫu trong danh bạ/ }).click();
+  await expect(wheel).toContainText("0900005678");
   await expect(spin).toBeEnabled();
   await wheel.getByRole("button", { name: "Quay ngay" }).click();
   const confirm = page.getByRole("dialog");
   await expect(confirm).toContainText("Khách mẫu trong danh bạ");
+  await expect(confirm).toContainText("0900005678");
   await confirm.getByRole("button", { name: /Quay và trừ \d+ điểm/ }).click();
   await expect(wheel.getByText(/Đã lưu quà/)).toBeVisible();
   await expect(spin).toBeDisabled();
@@ -70,8 +74,7 @@ test("owner confirms the cost, receives a gift and finds an existing customer wi
   await expect(page.getByRole("button", { name: "Tìm", exact: true })).toBeDisabled();
   await term.fill("678");
   await term.press("Enter");
-  await expect(page.getByText("SĐT: ••• 678")).toBeVisible();
-  await expect(page.getByText(/5678/)).toHaveCount(0);
+  await expect(page.getByText("SĐT: 0900005678")).toBeVisible();
 });
 
 test("owner can add a customer with only a name", async ({ page }) => {
@@ -363,6 +366,7 @@ test("customer directory opens without typing a search and shows the salon total
     .click();
   await expect(page.getByText("Khách mẫu trong danh bạ", { exact: true })).toBeVisible();
   await expect(page.getByText("Tổng: 1 khách", { exact: true })).toBeVisible();
+  await expect(page.getByText("SĐT: 0900005678")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
@@ -375,7 +379,7 @@ test("directory offers points with an explicit customer and branch confirmation,
     .click();
   await page.getByRole("button", { name: "Tích điểm cho Khách mẫu trong danh bạ" }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("••• 678");
+  await expect(dialog).toContainText("0900005678");
   await expect(dialog).toContainText("Chi nhánh Nguyễn Văn Linh");
   await page.getByRole("button", { name: "Hủy", exact: true }).click();
   await expect(dialog).not.toBeVisible();

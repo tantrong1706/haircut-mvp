@@ -274,6 +274,7 @@ export const listSalonCustomerDirectory = async () => ({
     {
       id: "customer-fixture",
       name: directoryName,
+      phone: "+84900005678",
       phoneLast4: "5678",
       points: 7,
       allowPhoto: false,

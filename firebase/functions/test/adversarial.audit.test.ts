@@ -406,7 +406,7 @@ describe("adversarial tenant access", () => {
   });
 
   describe("searchSalonCustomers", () => {
-    it("finds a wheel customer by full mobile, last three or name without showing the phone", async () => {
+    it("returns full phones only to the owner, including wheel and short searches in their salon", async () => {
       await db.doc("customers/customer-a1").update({ phone: "+84900001111", name: "Khách 1111" });
       await db.doc("customers/customer-a2").update({ phone: "0901111111", phoneLast4: "1111" });
       await db.doc("customers/customer-b1").update({ phone: "0900001111", phoneLast4: "1111" });
@@ -426,6 +426,18 @@ describe("adversarial tenant access", () => {
         requestFor("owner-a", { ...input, term: "111" }),
       );
       expect(suffix.customers).toHaveLength(2);
+      expect(suffix.customers.map((c) => c.phone)).toEqual(["+84900001111", "0901111111"]);
+      for (const uid of ["owner-a", "staff-a1"]) {
+        const found = await searchSalonCustomers.run(
+          requestFor(uid, { ...input, wheelLookup: false, term: "111" }),
+        );
+        expect(found.customers.map((c) => c.id)).toEqual(["customer-a1", "customer-a2"]);
+        if (uid === "owner-a") {
+          expect(found.customers.map((c) => c.phone)).toEqual(["+84900001111", "0901111111"]);
+        } else {
+          for (const customer of found.customers) expect(customer).not.toHaveProperty("phone");
+        }
+      }
       await expect(
         searchSalonCustomers.run(requestFor("staff-a1-view-only", { ...input, term: "111" })),
       ).rejects.toMatchObject({ code: "permission-denied" });
