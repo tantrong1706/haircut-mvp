@@ -1,6 +1,7 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { OwnerPage } from "../../src/pages/OwnerPage";
+import { StaffPage } from "../../src/pages/StaffPage";
 import "../../src/styles/global.css";
 import "../../src/styles/home.css";
 import "../../src/styles/scan-entry.css";
@@ -14,16 +15,32 @@ createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <div className="app-shell ops-shell">
       <main className="app-main wide-main">
-        <OwnerPage
-          currentUser={{
-            uid: "fixture-owner",
-            salonId: "fixture-owner-salon-not-an-account-number",
-            name: "Chủ salon mẫu",
-            role: "owner",
-            isActive: true,
-            avatarUrl: "",
-          }}
-        />
+        {new URLSearchParams(location.search).has("staff") ? (
+          <StaffPage
+            currentUser={{
+              uid: "staff-fixture",
+              role: "staff",
+              salonId: "fixture-owner-salon-not-an-account-number",
+              name: "An",
+              avatarUrl: "",
+              isActive: true,
+              branchId: "branch-fixture",
+              branchIds: ["branch-fixture"],
+              canRedeemRewards: true,
+            }}
+          />
+        ) : (
+          <OwnerPage
+            currentUser={{
+              uid: "fixture-owner",
+              salonId: "fixture-owner-salon-not-an-account-number",
+              name: "Chủ salon mẫu",
+              role: "owner",
+              isActive: true,
+              avatarUrl: "",
+            }}
+          />
+        )}
       </main>
     </div>
   </React.StrictMode>,

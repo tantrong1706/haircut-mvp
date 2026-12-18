@@ -25,6 +25,24 @@ export const getSalonProfile = async () => ({
   freeCustomerLimit: 50,
 });
 export const getLuckyWheelConfig = async () => structuredClone(defaultLuckyWheelConfig);
+export const listenActiveSessions = (
+  _salon: string,
+  _branches: string[],
+  next: (rows: unknown[]) => void,
+) => {
+  next([]);
+  return () => undefined;
+};
+export const getSalonWheelDisplay = async (input: { salonId: string; branchId: string }) => {
+  if (input.salonId !== salonId || input.branchId !== "branch-fixture")
+    throw new Error("Wrong branch");
+  const { slots, requiredPoints, configVersion } = defaultLuckyWheelConfig;
+  return {
+    slots: slots.filter((slot) => slot.active).map(({ slotId, label }) => ({ slotId, label })),
+    requiredPoints,
+    configVersion,
+  };
+};
 export const getOwnerOverview = async () => ({
   customersToday: 30,
   customers7Days: 128,
@@ -279,6 +297,11 @@ const noWrite = async () => {
 };
 export const awardReturningCustomerPoints = noWrite;
 export const approvePointRequest = noWrite,
+  cancelServiceSession = noWrite,
+  claimServiceSession = noWrite,
+  confirmCustomerPointRequest = noWrite,
+  rejectCustomerPointRequest = noWrite,
+  submitPointRequest = noWrite,
   createBranch = noWrite,
   createStaffProfile = noWrite,
   deleteCustomerData = noWrite,

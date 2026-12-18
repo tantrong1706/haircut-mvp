@@ -11,6 +11,36 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByRole("button", { name: "Quay ngay", exact: true })).toBeDisabled();
 });
 
+test("staff opens the same full-size gift wheel with a centered spin control", async ({ page }) => {
+  const ownerDial = page.locator(".salon-free-wheel-visual");
+  const size = await ownerDial.evaluate((element) => element.getBoundingClientRect().width);
+  await page.goto("/e2e/fixtures/owner-responsive.html?staff");
+  await expect(page.getByRole("heading", { name: "Xác nhận tích điểm" })).toBeVisible();
+  const wheel = page.getByRole("region", { name: "Vòng quay tự do" });
+  const dial = wheel.locator(".salon-free-wheel-visual");
+  const spin = wheel.getByRole("button", { name: "Quay ngay" });
+  await expect(spin).toBeInViewport({ ratio: 1 });
+  await expect(spin).toBeDisabled();
+  const box = await dial.boundingBox();
+  const hub = await spin.boundingBox();
+  expect(box!.width).toBeCloseTo(size, 0);
+  expect(hub!.x + hub!.width / 2).toBeCloseTo(box!.x + box!.width / 2, 0);
+  expect(hub!.y + hub!.height / 2).toBeCloseTo(box!.y + box!.height / 2, 0);
+  await expect(dial.getByText("Gội đầu miễn phí")).toBeVisible();
+  await wheel.getByRole("textbox").fill("678");
+  await wheel.getByRole("button", { name: "Tìm khách quay" }).click();
+  await wheel.getByRole("button", { name: /Khách mẫu trong danh bạ/ }).click();
+  await spin.click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /Quay và trừ/ })
+    .click();
+  await expect(wheel.getByText(/Đã lưu quà/)).toBeVisible();
+  await expect(spin).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Thêm khách trực tiếp" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test("owner confirms the cost, receives a gift and finds an existing customer with three digits", async ({
   page,
 }) => {
