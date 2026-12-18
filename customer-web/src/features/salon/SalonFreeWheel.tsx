@@ -259,8 +259,7 @@ export function SalonFreeWheel({
           ) : selected && check ? (
             <div className="wheel-selection">
               <div>
-                <strong>{salonCustomerName(selected)}</strong>{" "}
-                <small>{phoneLabel(selected)}</small>
+                <strong>{salonCustomerName(selected)}</strong> <small>{phoneLabel(selected)}</small>
                 <p>
                   {check.points} / {check.requiredPoints} điểm
                 </p>

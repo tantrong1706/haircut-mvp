@@ -19,3 +19,19 @@ Web `npm run lint`, `npm run format:check`, `npm run build:web` và Functions
 Không dùng dữ liệu thật. Chưa thử trên thiết bị vật lý hoặc phát hành.
 Khi được duyệt: cập nhật `previewSalonWheel` trước Customer Hosting. Không sửa
 Rules hoặc logic trừ điểm/cấp quà.
+
+## Bổ sung: khôi phục SĐT đầy đủ cho chủ salon
+
+Theo yêu cầu tiếp theo của chủ dự án. RED `316df70` → GREEN `4fce2af`.
+Chỉ chủ đúng salon nhận SĐT đầy đủ. Bên thợ vẫn hiển thị ba số cuối;
+không suy ra SĐT từ đuôi số. Tìm theo ba số vẫn hoạt động.
+
+| Đảm bảo | Lệnh | RED | GREEN |
+| --- | --- | --- | --- |
+| Hiện số nội địa khi có đủ số và giữ dạng che nếu thiếu | `npm run test:run -- src/features/owner/OwnerPanels.test.tsx src/components/CustomerPointAction.test.tsx src/features/salon/SalonFreeWheel.test.tsx --coverage --coverage.include=src/features/owner/ownerFormatters.ts --coverage.include=src/features/salon/SalonFreeWheel.tsx --coverage.reporter=text --coverage.reportsDirectory=../.tmp/owner-phones` | 4 lỗi | 25/25; 94,35% dòng, 90% nhánh trong phạm vi trên |
+| Danh bạ, xác nhận tích điểm, quay tại quầy và che số cho thợ | `npm run test:owner:browser -- --output=../.tmp/owner-phone-browser --reporter=line --workers=2 --project=phone-360 --grep "staff opens|owner confirms the cost|customer directory opens|directory offers points"` | 3 lỗi | 4/4; bỏ `--project=phone-360` chạy trên 5 màn hình đạt 20/20 |
+| Cùng đuôi số nhưng khác khách, vai trò và salon | Chạy lại lệnh Firestore ở bảng trên | Thiếu SĐT của chủ | 35/35 |
+
+Build Web và Functions, lint, Functions 119/119 đạt. Web format báo 1 dòng,
+đã định dạng và chạy lại đạt. Dữ liệu kiểm thử giả, chưa phát hành.
+Phạm vi cần duyệt chung: Customer Hosting, `previewSalonWheel`, `searchSalonCustomers`.
