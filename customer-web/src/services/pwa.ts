@@ -13,7 +13,7 @@ export function registerServiceWorker() {
     const serviceWorkerUrl = `/sw.js?v=${encodeURIComponent(buildAsset)}`;
 
     navigator.serviceWorker.register(serviceWorkerUrl).catch((error) => {
-      console.warn("Không đăng ký được service worker.", error);
+      if (import.meta.env.DEV) console.warn("Không đăng ký được service worker.", error);
     });
   });
 }

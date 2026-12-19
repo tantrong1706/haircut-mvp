@@ -105,7 +105,7 @@ export function trackEvent(name: string, params: MonitoringParams = {}) {
 }
 
 export function captureError(error: unknown, context: MonitoringParams = {}) {
-  console.error(redactedError(error));
+  if (import.meta.env.DEV) console.error(redactedError(error));
 
   if (isMonitoringDisabled()) {
     return;
@@ -229,7 +229,7 @@ async function createAnalyticsClient(): Promise<Analytics | null> {
     setAnalyticsCollectionEnabled(analytics, true);
     return analytics;
   } catch (error) {
-    console.warn("Không bật được Firebase Analytics.", error);
+    if (import.meta.env.DEV) console.warn("Không bật được Firebase Analytics.", error);
     return null;
   }
 }
@@ -251,7 +251,7 @@ function getPerformanceClient() {
     performanceInstance.dataCollectionEnabled = true;
     performanceInstance.instrumentationEnabled = true;
   } catch (error) {
-    console.warn("Không bật được Firebase Performance.", error);
+    if (import.meta.env.DEV) console.warn("Không bật được Firebase Performance.", error);
   }
 
   return performanceInstance;
@@ -279,7 +279,7 @@ function startTrace(name: string, params: MonitoringParams): PerformanceTrace | 
     perfTrace.start();
     return perfTrace;
   } catch (error) {
-    console.warn("Không tạo được performance trace.", error);
+    if (import.meta.env.DEV) console.warn("Không tạo được performance trace.", error);
     return null;
   }
 }
@@ -347,7 +347,7 @@ async function createSentryClient(): Promise<SentryModule | null> {
 
     return sentry;
   } catch (error) {
-    console.warn("Không bật được Sentry.", error);
+    if (import.meta.env.DEV) console.warn("Không bật được Sentry.", error);
     return null;
   }
 }

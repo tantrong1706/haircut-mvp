@@ -36,6 +36,7 @@ import { getPrivatePhotoUrls, legacyPhotoPathFromUrl } from "./privatePhotoUrls"
 import { legacyPhotoUrlsFor } from "./pointRequestPhotos";
 import { listenStaffQueue } from "./staffQueue";
 
+const allowFixtures = import.meta.env.DEV || import.meta.env.MODE === "test";
 const SESSION_POINT_REQUEST_WINDOW_MS = 12 * 60 * 60 * 1000;
 
 export type CustomerSummary = {
@@ -329,6 +330,7 @@ export function listenActiveSessions(
   const db = getFirebaseDb();
 
   if (!isFirebaseConfigured() || !db) {
+    if (!allowFixtures) throw new Error("Không kết nối được dịch vụ. Vui lòng tải lại.");
     onChange(
       branchIds === null
         ? mockSessions()
@@ -774,6 +776,7 @@ export async function getMirrors(salonId: string): Promise<SalonMirror[]> {
   const db = getFirebaseDb();
 
   if (!isFirebaseConfigured() || !db) {
+    if (!allowFixtures) throw new Error("Không kết nối được dịch vụ. Vui lòng tải lại.");
     return mockMirrors(salonId);
   }
 
@@ -807,6 +810,7 @@ export async function updateMirror(input: {
 
 export async function getBranchQrSettings(salonId: string): Promise<BranchQrSettings> {
   if (!isFirebaseConfigured()) {
+    if (!allowFixtures) throw new Error("Không kết nối được dịch vụ. Vui lòng tải lại.");
     return mockBranchQrSettings(salonId);
   }
   const result = await callFunction<
@@ -826,6 +830,7 @@ export async function createBranch(input: {
   phone?: string;
 }): Promise<SalonBranch> {
   if (!isFirebaseConfigured()) {
+    if (!allowFixtures) throw new Error("Không kết nối được dịch vụ. Vui lòng tải lại.");
     return mockBranchQrSettings(input.salonId).branches[0];
   }
   const result = await callFunction<typeof input, unknown>("createBranch", input);
@@ -841,6 +846,7 @@ export async function updateBranch(input: {
   isActive?: boolean;
 }): Promise<SalonBranch> {
   if (!isFirebaseConfigured()) {
+    if (!allowFixtures) throw new Error("Không kết nối được dịch vụ. Vui lòng tải lại.");
     return {
       ...mockBranchQrSettings(input.salonId).branches[0],
       name: input.name || "Chi nhánh chính",
@@ -855,6 +861,7 @@ export async function updateBranch(input: {
 
 export async function rotateSalonQr(salonId: string): Promise<string> {
   if (!isFirebaseConfigured()) {
+    if (!allowFixtures) throw new Error("Không kết nối được dịch vụ. Vui lòng tải lại.");
     return mockBranchQrSettings(salonId).salonQrUrl;
   }
   const result = await callFunction<{ salonId: string }, { qrUrl: string }>("rotateSalonQr", {
@@ -865,6 +872,7 @@ export async function rotateSalonQr(salonId: string): Promise<string> {
 
 export async function rotateBranchQr(salonId: string, branchId: string): Promise<string> {
   if (!isFirebaseConfigured()) {
+    if (!allowFixtures) throw new Error("Không kết nối được dịch vụ. Vui lòng tải lại.");
     return mockBranchQrSettings(salonId).branches[0].qrUrl;
   }
   const result = await callFunction<{ salonId: string; branchId: string }, { qrUrl: string }>(
@@ -876,6 +884,7 @@ export async function rotateBranchQr(salonId: string, branchId: string): Promise
 
 export async function migrateSalonBranches(salonId: string) {
   if (!isFirebaseConfigured()) {
+    if (!allowFixtures) throw new Error("Không kết nối được dịch vụ. Vui lòng tải lại.");
     return { branchId: "demo-branch-main", branchName: "Chi nhánh chính", counts: {} };
   }
   return callFunction<
@@ -941,6 +950,7 @@ export async function createStaffProfile(input: {
   }
 
   if (!isFirebaseConfigured()) {
+    if (!allowFixtures) throw new Error("Không kết nối được dịch vụ. Vui lòng tải lại.");
     return {
       uid: `demo-staff-${Date.now()}`,
       email,
@@ -1289,6 +1299,7 @@ async function claimServiceSessionDirect(input: {
   const signedStaff = await getSignedStaffForDirectWrite();
 
   if (!isFirebaseConfigured() || !db) {
+    if (!allowFixtures) throw new Error("Không kết nối được dịch vụ. Vui lòng tải lại.");
     return {
       status: "serving",
       assignedStaffId: signedStaff.uid || "demo-staff",
@@ -1750,6 +1761,7 @@ async function redeemRewardCodeDirect(
   const db = getFirebaseDb();
 
   if (!isFirebaseConfigured() || !db) {
+    if (!allowFixtures) throw new Error("Không kết nối được dịch vụ. Vui lòng tải lại.");
     const usedAtMs = Date.now();
     return {
       rewardId: "mock-reward",
@@ -1875,6 +1887,7 @@ async function createMirrorDirect(salonId: string, name: string): Promise<SalonM
   const db = getFirebaseDb();
 
   if (!isFirebaseConfigured() || !db) {
+    if (!allowFixtures) throw new Error("Không kết nối được dịch vụ. Vui lòng tải lại.");
     return mockMirrors(salonId)[0];
   }
 
@@ -1913,6 +1926,7 @@ async function updateMirrorDirect(input: {
   const db = getFirebaseDb();
 
   if (!isFirebaseConfigured() || !db) {
+    if (!allowFixtures) throw new Error("Không kết nối được dịch vụ. Vui lòng tải lại.");
     return mockMirrors(input.salonId)[0];
   }
 
@@ -1948,6 +1962,7 @@ async function getStaffProfilesDirect(salonId: string): Promise<{ staff: StaffPr
   const db = getFirebaseDb();
 
   if (!isFirebaseConfigured() || !db) {
+    if (!allowFixtures) throw new Error("Không kết nối được dịch vụ. Vui lòng tải lại.");
     return {
       staff: [
         {
@@ -2098,6 +2113,7 @@ async function lookupRewardCodeDirect(
   const db = getFirebaseDb();
 
   if (!isFirebaseConfigured() || !db) {
+    if (!allowFixtures) throw new Error("Không kết nối được dịch vụ. Vui lòng tải lại.");
     return {
       found: true,
       rewardCode,

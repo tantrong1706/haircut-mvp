@@ -22,7 +22,7 @@ export async function callFunctionOrFallback<TInput, TOutput>(
       throw error;
     }
 
-    console.warn(`Cloud Function ${name} lỗi, dùng fallback để test nội bộ.`, error);
+    if (import.meta.env.DEV) console.warn(`Cloud Function ${name} lỗi, dùng fallback để test nội bộ.`, error);
     return fallback();
   }
 }
