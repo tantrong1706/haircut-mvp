@@ -7,8 +7,8 @@ test.beforeEach(async ({ page }) => {
     route.fulfill({
       json: {
         customers: [
-          { id: "fixture-a", name: "Minh An", phoneLast4: "9678", points: 4 },
-          { id: "fixture-b", name: "Quốc Bình", phoneLast4: "5678", points: 7 },
+          { id: "fixture-a", name: "Minh An", phoneLast3: "678", points: 4 },
+          { id: "fixture-b", name: "Quốc Bình", phoneLast3: "678", points: 7 },
         ],
         nextCursor: null,
       },
@@ -80,11 +80,12 @@ test("search, disambiguate and confirm once on a real browser", async ({ page },
   await page.getByRole("button", { name: "Xác nhận cộng 1 điểm" }).click();
   await expect(page.getByRole("status")).toContainText("Đã cộng 1 điểm cho Quốc Bình");
   expect(submissions).toHaveLength(1);
+  expect(submissions[0]).not.toHaveProperty("phoneLast4");
   expect(submissions[0]).toMatchObject({
     salonId: "salon-fixture",
     branchId: "branch-fixture",
     customerId: "fixture-b",
-    phoneLast4: "5678",
+    phoneLast3: "678",
   });
   expect(errors).toEqual([]);
   await page.route("**/__fixture/getLatestHaircutDetails", (route) =>
@@ -154,11 +155,11 @@ test("staff can search a Vietnamese name on mobile and must verify the suffix", 
   expect((await pending).postDataJSON()).toMatchObject({ term: "Quốc Bình" });
   await page.getByRole("button", { name: /Chọn Quốc Bình/ }).click();
   const confirmation = page.getByRole("button", { name: "Xác nhận cộng 1 điểm" });
-  const suffix = page.getByLabel("Xác nhận 4 số cuối điện thoại");
+  const suffix = page.getByLabel("Xác nhận 3 số cuối điện thoại");
   await expect(confirmation).toBeDisabled();
   await suffix.fill("1234");
   await expect(confirmation).toBeDisabled();
-  await suffix.fill("5678");
+  await suffix.fill("678");
   await expect(confirmation).toBeEnabled();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

@@ -1205,7 +1205,7 @@ describe("callable transactions", () => {
       requestFor("owner-customer-phone", { salonId, term: "5678" }),
     );
     const staffResult = await searchSalonCustomers.run(
-      requestFor("staff-customer-phone", { salonId, branchId, term: "5678" }),
+      requestFor("staff-customer-phone", { salonId, branchId, term: "678" }),
     );
 
     expect(ownerResult.customers[0]).toMatchObject({
@@ -1215,7 +1215,8 @@ describe("callable transactions", () => {
     });
     expect(ownerResult.customers[0].recentRecords).toEqual([]);
     expect(ownerResult.customers[0].rewardHistory).toEqual([]);
-    expect(staffResult.customers[0]).toMatchObject({ phoneLast4: "5678" });
+    expect(staffResult.customers[0]).toMatchObject({ phoneLast3: "678" });
+    expect(staffResult.customers[0]).not.toHaveProperty("phoneLast4");
     expect(staffResult.customers[0]).not.toHaveProperty("phone");
 
     const ownerDetails = await getSalonCustomerDetails.run(
@@ -1436,6 +1437,8 @@ describe("callable transactions", () => {
       "session-manager-no-show",
     ]);
     expect(staffSessions.sessions[0]?.customer).not.toHaveProperty("phone");
+    expect(staffSessions.sessions[0]?.customer).not.toHaveProperty("phoneLast4");
+    expect(staffSessions.sessions[0]?.customer).toHaveProperty("phoneLast3", "678");
     await expect(
       getManagerSessionHistory.run(requestFor("staff-manager-a", { salonId, branchId: branchB })),
     ).rejects.toMatchObject({ details: { errorCode: "BRANCH_ACCESS_DENIED" } });

@@ -22,8 +22,8 @@ vi.mock("../services/returningCustomerPoints", () => ({
   awardReturningCustomerPoints: mocks.award,
 }));
 const customers = [
-  { id: "customer-a", name: "An", phoneLast4: "9678", points: 4, lastVisitAtMs: null },
-  { id: "customer-b", name: "Bình", phoneLast4: "5678", points: 7, lastVisitAtMs: null },
+  { id: "customer-a", name: "An", phoneLast3: "678", points: 4, lastVisitAtMs: null },
+  { id: "customer-b", name: "Bình", phoneLast3: "678", points: 7, lastVisitAtMs: null },
 ];
 const props = {
   salonId: "salon-a",
@@ -62,7 +62,7 @@ describe("ReturningCustomerPoints", () => {
         salonId: "salon-a",
         branchId: "branch-a",
         customerId: "customer-b",
-        phoneLast4: "5678",
+        phoneLast3: "678",
       }),
     );
     await user.click(screen.getByRole("button", { name: /Sử dụng Gội đầu miễn phí/ }));
@@ -96,16 +96,16 @@ describe("ReturningCustomerPoints", () => {
     );
     await user.click(await screen.findByRole("button", { name: /Chọn Bình/ }));
     const confirm = screen.getByRole("button", { name: "Xác nhận cộng 2 điểm" });
-    const suffix = screen.getByLabelText("Xác nhận 4 số cuối điện thoại");
+    const suffix = screen.getByLabelText("Xác nhận 3 số cuối điện thoại");
     expect(confirm).toBeDisabled();
     await user.type(suffix, "1234");
     expect(confirm).toBeDisabled();
     expect(mocks.award).not.toHaveBeenCalled();
     await user.clear(suffix);
-    await user.type(suffix, "5678");
+    await user.type(suffix, "678");
     await user.click(confirm);
     expect(mocks.award).toHaveBeenCalledWith(
-      expect.objectContaining({ customerId: "customer-b", phoneLast4: "5678" }),
+      expect.objectContaining({ customerId: "customer-b", phoneLast3: "678" }),
     );
   });
   it("requires selecting a customer and confirming; never awards from a suffix alone", async () => {
@@ -126,7 +126,7 @@ describe("ReturningCustomerPoints", () => {
         salonId: "salon-a",
         branchId: "branch-a",
         customerId: "customer-b",
-        phoneLast4: "5678",
+        phoneLast3: "678",
         operationId: expect.any(String),
       }),
     );
