@@ -27,6 +27,8 @@ import { HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { withdrawCustomerPhotoConsent } from "./domains/privacy/customerPhotoConsent";
 import { changeCustomerName } from "./domains/customers/customerName";
+import { staffContact, staffText } from "./domains/customers/staffContact";
+import { readStaffQueue } from "./domains/customers/staffQueue";
 import { changeOwnCustomerName } from "./domains/customers/ownCustomerName";
 import { createManualCustomerProfile } from "./domains/customers/manualCustomer";
 import { applyCustomerPointAdjustment, parseCustomerPointAdjustment } from "./domains/points/customerPointAdjustment";
@@ -211,6 +213,7 @@ const AUTHENTICATED_RATE_LIMITS = {
   submitPointRequest: 20,
   awardReturningCustomerPoints: 20,
   searchSalonCustomers: 30,
+  listStaffActiveSessions: 30,
   createManualCustomer: 20,
   updateSalonCustomerName: 20,
   adjustSalonCustomerPoints: 20,
@@ -6510,9 +6513,11 @@ function managerCustomerSummary(
   const customer = storedCustomer ?? {};
   return {
     id: customerId,
-    name: String(customer.name ?? embedded.name ?? "Khách hàng"),
-    ...(includePhone ? { phone: String(customer.phone ?? "") } : {}),
-    phoneLast4: String(customer.phoneLast4 ?? embedded.phoneLast4 ?? ""),
+    ...(includePhone ? {
+      name: String(customer.name ?? embedded.name ?? "Khách hàng"),
+      phone: String(customer.phone ?? ""),
+      phoneLast4: String(customer.phoneLast4 ?? embedded.phoneLast4 ?? ""),
+    } : staffContact({ ...embedded, ...customer })),
     points: Math.max(0, Number(customer.points ?? embedded.points ?? 0)),
     allowPhoto: Boolean(customer.allowPhoto ?? embedded.allowPhoto),
   };
@@ -6594,7 +6599,7 @@ export const getManagerSessionHistory = onCall(functionOptions, async (request) 
         createdAtMs: timestampMillis(data.createdAt),
         completedAtMs: timestampMillis(data.completedAt),
         cancelledAtMs: timestampMillis(data.cancelledAt),
-        cancellationReason: String(data.cancellationReason || ""),
+        cancellationReason: user.role === "owner" ? String(data.cancellationReason || "") : staffText(data.cancellationReason),
         customer: managerCustomerSummary(
           customerId,
           customers.get(customerId),
@@ -6770,7 +6775,7 @@ export const getManagerRewardHistory = onCall(functionOptions, async (request) =
         status: effectiveRewardStatus(data.status, timestampMillis(data.expiresAt), Date.now()),
         branchId: String(data.usedBranchId || data.branchId || ""),
         customerId,
-        customerName: String(customers.get(customerId)?.name || "Khách hàng"),
+        customerName: user.role === "owner" ? String(customers.get(customerId)?.name || "Khách hàng") : staffContact(customers.get(customerId) ?? {}).name,
         ...(user.role === "owner" ? { usedBy: String(data.usedBy || "") } : {}),
         createdAtMs: timestampMillis(data.createdAt),
         usedAtMs: timestampMillis(data.usedAt),
@@ -6870,6 +6875,16 @@ export const updateSalonCustomerName = onCall(functionOptions, async (request) =
     activeRef: activeSessionRefFor(salonId, customerId) });
 });
 
+export const listStaffActiveSessions = onCall(functionOptions, async (request) => {
+  const uid = currentUid(request.auth);
+  const salonId = requireRewardDocumentId(request.data?.salonId);
+  const user = await assertSalonRole(uid, salonId, ["staff", "owner"]);
+  const branchId = await resolveAuthorizedBranchScope(user, salonId, request.data?.branchId);
+  if (!branchId) throw new HttpsError("invalid-argument", "Vui lòng chọn chi nhánh.");
+  await enforceAuthenticatedRateLimit("listStaffActiveSessions", uid, salonId);
+  return readStaffQueue(db, salonId, branchId);
+});
+
 export const searchSalonCustomers = onCall(functionOptions, async (request) => {
   const uid = currentUid(request.auth);
   const salonId = requireString(request.data?.salonId, "salonId");
@@ -6898,6 +6913,9 @@ export const searchSalonCustomers = onCall(functionOptions, async (request) => {
   }
 
   const phoneDigits = term.replace(/\D/g, "");
+  if (user.role === "staff" && phoneDigits.length > 3) {
+    throw new HttpsError("invalid-argument", "Nhập tên hoặc 3 số cuối điện thoại.");
+  }
   const fullPhones = wheelLookup ? wheelPhoneVariants(term) : null;
   const isPhoneSearch = !directory && phoneDigits.length === term.replace(/\s/g, "").length;
   if (!fullPhones && isPhoneSearch && phoneDigits.length !== 3 && phoneDigits.length !== 4) {
@@ -6937,10 +6955,12 @@ export const searchSalonCustomers = onCall(functionOptions, async (request) => {
     const suffix = String(data.phoneLast4 || data.phone || "").replace(/\D/g, "").slice(-4);
     return {
       id: doc.id,
-      name: wheelLookup && suffix && name === `Khách ${suffix}` ? `Khách ${suffix.slice(-3)}` : name,
-      ...(user.role === "owner" && data.phone ? { phone: String(data.phone) } : {}),
-      ...(wheelLookup ? {phoneLast3: suffix.slice(-3)} : {}),
-      phoneLast4: wheelLookup ? "" : String(data.phoneLast4 ?? ""),
+      ...(user.role === "owner" ? {
+        name,
+        ...(data.phone ? { phone: String(data.phone) } : {}),
+        ...(wheelLookup ? {phoneLast3: suffix.slice(-3)} : {}),
+        phoneLast4: wheelLookup ? "" : String(data.phoneLast4 ?? ""),
+      } : staffContact(data)),
       points: Number(data.points ?? 0),
       allowPhoto: Boolean(data.allowPhoto),
       lastVisitAtMs: timestampMillis(data.lastVisitAt),
@@ -7033,9 +7053,11 @@ async function managerCustomerDetails(input: {
     typeof input.customerDoc.data === "function" ? input.customerDoc.data() : input.customerDoc;
   const customer = {
     id: input.customerId,
-    name: String(data.name ?? ""),
-    ...(input.user.role === "owner" ? { phone: String(data.phone ?? "") } : {}),
-    phoneLast4: String(data.phoneLast4 ?? ""),
+    ...(input.user.role === "owner" ? {
+      name: String(data.name ?? ""),
+      phone: String(data.phone ?? ""),
+      phoneLast4: String(data.phoneLast4 ?? ""),
+    } : staffContact(data)),
     points: Number(data.points ?? 0),
     allowPhoto: Boolean(data.allowPhoto),
     lastVisitAtMs: timestampMillis(data.lastVisitAt),
@@ -7070,7 +7092,7 @@ async function managerCustomerDetails(input: {
         branchId: String(record.branchId || ""),
         branchName: String(record.branchName || ""),
         staffName: String(record.staffName || ""),
-        note: String(record.note || ""),
+        note: input.user.role === "owner" ? String(record.note || "") : staffText(record.note),
         pointsAdded: Number(record.pointsAdded ?? 1),
         createdAtMs: timestampMillis(record.createdAt),
         photoUrls:
@@ -7958,7 +7980,7 @@ export const lookupRewardCode = onCall(functionOptions, async (request) => {
   if (reward.customerId) {
     const customerSnap = await db.collection("customers").doc(String(reward.customerId)).get();
     if (customerSnap.exists && customerSnap.data()?.salonId === salonId) {
-      customerName = String(customerSnap.data()?.name ?? "");
+      customerName = user.role === "owner" ? String(customerSnap.data()?.name ?? "") : staffContact(customerSnap.data() ?? {}).name;
     }
   }
 
@@ -7992,12 +8014,12 @@ export const listRedeemableCustomerRewards = onCall(functionOptions, async (requ
   await assertFeatureEnabled(salonId, "rewardRedeemEnabled", "Tính năng đổi quà đang tạm ngừng.", request.data?.appVersion);
   const branchId = await resolveAuthorizedBranchScope(user, salonId, request.data?.branchId);
   if (!branchId) throw new HttpsError("invalid-argument", "Vui lòng chọn chi nhánh đổi quà.");
-  const { customerId, phoneLast4 } = parseRewardCustomerIdentity(request.data);
+  const { customerId, suffix } = parseRewardCustomerIdentity(request.data, user.role === "staff");
   const customer = (await db.collection("customers").doc(customerId).get()).data();
   if (!customer || customer.salonId !== salonId) {
     throw new HttpsError("not-found", "Không tìm thấy khách trong salon này.");
   }
-  assertRewardCustomerPhone(customer, phoneLast4);
+  assertRewardCustomerPhone(customer, suffix);
   const cursor = request.data?.cursor === undefined ? undefined : requireRewardDocumentId(request.data.cursor);
   const pageSize = 25;
   const query = db.collection("reward_history")
@@ -8031,7 +8053,7 @@ export const redeemRewardCode = onCall(functionOptions, async (request) => {
     throw new HttpsError("permission-denied", "Nhân viên chưa được phép xác nhận mã quà");
   }
   const selection = request.data?.rewardId !== undefined
-    ? { ...parseRewardCustomerIdentity(request.data), rewardId: requireRewardDocumentId(request.data.rewardId) }
+    ? { ...parseRewardCustomerIdentity(request.data, user.role === "staff"), rewardId: requireRewardDocumentId(request.data.rewardId) }
     : null;
   if (selection && request.data?.rewardCode !== undefined) {
     throw new HttpsError("invalid-argument", "Chọn quà theo khách hoặc theo mã, không dùng cả hai.");
@@ -8089,7 +8111,7 @@ export const redeemRewardCode = onCall(functionOptions, async (request) => {
         "Mã quà không còn gắn với khách hợp lệ",
       );
     }
-    if (selection) assertRewardCustomerPhone(customerSnap.data(), selection.phoneLast4);
+    if (selection) assertRewardCustomerPhone(customerSnap.data(), selection.suffix);
     if (
       reward?.status === "used" &&
       reward?.redemptionIdempotencyKey === idempotencyKey &&
@@ -8191,7 +8213,7 @@ export const redeemRewardCode = onCall(functionOptions, async (request) => {
   if (result.customerId) {
     const customerSnap = await db.collection("customers").doc(String(result.customerId)).get();
     if (customerSnap.exists && customerSnap.data()?.salonId === salonId) {
-      customerName = String(customerSnap.data()?.name ?? "");
+      customerName = user.role === "owner" ? String(customerSnap.data()?.name ?? "") : staffContact(customerSnap.data() ?? {}).name;
     }
   }
 

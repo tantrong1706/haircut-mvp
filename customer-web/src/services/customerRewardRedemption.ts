@@ -4,8 +4,7 @@ export type CustomerRewardIdentity = {
   salonId: string;
   branchId: string;
   customerId: string;
-  phoneLast4: string;
-};
+} & ({ phoneLast3: string; phoneLast4?: never } | { phoneLast4: string; phoneLast3?: never });
 
 export type RedeemableCustomerReward = {
   id: string;

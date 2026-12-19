@@ -39,6 +39,7 @@ import {
 } from "../services/customerPhotos";
 import { trackEvent, withMonitoringTrace } from "../services/monitoring";
 import { savePendingVisitNote } from "../services/ownerWorkspace";
+import { refreshStaffQueue } from "../services/staffQueue";
 
 type Props = {
   currentUser: AppUser;
@@ -172,6 +173,7 @@ export function StaffPage({ currentUser }: Props) {
         setLoaded(true);
         setError(message);
       },
+      currentUser.role === "staff",
     );
   }, [branchFilter, currentUser.branchIds, currentUser.role, salonId]);
 
@@ -314,6 +316,7 @@ export function StaffPage({ currentUser }: Props) {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Không gửi được yêu cầu");
     } finally {
+      refreshStaffQueue();
       setLoading(false);
     }
   }
@@ -347,6 +350,7 @@ export function StaffPage({ currentUser }: Props) {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Không xác nhận được yêu cầu.");
     } finally {
+      refreshStaffQueue();
       setLoading(false);
     }
   }
@@ -362,7 +366,7 @@ export function StaffPage({ currentUser }: Props) {
       setMessage("Đã lưu ghi chú.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Không lưu được ghi chú");
-    } finally { setLoading(false); }
+    } finally { refreshStaffQueue(); setLoading(false); }
   }
 
   async function handleRejectPoints() {
@@ -377,6 +381,7 @@ export function StaffPage({ currentUser }: Props) {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Không từ chối được yêu cầu.");
     } finally {
+      refreshStaffQueue();
       setLoading(false);
     }
   }
@@ -516,6 +521,7 @@ export function StaffPage({ currentUser }: Props) {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Không nhận được khách");
     } finally {
+      refreshStaffQueue();
       setClaimingId("");
     }
   }
@@ -551,6 +557,7 @@ export function StaffPage({ currentUser }: Props) {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Không hủy được lượt cắt");
     } finally {
+      refreshStaffQueue();
       setCancellingId("");
     }
   }
@@ -611,6 +618,7 @@ export function StaffPage({ currentUser }: Props) {
           branchName={currentBranchName}
           onCreated={(sessionId) => {
             if (sessionId) {
+              refreshStaffQueue();
               setPendingVisit({id: sessionId, salonId, branchId: branchFilter});
               setSelectedId(sessionId);
             }

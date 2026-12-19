@@ -34,6 +34,7 @@ import { normalizeLuckyWheelConfig } from "./wheel";
 import { safeStorageGet, safeStorageRemove, safeStorageSet } from "./safeStorage";
 import { getPrivatePhotoUrls, legacyPhotoPathFromUrl } from "./privatePhotoUrls";
 import { legacyPhotoUrlsFor } from "./pointRequestPhotos";
+import { listenStaffQueue } from "./staffQueue";
 
 const SESSION_POINT_REQUEST_WINDOW_MS = 12 * 60 * 60 * 1000;
 
@@ -41,6 +42,7 @@ export type CustomerSummary = {
   id: string;
   name: string;
   phone?: string;
+  phoneLast3?: string;
   phoneLast4: string;
   points: number;
   allowPhoto: boolean;
@@ -265,7 +267,6 @@ export type CustomerBranchVisit = {
 };
 
 export type CustomerLookupResult = CustomerSummary & {
-  phoneLast3?: string;
   detailsLoaded: boolean;
   createdAtMs?: number | null;
   lastVisitAtMs: number | null;
@@ -315,7 +316,16 @@ export function listenActiveSessions(
   branchIds: string[] | null,
   onChange: (sessions: StaffSession[]) => void,
   onError: (message: string) => void,
+  staff = false,
 ) {
+  if (staff) {
+    if (!branchIds?.[0] || branchIds.length !== 1) {
+      onChange([]);
+      onError("Vui lòng chọn chi nhánh được phân công.");
+      return () => undefined;
+    }
+    return listenStaffQueue(salonId, branchIds[0], onChange, onError);
+  }
   const db = getFirebaseDb();
 
   if (!isFirebaseConfigured() || !db) {

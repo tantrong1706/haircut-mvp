@@ -9,6 +9,7 @@ import { assertSalonIsOperational } from "../../authz/authorization";
 import { buildNameSearchPrefixes, normalizeSearchText } from "../../customerSearch";
 import { canUserAccessBranch } from "../../security";
 import { auditEventData } from "../audit/auditEvent";
+import { staffContact } from "./staffContact";
 
 function id(value: unknown) {
   if (typeof value !== "string" || !/^[a-z0-9_-]{1,128}$/iu.test(value))
@@ -48,10 +49,11 @@ export async function changeCustomerName(
   const name = normalizedCustomerName(input.name);
   if (typeof input.expectedName !== "string" || input.expectedName.length > 200)
     throw new HttpsError("invalid-argument", "Cần tải lại tên khách trước khi lưu.");
+  const expectedName = input.expectedName;
   const explicitRequest = input.pointRequestId === undefined ? "" : id(input.pointRequestId);
   const customerRef = db.doc(`customers/${customerId}`);
   const auditRef = db.collection("audit_events").doc();
-  await db.runTransaction(async (tx) => {
+  return db.runTransaction(async (tx) => {
     const [customerSnap, memberSnap, salonSnap, activeSnap] = await Promise.all([
       tx.get(customerRef),
       tx.get(db.doc(`users/${input.uid}`)),
@@ -80,12 +82,11 @@ export async function changeCustomerName(
         "Nhân viên chỉ sửa tên khi xử lý yêu cầu tích điểm đang chờ.",
       );
     const currentName = String(customer.name || "");
-    if (currentName !== input.expectedName && currentName !== name)
-      throw new HttpsError(
-        "failed-precondition",
-        "Tên khách đã thay đổi. Hãy tải lại và kiểm tra trước khi lưu.",
-        { errorCode: "CUSTOMER_NAME_CHANGED" },
-      );
+    const visibleName = member.role === "owner" ? currentName : staffContact(customer).name;
+    const result = {
+      customerId,
+      name: member.role === "owner" ? name : staffContact({ ...customer, name }).name,
+    };
 
     let pointRef: DocumentReference | undefined;
     let point: DocumentData | undefined;
@@ -134,7 +135,17 @@ export async function changeCustomerName(
         }
       }
     }
-    if (currentName === name) return;
+    // An older staff tab may still send the generated four-digit name.
+    // Compare only the visible value, and only after validating queue ownership.
+    const expected =
+      member.role === "owner" ? expectedName : staffContact({ name: expectedName }).name;
+    if (visibleName !== expected && currentName !== name)
+      throw new HttpsError(
+        "failed-precondition",
+        "Tên khách đã thay đổi. Hãy tải lại và kiểm tra trước khi lưu.",
+        { errorCode: "CUSTOMER_NAME_CHANGED" },
+      );
+    if (currentName === name) return result;
     const now = Timestamp.now();
     tx.update(customerRef, {
       name,
@@ -169,6 +180,6 @@ export async function changeCustomerName(
         createdAt: now,
       }),
     );
+    return result;
   });
-  return { customerId, name };
 }
