@@ -118,10 +118,12 @@ describe("owner directory and pending visit notes", () => {
       ),
     ).rejects.toMatchObject({ code: "invalid-argument" });
     const result = await searchSalonCustomers.run(
-      call("staff-note", { salonId: "salon-owner-test", branchId: "branch-note", term: "5678" }),
+      call("staff-note", { salonId: "salon-owner-test", branchId: "branch-note", term: "678" }),
     );
     expect(result.customers).toHaveLength(6);
     expect(result.customers[0]).not.toHaveProperty("phone");
+    expect(result.customers[0]).not.toHaveProperty("phoneLast4");
+    expect(result.customers[0]).toHaveProperty("phoneLast3", "678");
   });
   it("saves a text note without requiring photo consent or changing photos and points", async () => {
     await updatePendingPointRequestPhotos.run(
