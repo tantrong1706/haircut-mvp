@@ -62,7 +62,11 @@ function CustomerLookup({
   const lookupTerm = digitsOnly ? trimmedTerm.replace(/\s/g, "") : trimmedTerm;
   const suffixLookup = /^\d{3}$/.test(lookupTerm);
   const validLookup =
-    suffixLookup || (!digitsOnly && lookupTerm.length >= 2 && /\p{L}/u.test(lookupTerm));
+    suffixLookup ||
+    (!digitsOnly &&
+      lookupTerm.length >= 2 &&
+      /\p{L}/u.test(lookupTerm) &&
+      lookupTerm.replace(/\D/g, "").length <= 3);
   const confirmedSuffix = suffixLookup ? lookupTerm : verificationDigits;
   const suffixMatches =
     /^\d{3}$/.test(confirmedSuffix) && phoneTail(selected?.customer) === confirmedSuffix;
