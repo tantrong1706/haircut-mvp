@@ -5,6 +5,7 @@ import { assertSalonIsOperational, createAuthorization } from "../../authz/autho
 import { pointCooldownRemainingMs } from "../../businessRules";
 import { canUserAccessBranch } from "../../security";
 import { auditEventData } from "../audit/auditEvent";
+import { confirmedDigits, matchesDigits } from "../customers/staffContact";
 
 const COOLDOWN_MS = 2 * 60 * 60_000;
 const DAILY_STAFF_LIMIT = 100;
@@ -33,15 +34,17 @@ export function createReturningCustomerPointAward(
       !validId(data.salonId) ||
       !validId(data.branchId) ||
       !validId(data.customerId) ||
-      typeof data.phoneLast4 !== "string" ||
-      !/^\d{4}$/.test(data.phoneLast4) ||
       typeof data.operationId !== "string" ||
       !/^[A-Za-z0-9_-]{16,80}$/.test(data.operationId)
     ) {
       throw new HttpsError("invalid-argument", "Thông tin khách hoặc lượt cộng điểm không hợp lệ.");
     }
-    const { salonId, branchId, customerId, phoneLast4, operationId } = data;
+    const { salonId, branchId, customerId, operationId } = data;
     const user = await authz.assertSalonRole(uid, salonId, ["owner", "staff"]);
+    const suffix = confirmedDigits(
+      { phoneLast3: data.phoneLast3, phoneLast4: data.phoneLast4 },
+      user.role === "staff",
+    );
     await authz.assertBranchAccess(user, branchId);
     if (user.role !== "owner" && user.canAwardPointsDirectly !== true) {
       throw new HttpsError(
@@ -79,7 +82,7 @@ export function createReturningCustomerPointAward(
         !actor ||
         actor.salonId !== salonId ||
         actor.isActive !== true ||
-        !["owner", "staff"].includes(actor.role) ||
+        actor.role !== user.role ||
         actor.inviteStatus === "pending" ||
         (actor.role === "staff" && actor.canAwardPointsDirectly !== true) ||
         !canUserAccessBranch(
@@ -117,7 +120,7 @@ export function createReturningCustomerPointAward(
       const customer = customerSnap.data();
       if (!customer || customer.salonId !== salonId)
         throw new HttpsError("not-found", "Không tìm thấy khách trong salon.");
-      if (customer.phoneLast4 !== phoneLast4)
+      if (!matchesDigits(customer.phoneLast4, suffix))
         throw new HttpsError(
           "failed-precondition",
           "Thông tin khách đã thay đổi. Vui lòng tìm lại.",
@@ -208,7 +211,7 @@ export function createReturningCustomerPointAward(
         updatedAt: now,
         customerSummary: {
           name: String(customer.name || "Khách hàng"),
-          phoneLast4,
+          phoneLast4: customer.phoneLast4,
           points: pointsBefore,
           allowPhoto: customer.allowPhoto === true,
         },

@@ -27,6 +27,7 @@
     "build:test": "tsc && vite build --mode test",
     "preview:test": "vite preview --mode test --host 127.0.0.1 --port 4173",
     "build:web": "tsc && vite build",
+    "postbuild:web": "node scripts/check-public-output.mjs",
     "build": "npm run build:web",
     "preview": "vite preview --host 0.0.0.0",
     "check": "npm run lint && npm run format:check && npm run test:run && npm run build:web"

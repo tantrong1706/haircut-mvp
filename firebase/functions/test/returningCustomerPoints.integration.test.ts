@@ -107,6 +107,17 @@ describe("returning customer points without QR", () => {
     expect((await db.doc("customers/customer-a").get()).data()?.points).toBe(6);
   });
 
+  it("accepts three staff digits only for the chosen customer and still validates the suffix", async () => {
+    const short = { ...input, phoneLast4: undefined, phoneLast3: "678" };
+    await expect(
+      award({ auth: { uid: "staff-a" }, data: { ...short, phoneLast3: "679" } }),
+    ).rejects.toMatchObject({ code: "failed-precondition" });
+    await expect(award({ auth: { uid: "staff-a" }, data: short })).resolves.toMatchObject({
+      pointsAfter: 6,
+    });
+    expect((await db.doc("customers/customer-a").get()).get("phoneLast4")).toBe("5678");
+  });
+
   it("serializes two staff awards to exactly one increment", async () => {
     await db
       .doc("users/staff-b")

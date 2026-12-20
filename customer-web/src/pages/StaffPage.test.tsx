@@ -108,7 +108,8 @@ describe("StaffPage", () => {
     expect(spin).toHaveTextContent(/^Quay$/);
     expect(spin).toBeDisabled();
     expect(mocks.previewSalonWheel).not.toHaveBeenCalled();
-    await user.type(wheel.getByRole("textbox"), "789{Enter}");
+    await user.type(wheel.getByRole("textbox"), "0900000789{Enter}");
+    expect(mocks.searchSalonCustomers).toHaveBeenCalledWith(expect.objectContaining({term:"789"}));
     await user.click(await wheel.findByRole("button",{name:/Kiên/}));
     await waitFor(() => expect(spin).toBeEnabled());
     expect(mocks.previewSalonWheel).toHaveBeenCalledWith({salonId:"salon-a",branchId:"branch-a",customerId:"c1"});
@@ -116,6 +117,7 @@ describe("StaffPage", () => {
     expect(screen.getByRole("dialog")).toHaveTextContent(/Kiên.*trừ 6 điểm/);
     await user.click(screen.getByRole("button",{name:"Hủy"}));
     expect(mocks.spinSalonWheel).not.toHaveBeenCalled();
+    expect(mocks.listenActiveSessions).toHaveBeenCalledWith("salon-a",["branch-a"],expect.any(Function),expect.any(Function),true);
   });
 
   it("shows the wheel without enabling it for staff without reward permission", async () => {

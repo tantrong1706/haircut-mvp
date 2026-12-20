@@ -439,7 +439,12 @@ describe("Firestore production rules", () => {
   it("chặn staff đọc hàng chờ của chi nhánh không được phân công", async () => {
     const staffDb = testEnv.authenticatedContext("staff-a").firestore();
 
-    await assertSucceeds(getDoc(doc(staffDb, "chair_sessions", "session-a")));
+    await assertFails(getDoc(doc(staffDb, "chair_sessions", "session-a")));
+    await assertSucceeds(
+      getDoc(
+        doc(testEnv.authenticatedContext("owner-a").firestore(), "chair_sessions", "session-a"),
+      ),
+    );
     await assertFails(getDoc(doc(staffDb, "chair_sessions", "session-b")));
     await assertSucceeds(getDoc(doc(staffDb, "branches", branchA)));
     await assertFails(getDoc(doc(staffDb, "branches", branchB)));
@@ -484,7 +489,7 @@ describe("Firestore production rules", () => {
     await assertFails(getDoc(doc(ownerDb, "chair_sessions", "session-suspended")));
   });
 
-  it("bắt buộc query hàng chờ giới hạn đúng salon và chi nhánh", async () => {
+  it("chặn thợ đọc hàng chờ thô kể cả khi truy vấn đúng chi nhánh", async () => {
     const staffDb = testEnv.authenticatedContext("staff-a").firestore();
     const scopedQuery = query(
       collection(staffDb, "chair_sessions"),
@@ -498,7 +503,7 @@ describe("Firestore production rules", () => {
       limit(20),
     );
 
-    await assertSucceeds(getDocs(scopedQuery));
+    await assertFails(getDocs(scopedQuery));
     await assertFails(getDocs(broadQuery));
   });
 

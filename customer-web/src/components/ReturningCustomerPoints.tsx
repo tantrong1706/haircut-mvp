@@ -10,12 +10,7 @@ import { SalonVisitDetails } from "./SalonVisitDetails";
 import { SalonHaircutHistory } from "./SalonHaircutHistory";
 import { CustomerRewardActions } from "./CustomerRewardActions";
 import { ManualCustomerForm } from "./ManualCustomerForm";
-import {
-  matchingCustomerSuffix,
-  phoneTail,
-  salonCustomerName,
-  salonPhoneLabel,
-} from "../features/salon/customerLabel";
+import { phoneTail, salonCustomerName, salonPhoneLabel } from "../features/salon/customerLabel";
 
 type Props = {
   salonId: string;
@@ -67,12 +62,14 @@ function CustomerLookup({
   const lookupTerm = digitsOnly ? trimmedTerm.replace(/\s/g, "") : trimmedTerm;
   const suffixLookup = /^\d{3}$/.test(lookupTerm);
   const validLookup =
-    suffixLookup || (!digitsOnly && lookupTerm.length >= 2 && /\p{L}/u.test(lookupTerm));
-  const confirmedSuffix = suffixLookup
-    ? (matchingCustomerSuffix(selected?.customer, lookupTerm) ?? "")
-    : verificationDigits;
+    suffixLookup ||
+    (!digitsOnly &&
+      lookupTerm.length >= 2 &&
+      /\p{L}/u.test(lookupTerm) &&
+      lookupTerm.replace(/\D/g, "").length <= 3);
+  const confirmedSuffix = suffixLookup ? lookupTerm : verificationDigits;
   const suffixMatches =
-    /^\d{4}$/.test(confirmedSuffix) && selected?.customer.phoneLast4 === confirmedSuffix;
+    /^\d{3}$/.test(confirmedSuffix) && phoneTail(selected?.customer) === confirmedSuffix;
   useEffect(
     () => () => {
       revision.current += 1;
@@ -124,7 +121,7 @@ function CustomerLookup({
         salonId,
         branchId,
         customerId: selected.customer.id,
-        phoneLast4: confirmedSuffix,
+        phoneLast3: confirmedSuffix,
         operationId: selected.operationId,
       });
       if (current !== revision.current) return;
@@ -270,20 +267,20 @@ function CustomerLookup({
                 ) : null}
                 {!suffixLookup ? (
                   <label className="field">
-                    <span>Xác nhận 4 số cuối điện thoại</span>
+                    <span>Xác nhận 3 số cuối điện thoại</span>
                     <input
                       inputMode="numeric"
                       autoComplete="off"
-                      maxLength={4}
+                      maxLength={3}
                       disabled={busy}
                       value={verificationDigits}
-                      placeholder="Nhập 4 số cuối khách đọc"
+                      placeholder="Nhập 3 số cuối khách đọc"
                       onChange={(event) =>
-                        setVerificationDigits(event.target.value.replace(/\D/g, "").slice(0, 4))
+                        setVerificationDigits(event.target.value.replace(/\D/g, "").slice(0, 3))
                       }
                     />
-                    {verificationDigits.length === 4 && !suffixMatches ? (
-                      <small role="status">4 số cuối không khớp khách đã chọn.</small>
+                    {verificationDigits.length === 3 && !suffixMatches ? (
+                      <small role="status">3 số cuối không khớp khách đã chọn.</small>
                     ) : null}
                   </label>
                 ) : null}
@@ -304,7 +301,7 @@ function CustomerLookup({
                     branchName={branchName}
                     customerId={selected.customer.id}
                     customerName={salonCustomerName(selected.customer)}
-                    verifiedPhoneLast4={confirmedSuffix}
+                    verifiedPhoneLast3={confirmedSuffix}
                     disabled={busy || searching}
                   />
                 ) : null}

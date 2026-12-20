@@ -174,7 +174,7 @@ export default function App() {
         session,
         setSession,
         (message) => {
-          console.warn("Không đồng bộ được phiên khách.", message);
+          if (import.meta.env.DEV) console.warn("Không đồng bộ được phiên khách.", message);
           setSessionSync((current) => ({ ...current, status: "error", message }));
         },
         (syncedAtMs) => {

@@ -1,5 +1,6 @@
 import { Timestamp, type DocumentData } from "firebase-admin/firestore";
 import { HttpsError } from "firebase-functions/v2/https";
+import { confirmedDigits, matchesDigits, type PhoneConfirmation } from "../customers/staffContact";
 import {
   effectiveRewardStatus,
   normalizeAllowedBranchIds,
@@ -15,18 +16,16 @@ export function requireRewardDocumentId(value: unknown) {
 }
 
 export function parseRewardCustomerIdentity(
-  input: { customerId?: unknown; phoneLast4?: unknown } | undefined,
+  input: ({ customerId?: unknown } & PhoneConfirmation) | undefined,
+  staff = false,
 ) {
   const customerId = requireRewardDocumentId(input?.customerId);
-  if (typeof input?.phoneLast4 !== "string" || !/^\d{4}$/.test(input.phoneLast4)) {
-    throw new HttpsError("invalid-argument", "Nhập đủ 4 số cuối điện thoại của khách.");
-  }
-  return { customerId, phoneLast4: input.phoneLast4 };
+  return { customerId, suffix: confirmedDigits(input ?? {}, staff) };
 }
 
-export function assertRewardCustomerPhone(customer: DocumentData | undefined, phoneLast4: string) {
-  if (customer?.phoneLast4 !== phoneLast4) {
-    throw new HttpsError("permission-denied", "4 số cuối không khớp khách đã chọn.");
+export function assertRewardCustomerPhone(customer: DocumentData | undefined, suffix: string) {
+  if (!matchesDigits(customer?.phoneLast4, suffix)) {
+    throw new HttpsError("permission-denied", "Số cuối không khớp khách đã chọn.");
   }
 }
 

@@ -14,6 +14,7 @@ type Props = {
   customerId: string;
   customerName: string;
   verifiedPhoneLast4?: string;
+  verifiedPhoneLast3?: string;
   disabled?: boolean;
 };
 
@@ -25,6 +26,7 @@ export function CustomerRewardActions(props: Props) {
         props.branchId,
         props.customerId,
         props.verifiedPhoneLast4,
+        props.verifiedPhoneLast3,
       ])}
       {...props}
     />
@@ -38,6 +40,7 @@ function CustomerRewardForm({
   customerId,
   customerName,
   verifiedPhoneLast4,
+  verifiedPhoneLast3,
   disabled,
 }: Props) {
   const panelId = useId();
@@ -52,9 +55,16 @@ function CustomerRewardForm({
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const pending = useRef(false);
-  const phoneLast4 = verifiedPhoneLast4 ?? digits;
-  const ready = Boolean(branchId && !disabled && /^\d{4}$/.test(phoneLast4));
-  const identity = { salonId, branchId, customerId, phoneLast4 };
+  const verified = verifiedPhoneLast3 ?? verifiedPhoneLast4;
+  const suffix = verified ?? digits;
+  const staff = verifiedPhoneLast3 !== undefined;
+  const ready = Boolean(branchId && !disabled && (staff ? /^\d{3}$/ : /^\d{4}$/).test(suffix));
+  const identity = {
+    salonId,
+    branchId,
+    customerId,
+    ...(staff ? { phoneLast3: suffix } : { phoneLast4: suffix }),
+  };
 
   async function load(cursor?: string) {
     if (!ready || pending.current) return;
@@ -125,7 +135,7 @@ function CustomerRewardForm({
           setOpen(!open);
           if (open) {
             setSelection(null);
-          } else if (verifiedPhoneLast4) {
+          } else if (verified) {
             void load();
           }
         }}
@@ -137,7 +147,7 @@ function CustomerRewardForm({
         {open ? (
           <>
             <strong>Quà dùng tại {branchName}</strong>
-            {!verifiedPhoneLast4 ? (
+            {!verified ? (
               <label className="field">
                 <span>4 số cuối điện thoại để xem quà</span>
                 <input

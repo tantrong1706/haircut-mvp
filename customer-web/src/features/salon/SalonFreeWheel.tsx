@@ -28,6 +28,7 @@ type Props = {
   branchId?: string;
   preview?: Pick<SalonWheelDisplay, "slots" | "requiredPoints"> | null;
   previewMessage?: string;
+  staffSearch?: boolean;
   phoneLabel?: typeof salonPhoneLabel;
   canLookup?: boolean;
 };
@@ -65,7 +66,7 @@ export function StaffCounterWheel(props: {
       current = false;
     };
   }, [salonId, branchId, canLookup]);
-  return <SalonFreeWheel {...props} preview={display} previewMessage={message} />;
+  return <SalonFreeWheel {...props} staffSearch preview={display} previewMessage={message} />;
 }
 
 export function SalonFreeWheel({
@@ -73,10 +74,15 @@ export function SalonFreeWheel({
   branchId,
   preview,
   previewMessage,
+  staffSearch = false,
   phoneLabel = salonPhoneLabel,
   canLookup = true,
 }: Props) {
   const [query, setQuery] = useState("");
+  const searchTerm =
+    staffSearch && !/\p{L}/u.test(query) ? query.replace(/\D/g, "").slice(-3) : query.trim();
+  const validSearch =
+    validQuery(query) && (!staffSearch || searchTerm.replace(/\D/g, "").length <= 3);
   const [matches, setMatches] = useState<CustomerLookupResult[] | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
   const [selected, setSelected] = useState<CustomerLookupResult | null>(null);
@@ -127,7 +133,7 @@ export function SalonFreeWheel({
   }
 
   async function search(next?: string) {
-    if (!canLookup || !validQuery(query) || busy || selected) return;
+    if (!canLookup || !validSearch || busy || selected) return;
     const token = ++revision.current;
     setPhase("search");
     setError("");
@@ -135,7 +141,7 @@ export function SalonFreeWheel({
       const page = await searchSalonCustomers({
         salonId,
         branchId,
-        term: query.trim(),
+        term: searchTerm,
         wheelLookup: true,
         cursor: next,
         pageSize: 5,
@@ -290,15 +296,11 @@ export function SalonFreeWheel({
                   enterKeyHint="search"
                   autoComplete="off"
                   maxLength={80}
-                  placeholder="Tên, SĐT hoặc 3 số cuối…"
+                  placeholder={staffSearch ? "Tên hoặc 3 số cuối…" : "Tên, SĐT hoặc 3 số cuối…"}
                   value={query}
                   onChange={(event) => reset(event.target.value)}
                 />
-                <button
-                  type="submit"
-                  aria-label="Tìm khách quay"
-                  disabled={busy || !validQuery(query)}
-                >
+                <button type="submit" aria-label="Tìm khách quay" disabled={busy || !validSearch}>
                   <Search size={19} aria-hidden="true" />
                 </button>
               </form>

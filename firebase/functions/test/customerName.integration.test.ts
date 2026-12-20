@@ -105,6 +105,16 @@ describe("customer display name changes", () => {
       expect((await db.doc("customers/customer-a").get()).data()?.name).toBe("Khách 1028");
     },
   );
+  it("accepts a masked staff label without echoing a fourth digit", async () => {
+    const result = await updateSalonCustomerName.run(
+      input("staff-a", {
+        pointRequestId: "request-a",
+        expectedName: "Khách 028",
+      }),
+    );
+    expect(result).toEqual({ customerId: "customer-a", name: "Anh Minh" });
+    expect((await db.doc("customers/customer-a").get()).get("phoneLast4")).toBe("1028");
+  });
   it("staff can update the pending request summary in their assigned branch", async () => {
     await updateSalonCustomerName.run(
       input("staff-a", { pointRequestId: "request-a", uid: "owner-a" }),

@@ -8,6 +8,7 @@ import {
   listRedeemableCustomerRewards,
   lookupRewardCode,
   previewSalonWheel,
+  listStaffActiveSessions,
   spinSalonWheel,
   redeemRewardCode,
   searchSalonCustomers,
@@ -405,20 +406,109 @@ describe("adversarial tenant access", () => {
     });
   });
 
+  describe("private staff queue", () => {
+    it("limits raw legacy data to the owner and scopes the active queue to the assigned branch", async () => {
+      const data = { salonId: SALON_A, branchId: BRANCH_A1 };
+      const row = {
+        ...data,
+        customerId: "customer-a1",
+        customerSummary: {
+          name: "Khách 1111",
+          phone: "0900001111",
+          phoneLast4: "1111",
+          points: 4,
+          allowPhoto: true,
+        },
+        note: "gọi 0900001111",
+        createdAt: Timestamp.now(),
+        status: "pending_approval",
+        approvalMode: "staff_confirmation",
+        photoConsentGranted: true,
+        pointsRequested: 2,
+        internal: "0900001111",
+      };
+      await db.doc("chair_sessions/active-private").set(row);
+      await db.doc("chair_sessions/inactive-private").set({ ...row, status: "completed" });
+      await db.doc("chair_sessions/other-private").set({ ...row, branchId: BRANCH_A2 });
+      const response = await listStaffActiveSessions.run(requestFor("staff-a1", data));
+      expect(response.sessions.find((x) => x.id === "active-private")).toMatchObject({
+        customer: { name: "Khách 111", phoneLast3: "111", points: 4 },
+        photoConsentGranted: true,
+        pointsRequested: 2,
+      });
+      expect(JSON.stringify(response)).not.toMatch(
+        /0900001111|Khách 1111|phoneLast4|other-private|inactive-private/,
+      );
+      await expect(
+        listStaffActiveSessions.run(requestFor("staff-a1", { ...data, branchId: BRANCH_A2 })),
+      ).rejects.toMatchObject({ code: "permission-denied" });
+      await expect(
+        listStaffActiveSessions.run(
+          requestFor("staff-a1", { salonId: SALON_B, branchId: BRANCH_B1 }),
+        ),
+      ).rejects.toMatchObject({ code: "permission-denied" });
+    });
+  });
+
   describe("searchSalonCustomers", () => {
+    it("projects three digits in staff search and details, but not four even in the automatic name", async () => {
+      await db.doc("customers/customer-a1").update({ name: "Khách 1111", phone: "0900001111" });
+      const data = { salonId: SALON_A, branchId: BRANCH_A1 };
+      const result = await searchSalonCustomers.run(
+        requestFor("staff-a1", { ...data, term: "111" }),
+      );
+      const details = await getSalonCustomerDetails.run(
+        requestFor("staff-a1", { ...data, customerId: "customer-a1" }),
+      );
+      for (const row of [result.customers[0], details.customer]) {
+        expect(row).toMatchObject({ phoneLast3: "111", name: "Khách 111" });
+        expect(row).not.toHaveProperty("phone");
+        expect(row).not.toHaveProperty("phoneLast4");
+      }
+      for (const term of ["1111", "Khách 1111", "0900001111"])
+        await expect(
+          searchSalonCustomers.run(requestFor("staff-a1", { ...data, term })),
+        ).rejects.toMatchObject({ code: "invalid-argument" });
+    });
+
+    it("uses only a confirmed three-digit staff suffix when viewing and redeeming a specific gift", async () => {
+      const picked = {
+        salonId: SALON_A,
+        branchId: BRANCH_A1,
+        customerId: "customer-a1",
+        phoneLast3: "111",
+      };
+      const page = await listRedeemableCustomerRewards.run(requestFor("staff-a1", picked));
+      expect(page.rewards.some((r) => r.id === "reward-a1")).toBe(true);
+      await expect(
+        listRedeemableCustomerRewards.run(requestFor("staff-a1", { ...picked, phoneLast3: "333" })),
+      ).rejects.toMatchObject({ code: "permission-denied" });
+      await expect(
+        listRedeemableCustomerRewards.run(requestFor("owner-a", picked)),
+      ).rejects.toMatchObject({ code: "invalid-argument" });
+      await db.doc("customers/customer-a1").update({ name: "Khách 1111" });
+      const redeemed = await redeemRewardCode.run(
+        requestFor("staff-a1", {
+          ...picked,
+          rewardId: "reward-a1",
+          idempotencyKey: "fixture-three-digit-gift",
+        }),
+      );
+      expect(redeemed.customerName).toBe("Khách 111");
+    });
+
     it("returns full phones only to the owner, including wheel and short searches in their salon", async () => {
       await db.doc("customers/customer-a1").update({ phone: "+84900001111", name: "Khách 1111" });
       await db.doc("customers/customer-a2").update({ phone: "0901111111", phoneLast4: "1111" });
       await db.doc("customers/customer-b1").update({ phone: "0900001111", phoneLast4: "1111" });
       const input = { salonId: SALON_A, branchId: BRANCH_A1, wheelLookup: true };
-      for (const term of ["0900001111", "+84 900 001 111", "customer a1"]) {
+      for (const term of ["customer a1"]) {
         const page = await searchSalonCustomers.run(requestFor("staff-a1", { ...input, term }));
         expect(page.customers).toHaveLength(1);
         expect(page.customers[0]).toMatchObject({
           id: "customer-a1",
           name: "Khách 111",
           phoneLast3: "111",
-          phoneLast4: "",
         });
         expect(page.customers[0]).not.toHaveProperty("phone");
       }
@@ -555,7 +645,7 @@ describe("adversarial tenant access", () => {
           requestFor("staff-a1", {
             salonId: SALON_A,
             branchId: BRANCH_A1,
-            term: "3333",
+            term: "333",
           }),
         ),
       ]);
@@ -569,7 +659,7 @@ describe("adversarial tenant access", () => {
         requestFor("staff-a1", {
           salonId: SALON_A,
           branchId: BRANCH_A1,
-          term: "1111",
+          term: "111",
         }),
       );
       const nameResult = await searchSalonCustomers.run(
@@ -584,7 +674,7 @@ describe("adversarial tenant access", () => {
         expect(result.customers).toHaveLength(1);
         expect(result.customers[0]).toMatchObject({
           id: "customer-a1",
-          phoneLast4: "1111",
+          phoneLast3: "111",
           detailsLoaded: false,
         });
         expect(result.customers[0]).not.toHaveProperty("phone");
@@ -627,12 +717,12 @@ describe("adversarial tenant access", () => {
         requestFor("staff-a1", {
           salonId: SALON_A,
           branchId: BRANCH_A1,
-          term: "2222",
+          term: "222",
         }),
       );
 
       expect(result.customers).toHaveLength(1);
-      expect(result.customers[0]).toMatchObject({ id: "customer-a2", phoneLast4: "2222" });
+      expect(result.customers[0]).toMatchObject({ id: "customer-a2", phoneLast3: "222" });
       expect(result.customers[0]).not.toHaveProperty("phone");
       expect(result.customers[0].recentRecords).toEqual([]);
       expect(result.customers[0].branchVisits).toEqual([]);
@@ -655,7 +745,7 @@ describe("adversarial tenant access", () => {
         requestFor("staff-a1-view-only", {
           salonId: SALON_A,
           branchId: BRANCH_A1,
-          term: "1111",
+          term: "111",
         }),
       );
 
@@ -677,12 +767,12 @@ describe("adversarial tenant access", () => {
         requestFor("staff-a1", {
           salonId: SALON_A,
           branchId: BRANCH_A1,
-          term: "4444",
+          term: "444",
         }),
       );
 
       expect(result.customers).toHaveLength(1);
-      expect(result.customers[0]).toMatchObject({ id: "customer-legacy", phoneLast4: "4444" });
+      expect(result.customers[0]).toMatchObject({ id: "customer-legacy", phoneLast3: "444" });
       expect(result.customers[0]).not.toHaveProperty("phone");
       expect(result.customers[0].recentRecords).toEqual([]);
 
@@ -767,7 +857,7 @@ describe("adversarial tenant access", () => {
           requestFor("staff-a1", {
             salonId: SALON_A,
             branchId: BRANCH_A2,
-            term: "2222",
+            term: "222",
           }),
         ),
       ).rejects.toMatchObject({ code: "permission-denied" });

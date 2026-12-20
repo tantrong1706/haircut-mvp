@@ -52,6 +52,7 @@ const CloudFunctionNames = Object.freeze([
   "getCustomerHistoryFromZalo",
   "getCustomerRewardsFromZalo",
   "searchSalonCustomers",
+  "listStaffActiveSessions",
   "deleteCustomerData",
   "lookupRewardCode",
   "listRedeemableCustomerRewards",

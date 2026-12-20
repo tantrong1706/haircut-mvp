@@ -9,6 +9,7 @@ import { normalizeSystemFeatures } from "@haircut/contracts";
 import { createAuthorization, assertSalonIsOperational } from "../../authz/authorization";
 import { canUserAccessBranch } from "../../security";
 import { isExpectedPhotoUploadPath } from "./photoUploadOperations";
+import { staffText } from "../customers/staffContact";
 
 type Request = { auth?: { uid: string } | null; data?: unknown };
 type Scope = {
@@ -164,7 +165,8 @@ export function createVisitDetailsApi(
       branchId: ctx.branchId,
       createdAtMs: millis(ctx.record.createdAt),
       revision: revision(ctx.record.detailsRevision),
-      note: String(ctx.record.note || ""),
+      note:
+        ctx.member.role === "owner" ? String(ctx.record.note || "") : staffText(ctx.record.note),
       allowPhoto: ctx.customer.allowPhoto === true,
       photoConsentGranted: ctx.session.photoConsentGranted === true,
       photoCount: new Set([...list(ctx.record.photoPaths), ...list(ctx.record.photoUrls)]).size,

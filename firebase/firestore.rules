@@ -105,7 +105,7 @@ service cloud.firestore {
     }
 
     match /chair_sessions/{sessionId} {
-      allow read: if canAccessBranch(resource.data.salonId, resource.data.branchId);
+      allow read: if isOwner(resource.data.salonId);
       allow create, update, delete: if false;
     }
 
