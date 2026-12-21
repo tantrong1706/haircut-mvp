@@ -175,6 +175,24 @@ test("vòng quay chạy đủ timeline và dừng giữa ô backend chọn", asy
   const finalRotation = Number(await wheel.getAttribute("data-rotation"));
   const normalizedCenter = (((90 + finalRotation) % 360) + 360) % 360;
   expect(normalizedCenter).toBeCloseTo(0, 8);
+  const winner = wheel.getByText("Gội đầu miễn phí", { exact: true });
+  const landed = await winner.evaluate((label) => {
+    const dial = label.closest(".wheel")!;
+    const sector = label.parentElement!;
+    const matrix = new DOMMatrix(getComputedStyle(dial).transform).multiply(
+      new DOMMatrix(getComputedStyle(sector).transform),
+    );
+    const face = dial.getBoundingClientRect();
+    const text = sector.getBoundingClientRect();
+    return {
+      tilt: Math.atan2(matrix.b, matrix.a),
+      offset: text.left + text.width / 2 - (face.left + face.width / 2),
+      aboveCenter: text.top < face.top + face.height / 2,
+    };
+  });
+  expect(landed.tilt).toBeCloseTo(0, 3);
+  expect(Math.abs(landed.offset)).toBeLessThan(2);
+  expect(landed.aboveCenter).toBe(true);
 });
 
 test("trang quyền riêng tư mở độc lập", async ({ page }) => {

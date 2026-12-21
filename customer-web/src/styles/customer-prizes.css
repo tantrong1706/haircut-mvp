@@ -1,0 +1,463 @@
+/* One brass dial for the signed-in customer. The counter wheel is separate. */
+.app-shell .customer-main .customer-prizes {
+  --brass: #f4d498;
+  --ivory: #fff5de;
+  --shadow-green: #0d211c;
+  gap: 14px;
+}
+.prize-salon {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  padding: clamp(14px, 3vw, 28px) 12px 14px;
+  border: 1px solid #726044;
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 50% 48%, #30554b 0%, #173b32 33%, transparent 69%),
+    linear-gradient(145deg, #112620, #0a1915 85%);
+  box-shadow:
+    inset 0 0 0 4px var(--shadow-green),
+    inset 0 0 0 5px #ad8b5045;
+}
+.prize-mast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 3px 5px;
+}
+.app-shell .customer-main .prize-mast .brand-mark {
+  min-width: 0;
+  gap: 7px;
+  color: var(--ivory);
+}
+.app-shell .prize-mast .brand-mark svg {
+  color: var(--brass);
+  flex: none;
+}
+.prize-balance {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--brass);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.prize-balance svg {
+  flex: none;
+}
+
+.prize-intro {
+  margin: 19px 0 0;
+  text-align: center;
+  max-width: 100%;
+}
+.app-shell .customer-main .prize-intro h1 {
+  font-size: clamp(1.26rem, 6.3vw, 2rem);
+  font-weight: 600;
+  color: var(--ivory);
+  line-height: 1.3;
+  letter-spacing: -0.036em;
+  text-wrap: balance;
+}
+.prize-intro p,
+.prize-prompt {
+  margin: 6px 0 0;
+  color: #d1ddd4;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  text-wrap: balance;
+}
+.prize-stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  position: relative;
+  padding: clamp(28px, 4svh, 40px) 0 16px;
+  isolation: isolate;
+}
+.prize-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0 -10px;
+  pointer-events: none;
+  z-index: -1;
+  background: repeating-conic-gradient(from 10deg, #fce5b71c 0 0.35deg, transparent 0.55deg 5deg);
+  mask-image: radial-gradient(ellipse, black 36%, transparent 72%);
+}
+.prize-dial {
+  width: min(100%, clamp(248px, 48svh, 424px));
+  display: grid;
+  place-items: center;
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  container-type: inline-size;
+  isolation: isolate;
+  background: linear-gradient(
+    145deg,
+    #915825 2%,
+    #ffe5a6 14%,
+    #b87d37 33%,
+    #ffedbb 52%,
+    #a36228 73%,
+    #f4cb84 88%,
+    #a96526
+  );
+  box-shadow:
+    0 3px 0 #75471d,
+    0 6px 0 #362210,
+    0 15px 30px #0008,
+    inset 0 1px 2px #fff8df;
+}
+.prize-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.app-shell .customer-prizes .wheel {
+  position: absolute;
+  inset: 7%;
+  width: auto;
+  height: auto;
+  display: block;
+  border: 0;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #704420;
+  will-change: auto;
+}
+.app-shell .customer-prizes .wheel.animating {
+  will-change: transform;
+}
+.app-shell .customer-prizes .wheel::after {
+  inset: 1.9%;
+  border: 1px solid #ffe3aa80;
+  box-shadow:
+    0 0 0 1px #3718062b,
+    0 0 14px 8px #57321240;
+  pointer-events: none;
+}
+.prize-spoke {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 50%;
+  transform-origin: 50% 100%;
+  background: #ffe0a3;
+  box-shadow: 0 0 0 1px #8d56283d;
+}
+.app-shell .customer-prizes .prize-inscription {
+  background: none;
+  box-shadow: none;
+  min-height: 0;
+  border-radius: 0;
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1.3cqw;
+  width: 26%;
+  font-size: clamp(0.66rem, 3.65cqw, 1rem);
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-align: center;
+  color: #fff8ea;
+}
+.prize-inscription span {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.app-shell .customer-main .prize-inscription svg {
+  color: #ffda94;
+  width: 6.1cqw;
+  height: 6.1cqw;
+  stroke-width: 1.85;
+}
+.app-shell .customer-prizes .prize-inscription.ivory {
+  color: #42220d;
+}
+.app-shell .customer-main .prize-inscription.ivory svg {
+  color: #81461d;
+}
+.landed .prize-inscription svg {
+  filter: drop-shadow(0 0 5px #ffc75c);
+}
+.prize-needle {
+  position: absolute;
+  top: -5.1%;
+  width: 12.3%;
+  height: auto;
+  z-index: 2;
+  filter: drop-shadow(0 3px 3px #2b130891);
+}
+
+.app-shell .customer-main .prize-hub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  width: 24%;
+  min-width: 52px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  padding: 0;
+  gap: 1cqw;
+  font: 600 clamp(0.9rem, 5cqw, 1.4rem)/1.18 var(--font-ui);
+  letter-spacing: -0.035em;
+  background: linear-gradient(#fff2c4, #f8c56e 83%);
+  color: #411f0b;
+  border: 1px solid #63391d;
+  box-shadow:
+    inset 0 0 0 3px #fff1bf,
+    inset 0 0 0 4px #c5914d,
+    0 0 0 3px #f6d492,
+    0 0 0 5px #5d341a,
+    0 6px 14px #2c170cb0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.app-shell .customer-main .prize-hub svg {
+  width: 6.4cqw;
+  height: 6.4cqw;
+  stroke-width: 1.9;
+}
+.app-shell .customer-main .prize-hub:disabled {
+  background: #263e35;
+  color: #ffecc6;
+  box-shadow:
+    inset 0 0 0 2px #263e35,
+    inset 0 0 0 3px #ceac69,
+    0 0 0 3px #f6d492,
+    0 4px 12px #130f078a;
+  opacity: 1;
+  cursor: not-allowed;
+}
+.app-shell .customer-main .prize-hub:disabled span {
+  font-size: clamp(0.7rem, 4cqw, 1rem);
+  max-width: 80%;
+}
+.app-shell .customer-main .prize-hub:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 7px;
+}
+.app-shell .customer-main .prize-hub:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.prize-feedback {
+  width: 100%;
+  text-align: center;
+  display: grid;
+  gap: 10px;
+}
+.prize-prompt {
+  color: #f6ead1;
+  margin-block: 7px;
+}
+.prize-prompt strong {
+  color: var(--brass);
+}
+.prize-menu {
+  width: 100%;
+  margin-top: 10px;
+  border-top: 1px solid #e0bb753b;
+}
+.prize-menu summary {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  gap: 10px;
+  color: #ffebbf;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding-inline: 6px;
+}
+.prize-menu summary::-webkit-details-marker {
+  display: none;
+}
+.prize-menu summary svg:last-child {
+  margin-left: auto;
+}
+.prize-menu[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.prize-menu ol {
+  padding: 0 7px 4px 30px;
+  margin: 0;
+  color: #f7efdb;
+}
+.prize-menu li {
+  padding: 6px 0 6px 4px;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.prize-menu li::marker {
+  color: var(--brass);
+}
+.prize-menu li small {
+  display: block;
+  color: #bfcdc3;
+  font-size: 0.8125rem;
+}
+.prize-menu li[aria-current] {
+  color: #ffce70;
+  font-weight: 600;
+}
+.app-shell .customer-prizes .prize-receipt {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 10px;
+  text-align: left;
+  align-items: center;
+  justify-items: start;
+  padding: 14px 16px;
+  background: #ffedc9;
+  color: #401d0b;
+  border: 1px solid #e9c07d;
+  border-radius: 14px;
+  box-shadow: none;
+}
+.app-shell .prize-receipt > svg {
+  color: #913427;
+}
+.app-shell .prize-receipt strong {
+  display: block;
+  font-size: clamp(1.07rem, 5vw, 1.4rem);
+  line-height: 1.35;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  color: #391b0a;
+}
+.app-shell .prize-receipt :is(p, small) {
+  font-size: 0.8125rem;
+  color: #6e4427;
+  margin: 0;
+  line-height: 1.5;
+}
+.app-shell .prize-receipt button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  grid-column: 1/-1;
+  gap: 8px;
+  margin: 0;
+  background: #173d32;
+  border: 0;
+  color: #fff4d9;
+  min-height: 44px;
+  border-radius: 8px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.app-shell .prize-receipt button svg {
+  color: inherit;
+}
+.app-shell .customer-prizes .prize-receipt.no-prize {
+  background: #1b362d;
+  border-color: #7c7952;
+}
+.app-shell .prize-receipt.no-prize :is(strong, p, small, svg) {
+  color: var(--ivory);
+}
+@media (min-width: 900px) {
+  .app-shell .customer-main:has(> .customer-prizes) {
+    width: min(100%, 1040px);
+    padding-top: 32px;
+  }
+  .customer-prizes .reward-subnav {
+    width: min(100%, 420px);
+    justify-self: center;
+    margin-inline: auto;
+  }
+  .prize-salon {
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+    column-gap: clamp(20px, 4vw, 54px);
+    row-gap: 10px;
+    padding: 40px 42px;
+    justify-items: start;
+    align-content: center;
+    background: radial-gradient(circle at 27% 52%, #345d4b, #14332a 42%, #10251f 71%, #0c1b16);
+  }
+  .prize-stage {
+    grid-area: 1/1/5;
+    align-self: center;
+    padding: 26px 0;
+  }
+  .prize-dial {
+    width: min(100%, 52svh, 440px);
+  }
+  .prize-mast {
+    align-self: end;
+    padding: 0 0 16px;
+    border-bottom: 1px solid #e0bb753b;
+  }
+  .prize-intro {
+    text-align: left;
+    margin: 8px 0 0;
+    align-self: end;
+  }
+  .app-shell .customer-main .prize-intro h1 {
+    font-size: clamp(2.125rem, 3.6vw, 3rem);
+    line-height: 1.18;
+    max-width: 12ch;
+  }
+  .prize-intro p,
+  .prize-prompt {
+    font-size: 1rem;
+  }
+  .prize-feedback {
+    align-self: start;
+    text-align: left;
+  }
+  .prize-menu {
+    align-self: start;
+    margin: 0;
+  }
+  .prize-menu summary {
+    padding-left: 0;
+  }
+}
+@media (max-width: 360px) {
+  .app-shell .customer-main:has(> .customer-prizes) {
+    padding: 12px 12px calc(102px + env(safe-area-inset-bottom));
+  }
+  .app-shell .customer-main .prize-mast .brand-mark span {
+    font-size: 0.75rem;
+  }
+  .prize-balance {
+    font-size: 0.8125rem;
+  }
+  .prize-intro {
+    margin-top: 12px;
+  }
+  .prize-stage {
+    padding-block: 22px 10px;
+  }
+  .prize-menu summary {
+    font-size: 0.8125rem;
+  }
+}

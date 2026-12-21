@@ -1,8 +1,9 @@
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Gift, LockKeyhole, RefreshCcw, Sparkles, Ticket } from "lucide-react";
+import { ChevronDown, Coins, Gift, RefreshCcw, Sparkles, Ticket } from "lucide-react";
 import { BrandLogo } from "../components/BrandLogo";
 import { RewardNavigation } from "../components/RewardNavigation";
-import { APP_MARK } from "../config/branding";
+import { CustomerPrizeDial, dialBackground } from "../components/CustomerPrizeDial";
+import "../styles/customer-prizes.css";
 import { getCustomerWheelConfig, spinWheel } from "../services/api";
 import { trackEvent, withMonitoringTrace } from "../services/monitoring";
 import {
@@ -51,7 +52,7 @@ export function WheelPage({ session, onSessionChange, onOpenRewards }: Props) {
     const visualRotation = animationPlan?.to ?? rotationDeg;
     const style: CSSProperties &
       Record<`--wheel-angle-${number}`, string> & { "--wheel-label-counter": string } = {
-      background: wheelBackground(slots.length),
+      background: dialBackground(slots.length),
       transform: `rotate(${rotationDeg}deg)`,
       "--wheel-label-counter": `${-visualRotation}deg`,
     };
@@ -196,155 +197,87 @@ export function WheelPage({ session, onSessionChange, onOpenRewards }: Props) {
     });
   }
 
+  const cost = wheelConfig.deductPointsAfterSpin
+    ? `Mỗi lượt trừ ${wheelConfig.requiredPoints} điểm.`
+    : `Cần ${wheelConfig.requiredPoints} điểm để quay, không trừ điểm.`;
+  const action = wheelUnavailable ? "Vòng quay đang tạm ngừng"
+    : loadingConfig ? "Đang tải vòng quay..."
+    : spinning ? "Đang quay..."
+    : !slots.length ? "Salon chưa bật phần thưởng"
+    : missingPoints ? `Cần thêm ${missingPoints} điểm` : "Quay ngay";
   return (
-    <section className="page">
+    <section className="page customer-prizes">
       <RewardNavigation active="wheel" onOpenRewards={onOpenRewards} />
-      <header className="page-header premium-hero visual-hero wheel-hero">
-        <div className="hero-topline">
+      <div className="prize-salon">
+        <div className="prize-mast">
           <BrandLogo />
-          <span className="soft-chip">{session.customer.points} điểm</span>
+          <span className="prize-balance"><Coins size={17} aria-hidden="true"/>{session.customer.points} điểm</span>
         </div>
-        <p className="eyebrow">Cần {wheelConfig.requiredPoints} điểm để quay</p>
-        <h1>Vòng quay may mắn</h1>
-        <p className="muted">
-          Bạn đang có {session.customer.points} điểm.{" "}
-          {missingPoints > 0 ? `Cần thêm ${missingPoints} điểm.` : "Bạn đã đủ điểm để quay."}
-        </p>
-      </header>
-
-      <div className="wheel-stage">
-        <div className="wheel-pointer" aria-hidden="true" />
-        <div
-          ref={wheelRef}
-          className={`wheel${spinning ? " spinning" : ""}${animationPlan ? " animating" : ""}`}
-          data-testid="lucky-wheel"
-          data-rotation={animationPlan?.to ?? rotationDeg}
-          style={wheelStyle}
-        >
-          {slots.map((slot, index) => {
-            const angle =
-              index * (360 / Math.max(slots.length, 1)) + 360 / Math.max(slots.length, 1) / 2;
-
-            return (
-              <span
-                className="wheel-label"
-                key={`${slot.label}-${index}`}
-                style={{
-                  transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-108px) rotate(${-angle}deg) rotate(var(--wheel-label-counter))`,
-                }}
-              >
-                {shortWheelLabel(slot.label)}
-              </span>
-            );
-          })}
-          <div className="wheel-center">
-            <Sparkles size={26} aria-hidden="true" />
-            <span>{APP_MARK}</span>
-          </div>
+        <header className="prize-intro">
+          <h1>Vòng quay may mắn</h1>
+          <p id="customer-spin-cost">{loadingConfig ? "Đang tải vòng quay..." : cost}</p>
+        </header>
+        <div className="prize-stage">
+          <CustomerPrizeDial wheelRef={wheelRef} slots={slots} rotation={animationPlan?.to ?? rotationDeg}
+            style={wheelStyle} animating={!!animationPlan} spinning={spinning} enabled={canSpin}
+            buttonLabel={action} onSpin={handleSpin} selectedIndex={result?.selectedIndex} />
         </div>
-      </div>
-
-      <div className="prize-strip" aria-label="Các ô phần thưởng">
-        {slots.map((slot, index) => (
-          <span key={`${slot.label}-${index}`}>
-            <Ticket size={15} aria-hidden="true" />
-            {slot.label}
-          </span>
-        ))}
-      </div>
-
-      <button className="primary-button" disabled={!canSpin} onClick={handleSpin}>
-        {wheelUnavailable ? (
-          "Vòng quay đang tạm ngừng"
-        ) : loadingConfig ? (
-          "Đang tải vòng quay..."
-        ) : spinning ? (
-          "Đang quay..."
-        ) : missingPoints > 0 ? (
-          <>
-            <LockKeyhole size={20} aria-hidden="true" />
-            Cần thêm {missingPoints} điểm
-          </>
-        ) : (
-          <>
-            <Sparkles size={20} aria-hidden="true" />
-            Quay ngay
-          </>
-        )}
-      </button>
-
-      {wheelUnavailable ? (
-        <p className="alert error" role="status">
-          {session.features?.maintenanceMode
-            ? "Hệ thống đang bảo trì. Vui lòng quay lại sau."
-            : "Salon đang tạm ngừng vòng quay."}
-        </p>
-      ) : null}
-
-      {slots.length === 0 ? (
-        <div className="empty-state">
-          <Gift size={30} aria-hidden="true" />
-          <strong>Salon chưa bật phần thưởng</strong>
-          <p>Chủ salon có thể cấu hình các ô trong trang quản lý.</p>
-        </div>
-      ) : null}
-
-      {error ? (
-        <div className="alert error retry-alert">
-          <span>{error}</span>
-          {loadingConfig ? null : (
-            <button type="button" onClick={() => setLoadVersion((value) => value + 1)}>
-              <RefreshCcw size={16} aria-hidden="true" />
-              Tải lại
-            </button>
-          )}
-        </div>
-      ) : null}
-
-      {staleNotice ? <p className="alert warning">{staleNotice}</p> : null}
-
-      {result ? (
-        <div className={`reward-result${result.isWinning ? "" : " no-prize"}`}>
-          {result.isWinning ? (
-            <Gift size={32} aria-hidden="true" />
-          ) : (
-            <Sparkles size={32} aria-hidden="true" />
-          )}
-          <p>Kết quả lượt vừa quay</p>
-          <strong>{result.rewardName}</strong>
-          {result.isWinning ? (
-            <>
-              <span>Mã quà đã được lưu trong Quà của tôi.</span>
-              <small>Mặc định dùng tại mọi chi nhánh cùng salon; xem chi tiết trong tab Quà.</small>
-              {onOpenRewards ? (
-                <button className="secondary-button compact" type="button" onClick={onOpenRewards}>
-                  <Ticket size={17} aria-hidden="true" />
-                  Xem quà của tôi
+        <div className="prize-feedback">
+          {result ? (
+            <div role="status" aria-live="polite" className={`reward-result prize-receipt${result.isWinning ? "" : " no-prize"}`}>
+              {result.isWinning ? <Gift size={26} aria-hidden="true"/> : <Sparkles size={26} aria-hidden="true"/>}
+              <div>
+                <p>{result.isWinning ? "Bạn đã trúng" : "Kết quả lượt quay"}</p>
+                <strong>{result.rewardName}</strong>
+                <small>{result.isWinning ? "Mã đã lưu trong Quà của tôi." : "Lượt này không tạo mã quà."}</small>
+              </div>
+              {result.isWinning && onOpenRewards ? (
+                <button type="button" onClick={onOpenRewards}>
+                  <Ticket size={18} aria-hidden="true"/> Xem quà của tôi
                 </button>
               ) : null}
-            </>
-          ) : (
-            <small>Lượt này không tạo mã quà. Hẹn bạn ở lần quay tiếp theo.</small>
-          )}
+            </div>
+          ) : null}
+          {wheelUnavailable ? (
+            <p className="alert error" role="status">
+              {session.features?.maintenanceMode ? "Hệ thống đang bảo trì. Vui lòng quay lại sau." : "Salon đang tạm ngừng vòng quay."}
+            </p>
+          ) : null}
+          {!loadingConfig && !slots.length && !error ? (
+            <div className="empty-state">
+              <Gift size={30} aria-hidden="true" />
+              <strong>Salon chưa bật phần thưởng</strong>
+              <p>Vui lòng quay lại sau.</p>
+            </div>
+          ) : null}
+          {error ? (
+            <div className="alert error retry-alert" role="alert">
+              <span>{error}</span>
+              {!loadingConfig && <button type="button" onClick={() => setLoadVersion((value) => value + 1)}>
+                <RefreshCcw size={16} aria-hidden="true" /> Tải lại
+              </button>}
+            </div>
+          ) : null}
+          {staleNotice ? <p className="alert warning">{staleNotice}</p> : null}
+          {!error && !staleNotice && !wheelUnavailable && !loadingConfig && slots.length > 0 && !result ? (
+            <p className="prize-prompt" aria-live="polite">
+              {spinning ? "Đang quay…" : missingPoints ? `Cần thêm ${missingPoints} điểm để quay.` : <>Chạm <strong>Quay</strong> để thử vận may.</>}
+            </p>
+          ) : null}
         </div>
-      ) : null}
+        {slots.length > 0 && !loadingConfig ? (
+          <details className="prize-menu">
+            <summary><Ticket size={18} aria-hidden="true" />Các ô trên vòng quay<ChevronDown size={18} aria-hidden="true" /></summary>
+            <ol aria-label="Các ô phần thưởng">
+              {slots.map((slot,index)=><li key={slot.slotId} aria-current={result?.selectedIndex===index ? "true" : undefined}>
+                <span>{slot.label}</span>{slot.type === "no_prize" ? <small>Không trúng quà</small> : null}
+              </li>)}
+            </ol>
+          </details>
+        ) : null}
+      </div>
     </section>
   );
-}
-
-function wheelBackground(slotCount: number) {
-  if (slotCount <= 0) {
-    return "#dbe3dd";
-  }
-
-  const colors = ["#a43b30", "#333c3f", "#775543", "#324d49", "#62474c", "#424553"];
-  const slice = 360 / slotCount;
-
-  return `conic-gradient(${Array.from({ length: slotCount }, (_, index) => {
-    const start = index * slice;
-    const end = (index + 1) * slice;
-    return `${colors[index % colors.length]} ${start}deg ${end}deg`;
-  }).join(", ")})`;
 }
 
 function selectedIndexFromResult(
@@ -362,16 +295,4 @@ function selectedIndexFromResult(
     return result.selectedIndex;
   }
   throw new Error("Vòng quay vừa được cập nhật. Vui lòng quay lại.");
-}
-
-function shortWheelLabel(label: string) {
-  const normalized = label.toLowerCase();
-  if (normalized.includes("giảm 10")) return "-10%";
-  if (normalized.includes("giảm 20")) return "-20%";
-  if (normalized.includes("gội")) return "Gội đầu";
-  if (normalized.includes("sáp")) return "Sáp tóc";
-  if (normalized.includes("may mắn")) return "May mắn";
-  if (normalized.includes("hấp")) return "Hấp dầu";
-  if (label.length <= 10) return label;
-  return `${label.slice(0, 9)}...`;
 }
