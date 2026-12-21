@@ -90,7 +90,7 @@ export function HomePage({
             {accountOnly ? session.salonName || "Tài khoản salon" : branchLabel(session)}
           </span>
         </div>
-        <p className="eyebrow">Thành viên</p>
+        <p className="member-greeting">Xin chào,</p>
         <h1>{customer.name}</h1>
         <p className="muted">
           {accountOnly
@@ -125,7 +125,7 @@ export function HomePage({
       <section className="home-wheel-card" aria-label="Thẻ thành viên">
         <div className="membership-card-top">
           <span>Thẻ thành viên</span>
-          <Scissors size={20} aria-hidden="true" />
+          {customer.phoneLast4 ? <span>•••• {customer.phoneLast4}</span> : null}
         </div>
         <div className="home-wheel-copy">
           <span>Điểm hiện có</span>
@@ -143,13 +143,9 @@ export function HomePage({
         </div>
 
         <div className="member-insignia" aria-hidden="true">
+          <Scissors size={18} />
           <span>CH</span>
-          <small>HAIRCUT SALON</small>
-        </div>
-
-        <div className="membership-card-owner">
-          <span>{customer.name}</span>
-          {customer.phoneLast4 ? <span>•••• {customer.phoneLast4}</span> : null}
+          <span className="member-stars">✦ ✦ ✦</span>
         </div>
 
         <div className="home-wheel-progress">
