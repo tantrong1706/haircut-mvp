@@ -145,6 +145,14 @@ test("chữ thẻ thành viên và điều hướng khách dễ đọc cả trê
   const navSize=await nav.getByRole("button",{name:"Điểm"}).evaluate(e=>parseFloat(getComputedStyle(e).fontSize));
   expect(navSize).toBeGreaterThanOrEqual(12);
   await expect(card.getByRole("button",{name:"Quay ngay"})).toBeInViewport({ratio:1});
+  await page.setViewportSize({width:320,height:640});
+  await page.evaluate(()=>document.fonts.ready);
+  const action=(await card.getByRole("button",{name:"Quay ngay"}).boundingBox())!;
+  expect(action.y + action.height).toBeLessThan((await nav.boundingBox())!.y);
+  for(const label of await nav.locator("button span").all()){
+    const lines=await label.evaluate(e=>e.getBoundingClientRect().height/parseFloat(getComputedStyle(e).lineHeight));
+    expect(lines).toBeLessThan(1.25);
+  }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
 });
 

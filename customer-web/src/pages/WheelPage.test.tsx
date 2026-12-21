@@ -61,6 +61,16 @@ async function finishCurrentSpin() {
 }
 
 describe("WheelPage", () => {
+  it("does not advertise default gifts when the salon configuration fails to load", async () => {
+    mocks.getCustomerWheelConfig.mockRejectedValueOnce(new Error("Không tải được quà"));
+    render(<WheelPage session={session} onSessionChange={vi.fn()} />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Không tải được quà");
+    expect(screen.getByRole("button", { name: "Chưa tải được vòng quay" })).toBeDisabled();
+    expect(screen.queryByText("Gội đầu miễn phí")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Tải lại" }));
+    expect(await screen.findByRole("button", { name: "Quay ngay" })).toBeEnabled();
+    expect(mocks.spinWheel).not.toHaveBeenCalled();
+  });
   it("keeps the salon's exact prize names and makes the cost explicit without implying a deduction when disabled", async () => {
     const label = "Giảm 100.000đ";
     mocks.getCustomerWheelConfig.mockResolvedValue({
