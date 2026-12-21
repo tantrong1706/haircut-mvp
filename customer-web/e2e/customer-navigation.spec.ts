@@ -142,6 +142,23 @@ test("giao diện mobile không tràn ngang", async ({ page }) => {
   expect(overflow).toBeLessThanOrEqual(1);
 });
 
+test("vòng quay khách giữ nút ở tâm, không bị thanh điều hướng che ở màn hình nhỏ", async ({ page }) => {
+  await page.setViewportSize({width:320,height:640});
+  await page.goto(`/?${new URLSearchParams(qr)}`);
+  await page.getByRole("button", { name: "Quay ngay" }).click();
+  const wheel = page.getByTestId("lucky-wheel");
+  await expect(wheel).toBeVisible();
+  const spin = page.getByRole("button", { name: "Quay ngay" });
+  await expect(spin).toBeEnabled();
+  const disk = (await wheel.boundingBox())!;
+  const btn = (await spin.boundingBox())!;
+  const nav = (await page.getByRole("navigation", {name:"Điều hướng"}).boundingBox())!;
+  expect(btn.y + btn.height).toBeLessThan(nav.y);
+  expect(Math.abs(btn.x + btn.width / 2 - disk.x - disk.width / 2)).toBeLessThan(1);
+  expect(Math.abs(btn.y + btn.height / 2 - disk.y - disk.height / 2)).toBeLessThan(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+});
+
 test("vòng quay chạy đủ timeline và dừng giữa ô backend chọn", async ({ page }) => {
   await page.goto(`/?${new URLSearchParams(qr)}`);
   await page.getByRole("button", { name: /Quay ngay|Xem vòng quay/ }).click();

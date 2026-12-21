@@ -61,6 +61,51 @@ async function finishCurrentSpin() {
 }
 
 describe("WheelPage", () => {
+  it("keeps the salon's exact prize names and makes the cost explicit without implying a deduction when disabled", async () => {
+    const label = "Giảm 100.000đ";
+    mocks.getCustomerWheelConfig.mockResolvedValue({
+      ...config,
+      deductPointsAfterSpin: false,
+      slots: [
+        { ...config.slots[0], label },
+        { ...config.slots[1], label: "Gội đầu dưỡng sinh" },
+        { ...config.slots[2], active: false },
+      ],
+    });
+    render(<WheelPage session={session} onSessionChange={vi.fn()} />);
+    const button = await screen.findByRole("button", { name: "Quay ngay" });
+    expect(button).toHaveAccessibleDescription(/không trừ điểm/i);
+    const dial = within(screen.getByTestId("lucky-wheel"));
+    expect(dial.getByText(label)).toBeVisible();
+    expect(dial.getByText("Gội đầu dưỡng sinh")).toBeVisible();
+    expect(dial.queryByText("Quà 3")).toBeNull();
+    expect(screen.queryByText("-10%")).toBeNull();
+  });
+  it("shows a precise balance and keeps an unaffordable spin locked", async () => {
+    render(
+      <WheelPage
+        session={{ ...session, customer: { ...session.customer, points: 3 } }}
+        onSessionChange={vi.fn()}
+      />,
+    );
+    const locked = await screen.findByRole("button", { name: "Cần thêm 2 điểm" });
+    expect(locked).toBeDisabled();
+    expect(locked).toHaveAccessibleDescription(/5 điểm/);
+    expect(mocks.spinWheel).not.toHaveBeenCalled();
+  });
+  it("announces a non-winning spin without displaying a gift link", async () => {
+    vi.spyOn(window, "matchMedia").mockReturnValue({ matches: true } as MediaQueryList);
+    mocks.spinWheel.mockResolvedValue({
+      ...spinResult(4),
+      rewardName: "Hẹn lần sau",
+      rewardCode: "",
+      isWinning: false,
+    });
+    render(<WheelPage session={session} onSessionChange={vi.fn()} onOpenRewards={vi.fn()} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Quay ngay" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("Hẹn lần sau");
+    expect(screen.queryByRole("button", { name: "Xem quà của tôi" })).toBeNull();
+  });
   it("does not publish an old spin response after leaving the wheel", async () => {
     vi.spyOn(window, "matchMedia").mockReturnValue({ matches: true } as MediaQueryList);
     let finish!: (value: SpinResult) => void;
