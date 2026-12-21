@@ -134,6 +134,20 @@ test("khách cập nhật mã quà vừa được xác nhận ở thiết bị k
   await expect(page.getByRole("img", { name: "QR quà Quà kiểm thử" })).toHaveCount(0);
 });
 
+test("chữ thẻ thành viên và điều hướng khách dễ đọc cả trên màn hình hẹp",async ({page})=>{
+  await page.setViewportSize({width:360,height:760});
+  await page.goto(`/?${new URLSearchParams(qr)}`);
+  const card=page.getByRole("region",{name:"Thẻ thành viên"});
+  await expect(card).toBeVisible();
+  const size=await card.getByText("Điểm hiện có").evaluate(e=>parseFloat(getComputedStyle(e).fontSize));
+  expect(size).toBeGreaterThanOrEqual(14);
+  const nav=page.getByRole("navigation",{name:"Điều hướng"});
+  const navSize=await nav.getByRole("button",{name:"Điểm"}).evaluate(e=>parseFloat(getComputedStyle(e).fontSize));
+  expect(navSize).toBeGreaterThanOrEqual(12);
+  await expect(card.getByRole("button",{name:"Quay ngay"})).toBeInViewport({ratio:1});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+});
+
 test("giao diện mobile không tràn ngang", async ({ page }) => {
   await page.goto(`/?${new URLSearchParams(qr)}`);
   const overflow = await page.evaluate(
