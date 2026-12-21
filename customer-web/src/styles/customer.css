@@ -520,6 +520,8 @@
   line-height: 1.85;
 }
 .app-shell .web-customer-nav {
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 0.9fr) minmax(0, 1.25fr) minmax(0, 1.1fr);
+  gap: 2px;
   border-radius: 10px;
   border-color: #3c3d31;
   background: #1c1e18;
@@ -527,6 +529,9 @@
 }
 .app-shell .web-customer-nav button {
   font-size: var(--type-caption);
+  line-height: 1.35;
+  padding-inline: 1px;
+  overflow-wrap: anywhere;
   font-weight: 400;
   border-radius: 6px;
 }
@@ -571,9 +576,42 @@
     grid-column: 2;
   }
 }
+@media (max-width: 400px) {
+  .app-shell .customer-main:has(> .customer-home) {
+    padding-top: calc(12px + env(safe-area-inset-top));
+  }
+  .app-shell .customer-main .customer-home {
+    gap: 12px;
+  }
+  .app-shell .customer-main .customer-home .hero-topline {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+    margin-bottom: 8px;
+    padding-bottom: 10px;
+  }
+  .app-shell .customer-main .hero-topline .soft-chip {
+    min-width: 0;
+    text-align: right;
+    white-space: normal;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .app-shell .customer-home .member-greeting,
+  .app-shell .customer-home .customer-hero h1 {
+    margin-block: 0;
+  }
+}
 @media (max-width: 360px) {
+  .app-shell .customer-home .member-greeting {
+    display: none;
+  }
+  .app-shell .customer-main .customer-home .brand-mark span {
+    font-size: 0.8125rem;
+  }
   .app-shell .customer-main .customer-home .home-wheel-card {
-    padding: 18px;
+    padding: 16px;
+    gap: 10px 6px;
     grid-template-columns: minmax(0, 1fr) 82px;
   }
   .app-shell .customer-main .member-insignia {

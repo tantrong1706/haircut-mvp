@@ -2,7 +2,7 @@ import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState }
 import { ChevronDown, Coins, Gift, RefreshCcw, Sparkles, Ticket } from "lucide-react";
 import { BrandLogo } from "../components/BrandLogo";
 import { RewardNavigation } from "../components/RewardNavigation";
-import { CustomerPrizeDial, dialBackground } from "../components/CustomerPrizeDial";
+import { CustomerPrizeDial } from "../components/CustomerPrizeDial";
 import "../styles/customer-prizes.css";
 import { getCustomerWheelConfig, spinWheel } from "../services/api";
 import { trackEvent, withMonitoringTrace } from "../services/monitoring";
@@ -10,7 +10,6 @@ import {
   AppSession,
   LuckyWheelConfig,
   SpinResult,
-  defaultLuckyWheelConfig,
 } from "../services/types";
 import {
   WHEEL_ANIMATION_DURATION_MS,
@@ -27,7 +26,7 @@ type Props = {
 };
 
 export function WheelPage({ session, onSessionChange, onOpenRewards }: Props) {
-  const [wheelConfig, setWheelConfig] = useState<LuckyWheelConfig>(defaultLuckyWheelConfig);
+  const [wheelConfig, setWheelConfig] = useState<LuckyWheelConfig | null>(null);
   const [loadingConfig, setLoadingConfig] = useState(true);
   const [spinning, setSpinning] = useState(false);
   const [result, setResult] = useState<SpinResult | null>(null);
@@ -42,8 +41,8 @@ export function WheelPage({ session, onSessionChange, onOpenRewards }: Props) {
   const wheelRef = useRef<HTMLDivElement | null>(null);
   const sessionKey = `${session.firebaseUid || ""}:${session.qr.salonId}:${session.customer.customerId}:${session.sessionId}`;
   const activeSessionKeyRef = useRef(sessionKey);
-  const slots = useMemo(() => activeWheelSlots(wheelConfig), [wheelConfig]);
-  const missingPoints = Math.max(0, wheelConfig.requiredPoints - session.customer.points);
+  const slots = useMemo(() => wheelConfig ? activeWheelSlots(wheelConfig) : [], [wheelConfig]);
+  const missingPoints = Math.max(0, (wheelConfig?.requiredPoints ?? 0) - session.customer.points);
   const wheelUnavailable =
     session.features?.maintenanceMode === true || session.features?.luckyWheelEnabled === false;
   const canSpin =
@@ -52,7 +51,6 @@ export function WheelPage({ session, onSessionChange, onOpenRewards }: Props) {
     const visualRotation = animationPlan?.to ?? rotationDeg;
     const style: CSSProperties &
       Record<`--wheel-angle-${number}`, string> & { "--wheel-label-counter": string } = {
-      background: dialBackground(slots.length),
       transform: `rotate(${rotationDeg}deg)`,
       "--wheel-label-counter": `${-visualRotation}deg`,
     };
@@ -60,7 +58,7 @@ export function WheelPage({ session, onSessionChange, onOpenRewards }: Props) {
       style[`--wheel-angle-${index}`] = `${angle}deg`;
     });
     return style;
-  }, [animationPlan, rotationDeg, slots.length]);
+  }, [animationPlan, rotationDeg]);
 
   const finishWheelAnimation = useCallback(() => {
     const resolve = animationResolveRef.current;
@@ -100,6 +98,7 @@ export function WheelPage({ session, onSessionChange, onOpenRewards }: Props) {
   useEffect(() => {
     let cancelled = false;
     setLoadingConfig(true);
+    setWheelConfig(null);
     getCustomerWheelConfig(session)
       .then((config) => {
         if (!cancelled) {
@@ -121,7 +120,7 @@ export function WheelPage({ session, onSessionChange, onOpenRewards }: Props) {
   }, [loadVersion, sessionKey]);
 
   async function handleSpin() {
-    if (spinLockRef.current) return;
+    if (!canSpin || !wheelConfig || spinLockRef.current) return;
     spinLockRef.current = true;
     setSpinning(true);
     setResult(null);
@@ -197,11 +196,12 @@ export function WheelPage({ session, onSessionChange, onOpenRewards }: Props) {
     });
   }
 
-  const cost = wheelConfig.deductPointsAfterSpin
+  const cost = !wheelConfig ? "Chưa tải được vòng quay" : wheelConfig.deductPointsAfterSpin
     ? `Mỗi lượt trừ ${wheelConfig.requiredPoints} điểm.`
     : `Cần ${wheelConfig.requiredPoints} điểm để quay, không trừ điểm.`;
   const action = wheelUnavailable ? "Vòng quay đang tạm ngừng"
     : loadingConfig ? "Đang tải vòng quay..."
+    : !wheelConfig ? "Chưa tải được vòng quay"
     : spinning ? "Đang quay..."
     : !slots.length ? "Salon chưa bật phần thưởng"
     : missingPoints ? `Cần thêm ${missingPoints} điểm` : "Quay ngay";

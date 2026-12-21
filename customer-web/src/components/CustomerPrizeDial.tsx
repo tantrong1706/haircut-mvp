@@ -24,7 +24,7 @@ function prizeIcon(slot: LuckyWheelSlot) {
   return Gift;
 }
 
-export function dialBackground(count: number) {
+function dialBackground(count: number) {
   if (!count) return "#223831";
   const step = 360 / count;
   return `conic-gradient(${Array.from({ length: count }, (_, index) => {
@@ -94,7 +94,7 @@ export function CustomerPrizeDial({
         className={`wheel${spinning ? " spinning" : ""}${animating ? " animating" : ""}`}
         data-testid="lucky-wheel"
         data-rotation={rotation}
-        style={style}
+        style={{ ...style, background: dialBackground(slots.length) }}
         aria-hidden="true"
       >
         {slots.map((slot, index) => {
