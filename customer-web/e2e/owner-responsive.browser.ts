@@ -12,12 +12,12 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("staff opens the same full-size gift wheel with a centered spin control", async ({ page }) => {
-  const ownerDial = page.locator(".salon-free-wheel-visual");
+  const ownerDial = page.locator(".prize-dial");
   const size = await ownerDial.evaluate((element) => element.getBoundingClientRect().width);
   await page.goto("/e2e/fixtures/owner-responsive.html?staff");
   await expect(page.getByRole("heading", { name: "Xác nhận tích điểm" })).toBeVisible();
   const wheel = page.getByRole("region", { name: "Vòng quay tự do" });
-  const dial = wheel.locator(".salon-free-wheel-visual");
+  const dial = wheel.locator(".prize-dial");
   const spin = wheel.getByRole("button", { name: "Quay ngay" });
   await expect(spin).toBeInViewport({ ratio: 1 });
   await expect(spin).toBeDisabled();
@@ -37,7 +37,7 @@ test("staff opens the same full-size gift wheel with a centered spin control", a
     .getByRole("dialog")
     .getByRole("button", { name: /Quay và trừ/ })
     .click();
-  await expect(wheel.getByText(/Đã lưu quà/)).toBeVisible();
+  await verifyCounterSpin(page);
   await expect(spin).toBeDisabled();
   await expect(page.getByRole("button", { name: "Thêm khách trực tiếp" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -66,7 +66,7 @@ test("owner confirms the cost, receives a gift and finds an existing customer wi
   await expect(confirm).toContainText("Khách mẫu trong danh bạ");
   await expect(confirm).toContainText("0900005678");
   await confirm.getByRole("button", { name: /Quay và trừ \d+ điểm/ }).click();
-  await expect(wheel.getByText(/Đã lưu quà/)).toBeVisible();
+  await verifyCounterSpin(page);
   await expect(spin).toBeDisabled();
   await page.getByRole("button", { name: "Khách hàng", exact: true }).click();
   const term = page.getByLabel("Tìm khách theo tên hoặc 3 số cuối");
@@ -76,6 +76,15 @@ test("owner confirms the cost, receives a gift and finds an existing customer wi
   await term.press("Enter");
   await expect(page.getByText("SĐT: 0900005678")).toBeVisible();
 });
+
+async function verifyCounterSpin(page: import("@playwright/test").Page) {
+  const face = page.getByTestId("lucky-wheel");
+  await expect(face).toHaveClass(/animating/);
+  await expect(face).toHaveCSS("animation-duration", "6.5s");
+  await expect(page.getByText(/Đã lưu quà/)).toBeVisible({ timeout: 10000 });
+  expect(Number(await face.getAttribute("data-rotation")) % 360).toBe(270);
+  await expect(face.locator(".landed")).toHaveText("Gội đầu miễn phí");
+}
 
 test("owner can add a customer with only a name", async ({ page }) => {
   await page.getByRole("button", { name: "Khách hàng", exact: true }).click();
