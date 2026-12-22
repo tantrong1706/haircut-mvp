@@ -11,6 +11,7 @@
 }
 .app-shell .salon-free-wheel-copy h2 {
   margin: 4px 0;
+  text-wrap: balance;
   font-size: clamp(1.26rem, 6.3vw, 2rem);
   color: var(--ivory);
   letter-spacing: -0.036em;

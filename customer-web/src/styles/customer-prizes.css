@@ -441,9 +441,14 @@
     padding-left: 0;
   }
 }
+@media (max-width: 759px) {
+  .app-shell .customer-main:has(> .customer-prizes) {
+    padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right));
+  }
+}
 @media (max-width: 360px) {
   .app-shell .customer-main:has(> .customer-prizes) {
-    padding: 12px 12px calc(102px + env(safe-area-inset-bottom));
+    padding-block: calc(12px + env(safe-area-inset-top)) calc(102px + env(safe-area-inset-bottom));
   }
   .app-shell .customer-main .prize-mast .brand-mark span {
     font-size: 0.75rem;
