@@ -1,11 +1,11 @@
-/* One brass dial for the signed-in customer. The counter wheel is separate. */
+/* Shared prize dial for the customer, owner and staff workspaces. */
 .app-shell .customer-main .customer-prizes {
-  --brass: #f4d498;
-  --ivory: #fff5de;
-  --shadow-green: #0d211c;
   gap: 14px;
 }
 .prize-salon {
+  --brass: #f4d498;
+  --ivory: #fff5de;
+  --shadow-green: #0d211c;
   position: relative;
   isolation: isolate;
   display: grid;
@@ -125,7 +125,7 @@
   width: 100%;
   height: 100%;
 }
-.app-shell .customer-prizes .wheel {
+.app-shell .prize-dial .wheel {
   position: absolute;
   inset: 7%;
   width: auto;
@@ -136,10 +136,10 @@
   box-shadow: 0 0 0 1px #704420;
   will-change: auto;
 }
-.app-shell .customer-prizes .wheel.animating {
+.app-shell .prize-dial .wheel.animating {
   will-change: transform;
 }
-.app-shell .customer-prizes .wheel::after {
+.app-shell .prize-dial .wheel::after {
   inset: 1.9%;
   border: 1px solid #ffe3aa80;
   box-shadow:
@@ -157,7 +157,7 @@
   background: #ffe0a3;
   box-shadow: 0 0 0 1px #8d56283d;
 }
-.app-shell .customer-prizes .prize-inscription {
+.app-shell .prize-dial .prize-inscription {
   background: none;
   box-shadow: none;
   min-height: 0;
@@ -184,16 +184,16 @@
   -webkit-line-clamp: 3;
   overflow: hidden;
 }
-.app-shell .customer-main .prize-inscription svg {
+.app-shell .prize-dial .prize-inscription svg {
   color: #ffda94;
   width: 6.1cqw;
   height: 6.1cqw;
   stroke-width: 1.85;
 }
-.app-shell .customer-prizes .prize-inscription.ivory {
+.app-shell .prize-dial .prize-inscription.ivory {
   color: #42220d;
 }
-.app-shell .customer-main .prize-inscription.ivory svg {
+.app-shell .prize-dial .prize-inscription.ivory svg {
   color: #81461d;
 }
 .landed .prize-inscription svg {
@@ -208,7 +208,7 @@
   filter: drop-shadow(0 3px 3px #2b130891);
 }
 
-.app-shell .customer-main .prize-hub {
+.app-shell .prize-dial .prize-hub {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -235,12 +235,12 @@
   cursor: pointer;
   touch-action: manipulation;
 }
-.app-shell .customer-main .prize-hub svg {
+.app-shell .prize-dial .prize-hub svg {
   width: 6.4cqw;
   height: 6.4cqw;
   stroke-width: 1.9;
 }
-.app-shell .customer-main .prize-hub:disabled {
+.app-shell .prize-dial .prize-hub:disabled {
   background: #263e35;
   color: #ffecc6;
   box-shadow:
@@ -251,15 +251,15 @@
   opacity: 1;
   cursor: not-allowed;
 }
-.app-shell .customer-main .prize-hub:disabled span {
+.app-shell .prize-dial .prize-hub:disabled span {
   font-size: clamp(0.7rem, 4cqw, 1rem);
   max-width: 80%;
 }
-.app-shell .customer-main .prize-hub:focus-visible {
+.app-shell .prize-dial .prize-hub:focus-visible {
   outline: 3px solid white;
   outline-offset: 7px;
 }
-.app-shell .customer-main .prize-hub:active:not(:disabled) {
+.app-shell .prize-dial .prize-hub:active:not(:disabled) {
   transform: scale(0.96);
 }
 .prize-feedback {

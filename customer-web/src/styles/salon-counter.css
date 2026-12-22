@@ -1,107 +1,33 @@
-/* Owner and staff only. The guest wheel remains server-backed and uses its own styles. */
+/* Only the picker and workspace differ from the customer wheel. */
 .app-shell .ops-page .salon-free-wheel {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
   width: 100%;
-  justify-items: center;
-  align-items: center;
-  gap: clamp(18px, 3vw, 32px);
-  min-width: 0;
   overflow: hidden;
-  margin: 0;
-  padding: clamp(16px, 3vw, 32px) 14px clamp(20px, 4vw, 40px);
-  border-radius: 17px;
-  border: 1px solid #584537;
-  background: #211b17;
-  color: #fffaf3;
-}
-.salon-free-wheel .salon-dial-studio,
-.salon-free-wheel::before {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 45% 58%;
-}
-.salon-free-wheel::before {
-  content: "";
-  z-index: -1;
-  background:
-    radial-gradient(ellipse at 50% 60%, rgba(25, 15, 10, 0.08), rgba(13, 11, 9, 0.76) 86%),
-    linear-gradient(#120f0dcc, transparent 75%);
-}
-.salon-free-wheel-visual {
-  grid-area: 1/2;
-  width: 100%;
-  position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: linear-gradient(
-    145deg,
-    #ac7839 1%,
-    #fff0bf 23%,
-    #d8a456 45%,
-    #87522d 70%,
-    #f5dca6 95%
-  );
-  box-shadow:
-    0 3px 0 #7a4d22,
-    0 11px 19px #0009,
-    inset 0 0 0 1px #f8dfaa;
-}
-.salon-dial-rim {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-}
-.salon-free-wheel-disc {
-  position: absolute;
-  inset: 7%;
-  border-radius: 50%;
-  background:
-    repeating-conic-gradient(from -30deg, #e8c887 0deg 1deg, transparent 1deg 60deg),
-    repeating-conic-gradient(from -30deg, #fae7bc 0deg 60deg, #a63b26 60deg 120deg);
-  box-shadow: inset 0 0 7px #1f180c60;
-  transition: transform 1700ms cubic-bezier(0.16, 0.7, 0.2, 1);
-}
-.salon-free-wheel-disc > span {
-  position: absolute;
-  color: #542419;
-  font-size: clamp(15px, 4.5vw, 20px);
-  font-weight: 700;
-  line-height: 1;
-  transition: inherit;
-}
-.salon-free-wheel-disc > span:nth-child(even) {
-  color: #fff3d9;
-}
-.salon-free-wheel-pointer {
-  position: absolute;
-  z-index: 1;
-  width: 15.5%;
-  top: -4.5%;
-  filter: drop-shadow(0 2px 1px #33211755);
+  align-items: center;
 }
 .salon-free-wheel-copy {
-  grid-area: 1/1;
+  min-width: 0;
   width: min(100%, 460px);
   text-align: center;
 }
 .app-shell .salon-free-wheel-copy h2 {
-  position: absolute;
-  clip-path: inset(50%);
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  margin: 0;
-  padding: 0;
-  white-space: nowrap;
+  margin: 4px 0;
+  font-size: clamp(1.26rem, 6.3vw, 2rem);
+  color: var(--ivory);
+  letter-spacing: -0.036em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+@media (min-width: 900px) {
+  .salon-free-wheel-copy {
+    grid-area: 1/2/5;
+    align-self: center;
+    text-align: left;
+  }
+  .app-shell .salon-free-wheel-copy h2 {
+    font-size: clamp(2.125rem, 3.6vw, 3rem);
+    line-height: 1.18;
+    max-width: 12ch;
+  }
 }
 .app-shell .ops-page:has(.salon-free-wheel) > .manual-customer > button {
   background: var(--action);
@@ -321,12 +247,6 @@
   }
   .app-shell .ops-page:has(.salon-free-wheel) > .compact-field + .manual-customer {
     grid-column: 2;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .salon-free-wheel-disc,
-  .salon-free-wheel-disc > span {
-    transition: none;
   }
 }
 
@@ -577,61 +497,6 @@
   color: #f6d39c;
   font-size: 13px;
 }
-.wheel-stage-counter {
-  grid-area: 2 / 1;
-  position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  width: min(100%, clamp(220px, 48svh, 440px));
-  max-width: 440px;
-  container-type: inline-size;
-}
-.wheel-stage-counter > .salon-free-wheel-visual {
-  grid-area: 1 / 1;
-}
-.salon-free-wheel .salon-free-wheel-disc > span {
-  width: 29%;
-  font-size: clamp(10px, 3.9cqw, 16px);
-  text-align: center;
-  line-height: 1.22;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
-}
-.app-shell .salon-free-wheel .salon-spin-hub {
-  position: relative;
-  z-index: 1;
-  grid-area: 1/1;
-  min-height: 48px;
-  min-width: 48px;
-  width: 24%;
-  aspect-ratio: 1;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  border: 3px solid #ffdf9e;
-  background: #3e2115;
-  color: #ffedcd;
-  font-size: clamp(14px, 5cqw, 22px);
-  font-weight: 700;
-  box-shadow:
-    0 2px 6px #1c100e66,
-    inset 0 0 0 2px #714328;
-  cursor: pointer;
-}
-.app-shell .salon-free-wheel .salon-spin-hub:disabled {
-  cursor: not-allowed;
-  opacity: 1;
-  background: #413732;
-  color: #d6c9c1;
-  border-color: #e2c99f;
-}
 .app-shell .owner-report > button {
   width: 100%;
   display: flex;
@@ -647,14 +512,7 @@
 .owner-report > div:not([hidden]) {
   margin-block: 14px;
 }
-.app-shell .salon-free-wheel .salon-spin-hub:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 3px;
-}
 @media (hover: hover) {
-  .app-shell .salon-free-wheel .salon-spin-hub:not(:disabled):hover {
-    background: #782b1c;
-  }
   .app-shell .wheel-matches button:hover {
     border-color: #e6c188;
   }

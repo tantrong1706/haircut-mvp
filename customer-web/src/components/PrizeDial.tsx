@@ -10,12 +10,14 @@ import {
   Sparkles,
   Wind,
 } from "lucide-react";
-import type { LuckyWheelSlot } from "../services/types";
+import "../styles/customer-prizes.css";
+
+type DialSlot = { slotId: string; label: string };
 
 const colors = ["#17483f", "#ffebbd", "#923326", "#17483f", "#ffebbd", "#923326"];
 
-function prizeIcon(slot: LuckyWheelSlot) {
-  if (slot.type === "no_prize") return Sparkles;
+function prizeIcon(slot: DialSlot) {
+  if (/may mắn|lần sau|không trúng/iu.test(slot.label)) return Sparkles;
   if (slot.label.includes("%") || /giảm/iu.test(slot.label)) return Percent;
   if (/gội/iu.test(slot.label)) return Droplets;
   if (/hấp|sấy/iu.test(slot.label)) return Wind;
@@ -62,7 +64,8 @@ function BrassFrame() {
 }
 
 type Props = {
-  slots: LuckyWheelSlot[];
+  slots: DialSlot[];
+  descriptionId?: string;
   rotation: number;
   style: CSSProperties;
   wheelRef: Ref<HTMLDivElement>;
@@ -74,7 +77,8 @@ type Props = {
   selectedIndex?: number;
 };
 
-export function CustomerPrizeDial({
+export function PrizeDial({
+  descriptionId,
   slots,
   rotation,
   style,
@@ -143,7 +147,8 @@ export function CustomerPrizeDial({
         className="prize-hub"
         type="button"
         aria-label={buttonLabel}
-        aria-describedby="customer-spin-cost"
+        aria-describedby={descriptionId}
+        aria-description={descriptionId ? undefined : slots.map((slot) => slot.label).join(", ")}
         disabled={!enabled}
         onClick={onSpin}
       >
