@@ -21,7 +21,7 @@ export function PrivacyPage({ onBack, onNavigate }: Props = {}) {
         <BrandLogo />
         <p className="eyebrow">CH Haircut Salon</p>
         <h1>Chính sách quyền riêng tư</h1>
-        <p className="muted">Cập nhật: 07/11/2026</p>
+        <p className="muted">Cập nhật: 23/12/2026</p>
       </header>
 
       <div className="panel privacy-content">
@@ -45,9 +45,8 @@ export function PrivacyPage({ onBack, onNavigate }: Props = {}) {
 
         <h2 id="photo-consent">3. Ảnh kiểu tóc và sự đồng ý</h2>
         <p>
-          Quyền lưu ảnh là lựa chọn riêng, mặc định không chọn. Luồng tự quét QR yêu cầu khách
-          đồng ý ảnh trước khi gửi yêu cầu tích điểm mới. Nếu không đồng ý, khách có thể nhờ nhân
-          viên hỗ trợ và vẫn xem được điểm, lịch sử, quà và dùng quyền dữ liệu. Khi đồng ý, nhân
+          Quyền lưu ảnh là lựa chọn riêng, mặc định không chọn. Khách có thể tự gửi yêu cầu tích
+          điểm từ QR kể cả khi không đồng ý lưu ảnh; vẫn cần nhân viên xác nhận điểm. Khi đồng ý, nhân
           viên có thể chụp và lưu tối đa 3 ảnh cho lượt phục vụ đó; không bắt buộc phải có ảnh để
           nhân viên xác nhận điểm. Khách đã đăng nhập có thể xem ảnh của chính mình trong Lịch sử
           nếu ảnh được lưu với sự đồng ý. Ghi chú chỉ dành cho chủ salon và nhân viên được phân

@@ -4,6 +4,7 @@ import { Timestamp, getFirestore } from "firebase-admin/firestore";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   approvePointRequest,
+  beginHaircutPhotoUpload,
   checkInWebCustomer,
   getWebCustomerContext,
   getWebCustomerHistory,
@@ -255,25 +256,71 @@ describe("authenticated web customer platform", () => {
     expect(JSON.stringify(cleared)).not.toContain(base.phone);
   });
 
-  it.each([undefined, false, null, "true"])(
-    "blocks a new request without explicit photo consent (%s)",
+  it.each([undefined, false])(
+    "allows a request without photo consent and records false (%s)",
     async (allowPhoto) => {
       await seedSalon("salon-a", "branch-a");
-      const qr = signedBranchQr("salon-a", "branch-a");
+      await db
+        .doc("users/staff-a")
+        .set({ salonId: "salon-a", role: "staff", isActive: true, branchIds: ["branch-a"] });
+      const checked = await checkInWebCustomer.run(
+        phoneRequest("uid-photo-declined", {
+          ...signedBranchQr("salon-a", "branch-a"),
+          ...(allowPhoto === undefined ? {} : { allowPhoto }),
+        }),
+      );
+      expect(checked.customer.allowPhoto).toBe(false);
+      expect((await db.doc(`point_requests/${checked.sessionId}`).get()).data()).toMatchObject({
+        status: "pending",
+        photoConsentGranted: false,
+        photoConsentVersion: "web-checkin-v4",
+        photoPaths: [],
+        photoUrls: [],
+      });
+      expect((await db.doc(`chair_sessions/${checked.sessionId}`).get()).data()).toMatchObject({
+        photoConsentGranted: false,
+        photoConsentVersion: "web-checkin-v4",
+      });
+      expect(
+        (await db.doc(`customers/${checked.customer.customerId}`).get()).data()?.allowPhoto,
+      ).toBe(false);
+      expect(await contextPoints(checked.customer.customerId)).toBe(0);
+      await expect(
+        beginHaircutPhotoUpload.run(
+          requestFor(
+            "staff-a",
+            {
+              salonId: "salon-a",
+              sessionId: checked.sessionId,
+              requestId: "no-consent-upload",
+              expectedContentType: "image/jpeg",
+              expectedBytes: 120,
+              checksum: "a".repeat(64),
+            },
+            {},
+          ),
+        ),
+      ).rejects.toMatchObject({ code: "failed-precondition" });
+      expect((await db.collection("photo_upload_operations").get()).empty).toBe(true);
+      await approvePointRequest.run(
+        requestFor("staff-a", { salonId: "salon-a", requestId: checked.sessionId }, {}),
+      );
+      expect(await contextPoints(checked.customer.customerId)).toBe(1);
+    },
+  );
+  it.each([null, "true"])(
+    "rejects invalid photo choice (%s) without creating a request",
+    async (allowPhoto) => {
+      await seedSalon("salon-a", "branch-a");
       await expect(
         checkInWebCustomer.run(
-          phoneRequest("uid-photo-required", {
-            ...qr,
-            ...(allowPhoto === undefined ? {} : { allowPhoto }),
+          phoneRequest("uid-invalid-consent", {
+            ...signedBranchQr("salon-a", "branch-a"),
+            allowPhoto,
           }),
         ),
-      ).rejects.toMatchObject({
-        code: "failed-precondition",
-        details: { errorCode: "PHOTO_CONSENT_REQUIRED" },
-      });
+      ).rejects.toMatchObject({ code: "invalid-argument" });
       expect((await db.collection("point_requests").get()).empty).toBe(true);
-      expect((await db.collection("chair_sessions").get()).empty).toBe(true);
-      expect((await db.collection("customers").get()).empty).toBe(true);
     },
   );
   it("keeps a 2-hour Web confirmation window without awarding points automatically", async () => {
@@ -325,12 +372,12 @@ describe("authenticated web customer platform", () => {
     expect(point).toMatchObject({
       status: "pending",
       photoConsentGranted: true,
-      photoConsentVersion: "web-checkin-v3",
+      photoConsentVersion: "web-checkin-v4",
       photoPaths: [],
     });
     expect((await db.doc(`chair_sessions/${checked.sessionId}`).get()).data()).toMatchObject({
       photoConsentGranted: true,
-      photoConsentVersion: "web-checkin-v3",
+      photoConsentVersion: "web-checkin-v4",
     });
   });
 
