@@ -12,16 +12,8 @@ import {
 } from "../../services/operations";
 import { salonCustomerName, salonPhoneLabel } from "./customerLabel";
 
-const spinDuration = 1700;
-function previewFace(count: number) {
-  if (count < 2) return "#fae7bc";
-  const angle = 360 / count;
-  const slices = Array.from({ length: count }, (_, i) => {
-    const color = i % 2 ? "#a63b26" : i === count - 1 ? "#e7bb78" : "#fae7bc";
-    return `#d9ab66 ${i * angle}deg ${i * angle + 0.6}deg, ${color} ${i * angle + 0.6}deg ${(i + 1) * angle}deg`;
-  });
-  return `conic-gradient(from ${-angle / 2}deg, ${slices.join(",")})`;
-}
+import { PrizeDial } from "../../components/PrizeDial";
+import { usePrizeDial } from "../../components/usePrizeDial";
 
 type Props = {
   salonId: string;
@@ -89,15 +81,13 @@ export function SalonFreeWheel({
   const [check, setCheck] = useState<SalonWheelCheck | null>(null);
   const [phase, setPhase] = useState<"idle" | "search" | "check" | "spin">("idle");
   const [error, setError] = useState("");
-  const [rotation, setRotation] = useState(0);
+  const { dial, play } = usePrizeDial(JSON.stringify([salonId, branchId, selected?.id]));
   const [result, setResult] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [pendingKey, setPendingKey] = useState("");
-  const timer = useRef<number>();
   const revision = useRef(0);
   const locked = useRef(false);
   const slots = check?.slots ?? preview?.slots ?? [];
-  const labels = slots.map((slot) => slot.label);
   const busy = phase !== "idle";
   const ready =
     canLookup &&
@@ -113,7 +103,6 @@ export function SalonFreeWheel({
   useEffect(
     () => () => {
       revision.current++;
-      window.clearTimeout(timer.current);
     },
     [],
   );
@@ -170,7 +159,6 @@ export function SalonFreeWheel({
       setCursor(null);
       setSelected(customer);
       setCheck(data);
-      setRotation(0);
     } catch (err) {
       if (token === revision.current)
         setError(err instanceof Error ? err.message : "Chưa kiểm tra được điểm.");
@@ -213,28 +201,17 @@ export function SalonFreeWheel({
         return;
       }
       setPendingKey("");
-      const target = (360 - (index * 360) / check.slots.length) % 360;
-      setRotation((current) => current + 1440 + ((target - (current % 360) + 360) % 360));
-      const finish = () => {
-        timer.current = undefined;
-        locked.current = false;
-        setCheck({ ...check, points: fresh.pointsAfter });
-        setResult(
-          fresh.isWinning ? `Đã lưu quà vào hồ sơ: ${fresh.rewardName}` : "Chưa trúng quà lần này.",
-        );
-        setPhase("idle");
-      };
-      if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-        finish();
-      } else {
-        setPhase("spin");
-        timer.current = window.setTimeout(finish, spinDuration);
-      }
+      setPhase("spin");
+      if (!(await play(index, check.slots.length)) || token !== revision.current) return;
+      setCheck({ ...check, points: fresh.pointsAfter });
+      setResult(
+        fresh.isWinning ? `Đã lưu quà vào hồ sơ: ${fresh.rewardName}` : "Chưa trúng quà lần này.",
+      );
     } catch (err) {
       if (token !== revision.current) return;
       setError(err instanceof Error ? err.message : "Chưa xác nhận được lượt quay.");
     } finally {
-      if (token === revision.current && timer.current === undefined) {
+      if (token === revision.current) {
         locked.current = false;
         setPhase("idle");
       }
@@ -243,16 +220,9 @@ export function SalonFreeWheel({
 
   return (
     <>
-      <section className="salon-free-wheel" aria-label="Vòng quay tự do">
-        <img
-          className="salon-dial-studio"
-          src="/assets/salon-hero.webp"
-          alt=""
-          width="1600"
-          height="764"
-        />
+      <section className="salon-free-wheel prize-salon" aria-label="Vòng quay tự do">
         <div className="salon-free-wheel-copy">
-          <h2>Vòng quay tự do</h2>
+          <h2>Vòng quay may mắn</h2>
           {canLookup && (
             <p className="wheel-terms">
               {threshold
@@ -357,66 +327,15 @@ export function SalonFreeWheel({
             </button>
           )}
         </div>
-        <div className="wheel-stage-counter">
-          <div className="salon-free-wheel-visual" aria-hidden="true">
-            <svg className="salon-dial-rim" viewBox="0 0 200 200" aria-hidden="true">
-              <circle cx="100" cy="100" r="96" stroke="#fff2cb" strokeWidth="1.25" fill="#35231d" />
-              <circle cx="100" cy="100" r="88" stroke="#af8c54" strokeWidth="2" fill="#ebc688" />
-              {Array.from({ length: 36 }, (_, tick) => (
-                <path
-                  key={tick}
-                  d={tick % 3 ? "M100 7v2" : "M100 6v5"}
-                  stroke="#f1d198"
-                  strokeWidth={tick % 3 ? 1.35 : 2.5}
-                  strokeLinecap="round"
-                  transform={`rotate(${tick * 10} 100 100)`}
-                />
-              ))}
-            </svg>
-            <svg className="salon-free-wheel-pointer" viewBox="0 0 32 38" aria-hidden="true">
-              <path
-                d="M3 11Q3 1 16 1T29 11Q29 17 16 36Q3 17 3 11Z"
-                fill="#f4cd83"
-                stroke="#644c26"
-                strokeWidth="1.5"
-              />
-              <circle cx="16" cy="12" r="5" stroke="#fdf2cd" fill="#32261c" />
-            </svg>
-            <div
-              className="salon-free-wheel-disc"
-              style={{
-                transform: `rotate(${rotation}deg)`,
-                background: previewFace(labels.length || 6),
-              }}
-            >
-              {labels.map((outcome, index) => {
-                const angle = (index * Math.PI * 2) / labels.length;
-                return (
-                  <span
-                    key={slots[index]?.slotId ?? index}
-                    title={outcome}
-                    style={{
-                      left: `${50 + 34 * Math.sin(angle)}%`,
-                      top: `${50 - 34 * Math.cos(angle)}%`,
-                      transform: `translate(-50%, -50%) rotate(${-rotation}deg)`,
-                    }}
-                  >
-                    {outcome}
-                  </span>
-                );
-              })}
-            </div>
-          </div>
-          <button
-            type="button"
-            className="salon-spin-hub"
-            aria-label={phase === "spin" ? "Đang quay…" : "Quay ngay"}
-            aria-description={labels.join(", ")}
-            disabled={busy || !ready || !!pendingKey}
-            onClick={() => setConfirming(true)}
-          >
-            {phase === "spin" ? "…" : "Quay"}
-          </button>
+        <div className="prize-stage">
+          <PrizeDial
+            {...dial}
+            slots={slots}
+            spinning={phase === "spin"}
+            buttonLabel={phase === "spin" ? "Đang quay..." : "Quay ngay"}
+            enabled={!busy && ready && !pendingKey}
+            onSpin={() => setConfirming(true)}
+          />
         </div>
       </section>
       <OwnerConfirmDialog

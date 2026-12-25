@@ -19,14 +19,14 @@
 }
 .app-shell .customer-main .eyebrow {
   color: #c4aa8a;
-  font-size: 10px;
+  font-size: var(--type-caption);
   font-weight: 400;
   letter-spacing: 0.1em;
 }
 .app-shell .customer-main .brand-mark,
 .app-shell .customer-main .brand-mark span {
-  font-size: 13px;
-  font-weight: 400;
+  font-size: var(--type-label);
+  font-weight: 500;
   letter-spacing: 0;
 }
 .app-shell .customer-main .lucide,
@@ -48,85 +48,190 @@
   gap: 12px;
 }
 .app-shell .customer-main .hero-topline .soft-chip {
-  font-size: 10px;
+  font-size: var(--type-caption);
   color: #b3ada3;
 }
 .app-shell .customer-main :is(.page-header, .customer-hero) {
   padding-bottom: 20px;
 }
+.app-shell .customer-main .customer-home {
+  gap: 16px;
+}
+.app-shell
+  .customer-main
+  :is(.customer-home, .history-page, .customer-account-page, .rewards-page)
+  h1 {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
 .app-shell .customer-main .customer-home .customer-hero {
   padding-bottom: 0;
+  gap: 4px;
+}
+.app-shell .customer-main .customer-home .hero-topline {
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.app-shell .customer-home .member-greeting {
+  color: #e1bf88;
+  margin: 0;
+  font-size: var(--type-label);
+  line-height: 1.5;
+}
+.app-shell .customer-main .customer-home .salon-contact-details {
+  margin-top: 8px;
+  gap: 6px 20px;
+}
+.app-shell .customer-main .customer-home .salon-contact-details p {
+  color: #d0cbc0;
+  font-size: var(--type-label);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.app-shell .customer-home .salon-contact-details :is(svg, a) {
+  color: #f1cf96;
+}
+.app-shell .customer-home .salon-contact-details strong {
+  font-weight: 500;
 }
 .app-shell .customer-main .customer-home .home-wheel-card {
-  gap: 10px 12px;
-  padding: 20px;
-  border: 1px solid #49463b;
-  border-radius: 12px;
-  background: #21221e;
-}
-.app-shell .customer-main .membership-card-top {
-  font-size: 9px;
-  font-weight: 400;
-  letter-spacing: 0.13em;
-}
-.app-shell .customer-main .membership-card-top svg {
-  width: 17px;
+  isolation: isolate;
+  align-items: center;
+  gap: 14px 8px;
+  padding: 22px;
+  border: 1px solid #9c8253;
+  border-radius: 20px;
+  color: #fff4de;
+  background:
+    radial-gradient(ellipse at 80% 36%, #244b40, transparent 64%),
+    linear-gradient(130deg, #13362c, #0d211c);
+  box-shadow:
+    inset 0 0 0 4px #11291f,
+    inset 0 0 0 5px #b49a633a;
 }
 .app-shell .customer-main .home-wheel-card::before {
-  height: 1px;
-  background: #bb8c69;
+  inset: 0;
+  height: auto;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-radial-gradient(ellipse at 108% -10%, transparent 0 6px, #f8d69c10 6px 7px);
+  mask-image: linear-gradient(235deg, #000 15%, transparent 72%);
+}
+.app-shell .customer-main .membership-card-top {
+  font-size: var(--type-label);
+  font-weight: 500;
+  line-height: 1.4;
+  color: #f6d9a0;
+  letter-spacing: 0;
+  text-transform: none;
+  border-bottom: 1px solid #d1b37940;
+  padding-bottom: 12px;
+}
+.membership-card-top span:last-child {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .app-shell .customer-main .home-wheel-copy > span {
-  font-size: 11px;
-  color: #c4bfb1;
+  font-size: 0.875rem;
+  color: #e1e9de;
+  font-weight: 500;
+}
+.app-shell .customer-main .home-points-value {
+  flex-wrap: wrap;
+  gap: 4px 10px;
 }
 .app-shell .customer-main .home-points-value strong {
-  font-size: 60px;
-  font-weight: 300;
-  line-height: 1;
+  color: #fff0cd;
+  font-size: clamp(2.875rem, 13vw, 3.75rem);
+  font-weight: 600;
+  line-height: 1.05;
   letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
 }
 .app-shell .customer-main .home-points-value small {
-  font-size: 12px;
-  font-weight: 300;
+  color: #ffe2a9;
+  font-size: var(--type-body);
+  font-weight: 500;
 }
 .app-shell .customer-main .home-wheel-copy p {
-  margin-top: 8px;
-  font-size: 11px;
-  line-height: 1.6;
+  margin-top: 6px;
+  font-size: var(--type-label);
+  color: #e1e9de;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.app-shell .customer-main .member-insignia {
+  position: relative;
+  width: min(100%, 94px);
+  aspect-ratio: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  border-radius: 50%;
+  border: 1px solid #ddbd7c;
+  background: #112e26;
+  box-shadow:
+    0 0 0 3px #183d32,
+    0 0 0 4px #8b7949;
+  color: #f3d395;
+}
+.member-insignia::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 1px dashed #d4b37299;
 }
 .app-shell .customer-main .member-insignia > span {
-  font-size: 68px;
-  font-weight: 300;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1;
+  padding-right: 2px;
   letter-spacing: -0.08em;
-  color: #ae9e81;
+  color: #ffdf9c;
 }
-.app-shell .customer-main .member-insignia > small {
-  font-size: 6px;
-  font-weight: 400;
-  letter-spacing: 0.2em;
-}
-.app-shell .customer-main .membership-card-owner {
-  font-size: 10px;
-  padding-bottom: 5px;
-  border-bottom: 1px solid #3d3e34;
+.app-shell .customer-main .member-insignia > .member-stars {
+  font-size: 0.625rem;
+  letter-spacing: 0.02em;
+  padding: 0;
 }
 .app-shell .customer-main .home-wheel-progress > div:first-child {
-  font-size: 10px;
+  font-size: 0.8125rem;
+  color: #e1e9de;
   font-weight: 400;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 .app-shell .customer-main .home-wheel-progress strong {
-  font-weight: 400;
+  font-weight: 600;
+  color: #f7d38f;
+  font-variant-numeric: tabular-nums;
 }
 .app-shell .customer-main .home-wheel-progress-track {
-  height: 2px;
+  border-radius: 10px;
+  height: 6px;
+  background: #edf9e42e;
+}
+.app-shell .customer-main .home-wheel-progress-track span {
+  background: #f6ce80;
 }
 .app-shell .customer-main .home-wheel-button {
-  min-height: 44px;
-  background: #ded1b7;
-  border-radius: 6px;
-  color: #29291f;
+  min-height: 48px;
+  background: #f9da9e;
+  border-radius: 10px;
+  color: #39200c;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.app-shell .customer-main .home-wheel-button:hover {
+  background: #ffebc1;
+}
+.app-shell .customer-main .home-wheel-button svg {
+  color: inherit;
 }
 .app-shell .customer-main .visit-update {
   padding: 14px;
@@ -137,13 +242,13 @@
   border-radius: 8px;
 }
 .app-shell .customer-main .visit-update strong {
-  font-size: 13px;
-  font-weight: 400;
+  font-size: 0.9375rem;
+  font-weight: 600;
 }
 .app-shell .customer-main .visit-update p {
   margin-top: 4px;
-  font-size: 11px;
-  line-height: 1.7;
+  font-size: var(--type-label);
+  line-height: var(--leading-body);
 }
 .app-shell .customer-main .customer-home .compact-actions {
   display: flex;
@@ -185,7 +290,7 @@
 }
 .app-shell .customer-main .last-sync-time {
   text-align: right;
-  font-size: 10px;
+  font-size: var(--type-caption);
 }
 .app-shell .customer-main .customer-home > .panel {
   padding: 16px;
@@ -303,12 +408,13 @@
 }
 .app-shell .customer-main .reward-subnav button {
   font-weight: 400;
-  font-size: 12px;
+  font-size: var(--type-label);
   min-height: 44px;
 }
 .app-shell .customer-main .reward-subnav button.active {
-  background: #35372b;
-  color: #e3dbc6;
+  background: #214239;
+  color: #ffe0a3;
+  font-weight: 600;
 }
 .app-shell .customer-main .rewards-page .page-header .muted {
   font-size: var(--type-label);
@@ -331,20 +437,6 @@
   padding: 12px;
   margin-block: 10px;
 }
-.app-shell .customer-main .wheel-hero {
-  gap: 10px;
-}
-.app-shell .customer-main .wheel-stage {
-  border-radius: 12px;
-}
-.app-shell .customer-main .wheel-center {
-  font-weight: 400;
-}
-.app-shell .customer-main .prize-strip span {
-  min-height: 30px;
-  font-size: 10px;
-}
-
 /* Re-group the existing account information; no extra account actions or requests. */
 .app-shell .customer-main .account-balance {
   display: flex;
@@ -417,7 +509,7 @@
   font-size: var(--type-body);
 }
 .app-shell .customer-main .auth-legal-links {
-  font-size: 10px;
+  font-size: var(--type-caption);
 }
 .app-shell .customer-main .web-customer-summary > strong {
   font-weight: 300;
@@ -428,19 +520,25 @@
   line-height: 1.85;
 }
 .app-shell .web-customer-nav {
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 0.9fr) minmax(0, 1.25fr) minmax(0, 1.1fr);
+  gap: 2px;
   border-radius: 10px;
   border-color: #3c3d31;
   background: #1c1e18;
   box-shadow: 0 6px 20px #0004;
 }
 .app-shell .web-customer-nav button {
-  font-size: 10px;
+  font-size: var(--type-caption);
+  line-height: 1.35;
+  padding-inline: 1px;
+  overflow-wrap: anywhere;
   font-weight: 400;
   border-radius: 6px;
 }
 .app-shell .web-customer-nav button.active {
-  background: #353628;
-  color: #e7d6b6;
+  background: #214239;
+  color: #ffe0a3;
+  font-weight: 600;
 }
 
 @media (min-width: 900px) {
@@ -478,15 +576,48 @@
     grid-column: 2;
   }
 }
+@media (max-width: 400px) {
+  .app-shell .customer-main:has(> .customer-home) {
+    padding-top: calc(12px + env(safe-area-inset-top));
+  }
+  .app-shell .customer-main .customer-home {
+    gap: 12px;
+  }
+  .app-shell .customer-main .customer-home .hero-topline {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+    margin-bottom: 8px;
+    padding-bottom: 10px;
+  }
+  .app-shell .customer-main .hero-topline .soft-chip {
+    min-width: 0;
+    text-align: right;
+    white-space: normal;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .app-shell .customer-home .member-greeting,
+  .app-shell .customer-home .customer-hero h1 {
+    margin-block: 0;
+  }
+}
 @media (max-width: 360px) {
+  .app-shell .customer-home .member-greeting {
+    display: none;
+  }
+  .app-shell .customer-main .customer-home .brand-mark span {
+    font-size: 0.8125rem;
+  }
   .app-shell .customer-main .customer-home .home-wheel-card {
-    padding: 18px;
+    padding: 16px;
+    gap: 10px 6px;
     grid-template-columns: minmax(0, 1fr) 82px;
   }
-  .app-shell .customer-main .member-insignia > span {
-    font-size: 57px;
+  .app-shell .customer-main .member-insignia {
+    width: 75px;
   }
-  .app-shell .customer-main .home-points-value strong {
-    font-size: 57px;
+  .app-shell .customer-main .member-insignia > span:first-of-type {
+    font-size: 1.65rem;
   }
 }

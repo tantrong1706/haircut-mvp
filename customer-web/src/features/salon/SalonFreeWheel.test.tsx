@@ -95,7 +95,12 @@ describe("salon free wheel", () => {
       idempotencyKey: expect.stringMatching(/^[A-Za-z0-9_-]{16,128}$/),
     });
     expect(spin).toBeDisabled();
+    const face = screen.getByTestId("lucky-wheel");
+    expect(face).toHaveClass("animating");
+    expect(Number(face.getAttribute("data-rotation")) % 360).toBe(90);
     act(() => vi.advanceTimersByTime(1700));
+    expect(screen.getByRole("status")).toHaveTextContent("Đang quay");
+    await act(async () => vi.advanceTimersByTimeAsync(6000));
     expect(screen.getByRole("status")).toHaveTextContent("Tặng sáp");
     expect(screen.getByRole("status")).toHaveTextContent("Đã lưu quà");
     expect(screen.getByText("0 / 5 điểm")).toBeVisible();
