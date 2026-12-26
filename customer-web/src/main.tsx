@@ -15,6 +15,7 @@ import "./styles/rewards.css";
 import "./styles/barber-web.css";
 import "./styles/customer.css";
 import "./styles/privacy.css";
+import "./styles/salon-ui.css";
 
 initMonitoring();
 

@@ -362,7 +362,7 @@ export function AuthGate({ allowedRoles, children, unifiedEntry = false }: Props
     const isPasswordReset = mode === "reset";
 
     return (
-      <section className="entry-page auth-entry">
+      <section className="entry-page auth-entry salon-entry">
         <header className="entry-hero auth-hero premium-hero visual-hero">
           <BrandLogo />
           <p className="eyebrow">Chủ salon / Nhân viên</p>
@@ -378,17 +378,17 @@ export function AuthGate({ allowedRoles, children, unifiedEntry = false }: Props
               ? "Nhận email xác minh để đặt lại mật khẩu an toàn."
               : isSignup
                 ? "Tạo tài khoản chủ salon. Nhân viên sẽ được chủ salon tạo tài khoản riêng."
-                : "Đăng nhập bằng email của bạn. Hệ thống tự mở khu vực Chủ salon hoặc Nhân viên theo quyền đã được cấp."}
+                : "Dùng email của bạn để vào đúng khu vực làm việc."}
           </p>
         </header>
 
         {!isPasswordReset ? (
           <div className="segmented-control auth-tabs" aria-label="Chọn luồng tài khoản">
-            <button className={!isSignup ? "active" : ""} onClick={() => selectMode("signin")}>
+            <button type="button" aria-pressed={!isSignup} className={!isSignup ? "active" : ""} onClick={() => selectMode("signin")}>
               <LockKeyhole size={18} aria-hidden="true" />
               Đăng nhập
             </button>
-            <button className={isSignup ? "active" : ""} onClick={() => selectMode("signup")}>
+            <button type="button" aria-pressed={isSignup} className={isSignup ? "active" : ""} onClick={() => selectMode("signup")}>
               <UserPlus size={18} aria-hidden="true" />
               Đăng ký
             </button>
@@ -423,6 +423,7 @@ export function AuthGate({ allowedRoles, children, unifiedEntry = false }: Props
                     Tên chủ salon
                   </span>
                   <input
+                    name="ownerName"
                     value={ownerName}
                     onChange={(event) => setOwnerName(event.target.value)}
                     autoComplete="name"
@@ -436,6 +437,8 @@ export function AuthGate({ allowedRoles, children, unifiedEntry = false }: Props
                     Tên salon
                   </span>
                   <input
+                    name="salonName"
+                    autoComplete="organization"
                     value={salonName}
                     onChange={(event) => setSalonName(event.target.value)}
                     placeholder="Ví dụ: HAIRCUT Studio"
@@ -450,6 +453,10 @@ export function AuthGate({ allowedRoles, children, unifiedEntry = false }: Props
                 Email
               </span>
               <input
+                name="email"
+                type="email"
+                spellCheck={false}
+                autoCapitalize="none"
                 value={email}
                 onChange={(event) => {
                   setEmail(event.target.value);
@@ -469,6 +476,7 @@ export function AuthGate({ allowedRoles, children, unifiedEntry = false }: Props
                     Mật khẩu
                   </span>
                   <input
+                    name="password"
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     type="password"
@@ -497,6 +505,7 @@ export function AuthGate({ allowedRoles, children, unifiedEntry = false }: Props
                     Nhập lại mật khẩu
                   </span>
                   <input
+                    name="confirmPassword"
                     value={confirmPassword}
                     onChange={(event) => setConfirmPassword(event.target.value)}
                     type="password"
@@ -520,6 +529,9 @@ export function AuthGate({ allowedRoles, children, unifiedEntry = false }: Props
                     SĐT salon
                   </span>
                   <input
+                    type="tel"
+                    name="salonPhone"
+                    autoComplete="tel"
                     value={phone}
                     onChange={(event) => setPhone(event.target.value)}
                     inputMode="tel"
@@ -588,8 +600,8 @@ export function AuthGate({ allowedRoles, children, unifiedEntry = false }: Props
 
           {!isPasswordReset ? (
             <p className="field-note">
-              Nhân viên dùng email được chủ salon mời và tự đặt mật khẩu qua email.
-              {" "}Tài khoản được giữ đăng nhập trên trình duyệt này. Dùng máy chung, hãy đăng xuất sau khi sử dụng.
+              Nhân viên đặt mật khẩu qua email mời của chủ salon.
+              {" "}Trình duyệt sẽ ghi nhớ đăng nhập. Hãy đăng xuất nếu dùng máy chung.
             </p>
           ) : null}
           {passwordResetSent ? (
@@ -601,7 +613,7 @@ export function AuthGate({ allowedRoles, children, unifiedEntry = false }: Props
               </span>
             </p>
           ) : null}
-          {error ? <p className="alert error">{error}</p> : null}
+          {error ? <p className="alert error" role="alert">{error}</p> : null}
         </form>
       </section>
     );

@@ -10,6 +10,7 @@ import "../../src/styles/owner.css";
 import "../../src/styles/rewards.css";
 import "../../src/styles/barber-web.css";
 import "../../src/styles/customer.css";
+import "../../src/styles/salon-ui.css";
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

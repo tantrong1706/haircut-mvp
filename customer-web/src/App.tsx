@@ -403,6 +403,7 @@ export default function App() {
           {webTabs.map(({ key, label, Icon }) => (
             <button
               key={key}
+              aria-current={activeTab === key || (key === "rewards" && activeTab === "wheel") ? "page" : undefined}
               className={
                 activeTab === key || (key === "rewards" && activeTab === "wheel") ? "active" : ""
               }

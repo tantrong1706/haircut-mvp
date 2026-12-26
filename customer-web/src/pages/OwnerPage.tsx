@@ -1874,15 +1874,12 @@ function CustomerSearchPanel({
   }
 
   return (
-    <div className="panel">
+    <div className="panel salon-directory">
       <div className="section-heading">
         <Search size={22} aria-hidden="true" />
         <div>
           <h2>Danh sách khách</h2>
-          {totalCount !== null ? <p>Tổng: {totalCount} khách</p> : null}
-          <p className="muted">
-            Tìm theo tên hoặc 3 số cuối điện thoại để xem điểm, lịch sử và quà.
-          </p>
+          {totalCount !== null ? <p className="directory-total">Tổng: {totalCount} khách</p> : null}
         </div>
       </div>
 
@@ -1896,7 +1893,7 @@ function CustomerSearchPanel({
 
       <label className="field">
         <span>Chi nhánh phục vụ</span>
-        <select value={awardBranch?.id || ""} onChange={event => setAwardBranchId(event.target.value)}>
+        <select name="customerBranch" value={awardBranch?.id || ""} onChange={event => setAwardBranchId(event.target.value)}>
           <option value="">Chọn chi nhánh</option>
           {activeBranches.map(branch => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
         </select>
@@ -1922,7 +1919,7 @@ function CustomerSearchPanel({
               void search(false);
             }
           }}
-          placeholder="Ví dụ: Anh Tân hoặc 761…"
+          placeholder="Tên hoặc 3 số cuối…"
           aria-label="Tìm khách theo tên hoặc 3 số cuối"
         />
         <button
@@ -1955,12 +1952,12 @@ function CustomerSearchPanel({
                 <span className="ops-card-title">{salonCustomerName(customer)}</span>
                 <span className="pill">{customer.points} điểm</span>
               </div>
-              <span>SĐT: {ownerPhoneLabel(customer)}</span>
+              <span className="directory-phone">SĐT: {ownerPhoneLabel(customer)}</span>
               <CustomerNameEditor key={`${salonId}:${customer.id}`} salonId={salonId}
                 customerId={customer.id} customerName={customer.name} displayName={salonCustomerName(customer)}
                 disabled={busyCustomerId === customer.id}
                 onSaved={name => setResults(current => current.map(item => item.id === customer.id ? { ...item, name } : item))} />
-              <span>Lần ghé gần nhất: {formatDateTime(customer.lastVisitAtMs) || "Chưa có"}</span>
+              <span className="directory-visit">Lần ghé gần nhất: {formatDateTime(customer.lastVisitAtMs) || "Chưa có"}</span>
               <CustomerPointAction salonId={salonId} branchId={awardBranch?.id || ""} branchName={awardBranch?.name || ""} pointPerVisit={pointPerVisit} customer={customer} onAwarded={pointsAfter => setResults(current => current.map(item => item.id === customer.id ? { ...item, points: pointsAfter, detailsLoaded: false } : item))} />
               <CustomerPointAdjustment key={`adjust-points:${salonId}:${customer.id}`} salonId={salonId}
                 customerId={customer.id} customerName={salonCustomerName(customer)} points={customer.points}
