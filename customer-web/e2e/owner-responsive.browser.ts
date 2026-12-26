@@ -180,6 +180,35 @@ test("owner can save a directory name without changing points or overflowing", a
   );
 });
 
+test("directory puts search and actions within reach at narrow and wide sizes", async ({
+  page,
+}) => {
+  await page
+    .getByRole("navigation", { name: "Chọn mục quản lý" })
+    .getByRole("button", { name: "Khách hàng", exact: true })
+    .click();
+  const input = page.getByLabel("Tìm khách theo tên hoặc 3 số cuối");
+  const search = page.getByRole("button", { name: "Tìm", exact: true });
+  await expect(input).toBeVisible();
+  await expect(page.getByText("SĐT: 0900005678")).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const field = (await input.boundingBox())!;
+  const button = (await search.boundingBox())!;
+  expect(Math.abs(field.y - button.y)).toBeLessThan(4);
+  expect(button.height).toBeGreaterThanOrEqual(44);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+  ).toBe(true);
+  const card = page.locator(".customer-result-card").first();
+  await expect(card.getByRole("button", { name: "Xóa dữ liệu khách" })).toHaveCSS(
+    "color",
+    "rgb(255, 178, 165)",
+  );
+  expect(
+    await card.getByText("7 điểm").evaluate((e) => parseFloat(getComputedStyle(e).fontSize)),
+  ).toBeGreaterThanOrEqual(12);
+});
+
 test("all owner menu items fit without horizontal scrolling", async ({ page }, info) => {
   await page.screenshot({ path: info.outputPath("owner-home.png"), fullPage: true });
   const menu = page.locator(".owner-tabs");
