@@ -13,11 +13,15 @@ test.beforeEach(async ({ page }) => {
 
 test("staff opens the same full-size gift wheel with a centered spin control", async ({ page }) => {
   const ownerDial = page.locator(".prize-dial");
+  const face = page.getByTestId("lucky-wheel");
+  await expect(face).toHaveCSS("background-image", /rgb\(113, 19, 45\)/);
+  const surface = await face.evaluate((element) => getComputedStyle(element).backgroundImage);
   const size = await ownerDial.evaluate((element) => element.getBoundingClientRect().width);
   await page.goto("/e2e/fixtures/owner-responsive.html?staff");
   await expect(page.getByRole("heading", { name: "Xác nhận tích điểm" })).toBeVisible();
   const wheel = page.getByRole("region", { name: "Vòng quay tự do" });
   const dial = wheel.locator(".prize-dial");
+  await expect(wheel.getByTestId("lucky-wheel")).toHaveCSS("background-image", surface);
   const spin = wheel.getByRole("button", { name: "Quay ngay" });
   await expect(spin).toBeInViewport({ ratio: 1 });
   await expect(spin).toBeDisabled();
@@ -202,7 +206,7 @@ test("directory puts search and actions within reach at narrow and wide sizes", 
   const card = page.locator(".customer-result-card").first();
   await expect(card.getByRole("button", { name: "Xóa dữ liệu khách" })).toHaveCSS(
     "color",
-    "rgb(255, 178, 165)",
+    "rgb(157, 24, 48)",
   );
   expect(
     await card.getByText("7 điểm").evaluate((e) => parseFloat(getComputedStyle(e).fontSize)),
@@ -213,6 +217,12 @@ test("all owner menu items fit without horizontal scrolling", async ({ page }, i
   await expect(page.locator(".owner-topbar .owner-avatar").getByText("CS")).toBeVisible();
   await page.screenshot({ path: info.outputPath("owner-home.png"), fullPage: true });
   const menu = page.locator(".owner-tabs");
+  if (page.viewportSize()!.width >= 1280) {
+    const bounds = (await menu.boundingBox())!;
+    expect(bounds.x + bounds.width).toBeLessThan(
+      (await page.locator(".prize-salon").boundingBox())!.x,
+    );
+  }
   await expect(menu.getByRole("button")).toHaveCount(8);
   expect(await menu.evaluate((node) => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
   for (const button of await menu.getByRole("button").all()) {

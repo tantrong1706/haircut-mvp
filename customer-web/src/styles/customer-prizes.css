@@ -5,7 +5,8 @@
 .prize-salon {
   --brass: #f4d498;
   --ivory: #fff5de;
-  --shadow-green: #0d211c;
+  --lacquer: #471020;
+  color: var(--ivory);
   position: relative;
   isolation: isolate;
   display: grid;
@@ -13,14 +14,12 @@
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   padding: clamp(14px, 3vw, 28px) 12px 14px;
-  border: 1px solid #726044;
-  border-radius: 22px;
+  border: 1px solid #69162e;
+  border-radius: 24px;
   background:
-    radial-gradient(ellipse at 50% 48%, #30554b 0%, #173b32 33%, transparent 69%),
-    linear-gradient(145deg, #112620, #0a1915 85%);
-  box-shadow:
-    inset 0 0 0 4px var(--shadow-green),
-    inset 0 0 0 5px #ad8b5045;
+    radial-gradient(ellipse at 45% 78%, #b52b4e, transparent 64%),
+    linear-gradient(130deg, #370814, #660e28 54%, #3d071a);
+  box-shadow: 0 14px 30px -21px #500d23aa;
 }
 .prize-mast {
   display: flex;
@@ -71,7 +70,7 @@
 .prize-intro p,
 .prize-prompt {
   margin: 6px 0 0;
-  color: #d1ddd4;
+  color: #ffebdb;
   font-size: 0.875rem;
   line-height: 1.55;
   text-wrap: balance;
@@ -88,11 +87,11 @@
 .prize-stage::before {
   content: "";
   position: absolute;
-  inset: 0 -10px;
+  inset: 0 -12px;
   pointer-events: none;
   z-index: -1;
-  background: repeating-conic-gradient(from 10deg, #fce5b71c 0 0.35deg, transparent 0.55deg 5deg);
-  mask-image: radial-gradient(ellipse, black 36%, transparent 72%);
+  background: url("./silk.svg") center / 100% 100% no-repeat;
+  opacity: 0.44;
 }
 .prize-dial {
   width: min(100%, clamp(248px, 48svh, 424px));
@@ -114,9 +113,9 @@
     #a96526
   );
   box-shadow:
-    0 3px 0 #75471d,
-    0 6px 0 #362210,
-    0 15px 30px #0008,
+    0 3px 0 #773542,
+    0 6px 0 #50122a,
+    0 19px 36px #1e010b99,
     inset 0 1px 2px #fff8df;
 }
 .prize-frame {
@@ -191,10 +190,10 @@
   stroke-width: 1.85;
 }
 .app-shell .prize-dial .prize-inscription.ivory {
-  color: #42220d;
+  color: #64152a;
 }
 .app-shell .prize-dial .prize-inscription.ivory svg {
-  color: #81461d;
+  color: #881334;
 }
 .landed .prize-inscription svg {
   filter: drop-shadow(0 0 5px #ffc75c);
@@ -224,7 +223,7 @@
   font: 600 clamp(0.9rem, 5cqw, 1.4rem)/1.18 var(--font-ui);
   letter-spacing: -0.035em;
   background: linear-gradient(#fff2c4, #f8c56e 83%);
-  color: #411f0b;
+  color: #541327;
   border: 1px solid #63391d;
   box-shadow:
     inset 0 0 0 3px #fff1bf,
@@ -241,10 +240,10 @@
   stroke-width: 1.9;
 }
 .app-shell .prize-dial .prize-hub:disabled {
-  background: #263e35;
+  background: var(--lacquer);
   color: #ffecc6;
   box-shadow:
-    inset 0 0 0 2px #263e35,
+    inset 0 0 0 2px var(--lacquer),
     inset 0 0 0 3px #ceac69,
     0 0 0 3px #f6d492,
     0 4px 12px #130f078a;
@@ -315,7 +314,7 @@
 }
 .prize-menu li small {
   display: block;
-  color: #bfcdc3;
+  color: #f7d9c9;
   font-size: 0.8125rem;
 }
 .prize-menu li[aria-current] {
@@ -363,7 +362,7 @@
   grid-column: 1/-1;
   gap: 8px;
   margin: 0;
-  background: #173d32;
+  background: #77112d;
   border: 0;
   color: #fff4d9;
   min-height: 44px;
@@ -376,8 +375,8 @@
   color: inherit;
 }
 .app-shell .customer-prizes .prize-receipt.no-prize {
-  background: #1b362d;
-  border-color: #7c7952;
+  background: #391021;
+  border-color: #b07c61;
 }
 .app-shell .prize-receipt.no-prize :is(strong, p, small, svg) {
   color: var(--ivory);
@@ -400,7 +399,9 @@
     padding: 40px 42px;
     justify-items: start;
     align-content: center;
-    background: radial-gradient(circle at 27% 52%, #345d4b, #14332a 42%, #10251f 71%, #0c1b16);
+    background:
+      radial-gradient(circle at 25% 50%, #c44a5e, transparent 46%),
+      linear-gradient(128deg, #350715, #79152f 50%, #400718);
   }
   .prize-stage {
     grid-area: 1/1/5;

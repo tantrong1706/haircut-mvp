@@ -170,6 +170,7 @@ test("vòng quay khách giữ nút ở tâm, không bị thanh điều hướng 
   await page.getByRole("button", { name: "Quay ngay" }).click();
   const wheel = page.getByTestId("lucky-wheel");
   await expect(wheel).toBeVisible();
+  await expect(wheel).toHaveCSS("background-image", /rgb\(113, 19, 45\)/);
   const spin = page.getByRole("button", { name: "Quay ngay" });
   await expect(spin).toBeEnabled();
   const disk = (await wheel.boundingBox())!;

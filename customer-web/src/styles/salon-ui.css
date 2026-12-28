@@ -1,18 +1,18 @@
 /* CH Hair Web • shared surfaces for customer, owner and staff. */
 .app-shell:has(.customer-main, .ops-page, .salon-entry) {
-  --ink: #f6f2e9;
-  --muted: #b3bdb5;
-  --paper: #161f1d;
-  --paper-soft: #1e2b27;
-  --line: #34433e;
-  --accent: #e9c589;
-  --action: #17644e;
-  --brass: #f4d498;
-  --salon-input: #101916;
-  --salon-selected: #23483b;
-  --salon-red: #ffb2a5;
+  --ink: #281b1d;
+  --muted: #705d5b;
+  --paper: #fffefd;
+  --paper-soft: #f6efeb;
+  --line: #e1d5ce;
+  --accent: #a01836;
+  --action: #991333;
+  --salon-accent: #8b1232;
+  --salon-input: #fffefd;
+  --salon-selected: #f7e2e3;
+  --salon-red: #9d1830;
   color: var(--ink);
-  background: #0e1513;
+  background: #faf7f2;
 }
 .app-shell :is(.customer-main, .ops-page, .salon-entry) {
   min-width: 0;
@@ -24,7 +24,7 @@
 .app-shell
   :is(.customer-main, .ops-page, .salon-entry)
   :is(button, input, select, textarea, a, summary):focus-visible {
-  outline: 2px solid #f6cf88;
+  outline: 2px solid #c43751;
   outline-offset: 3px;
 }
 .app-shell
@@ -32,44 +32,44 @@
   :is(input:not([type="checkbox"], [type="file"], [type="radio"]), textarea, select) {
   background-color: var(--salon-input);
   color: var(--ink);
-  border: 1px solid #52625b;
+  border: 1px solid #c7b5ae;
   border-radius: 11px;
   min-width: 0;
   max-width: 100%;
   font: 400 1rem/1.45 var(--font-ui);
 }
 .app-shell :is(.customer-main, .ops-page, .salon-entry) :is(input, textarea)::placeholder {
-  color: #a3afa7;
+  color: #806c67;
 }
 .app-shell :is(.ops-page, .customer-main, .salon-entry) .primary-button:not(.danger-primary) {
   font-weight: 600;
   border-radius: 12px;
   color: #fffdf7;
   background: var(--action);
-  border-color: #337c65;
+  border-color: #991333;
 }
 .app-shell
   :is(.ops-page, .customer-main, .salon-entry)
   .primary-button:not(.danger-primary):enabled:hover {
-  background: #20735b;
+  background: #74102b;
 }
 .app-shell :is(.ops-page, .customer-main, .salon-entry) .primary-button:disabled {
-  background: #283730;
-  border-color: #34433e;
-  color: #b4c3ba;
+  background: #eae2de;
+  border-color: #e1d5ce;
+  color: #736461;
 }
 .app-shell :is(.ops-page, .customer-main, .salon-entry) .secondary-button:not(.danger-button) {
-  border-color: #42554d;
+  border-color: #e1d5ce;
   background: var(--paper-soft);
   border-radius: 11px;
-  color: #ecefe8;
+  color: #43212c;
   font-weight: 500;
 }
 .app-shell
   :is(.ops-page, .customer-main, .salon-entry)
   .secondary-button:not(.danger-button):hover:enabled {
-  background: #293f36;
-  border-color: #789386;
+  background: #fbe1e2;
+  border-color: #b55670;
 }
 .app-shell
   :is(.ops-page, .customer-main)
@@ -82,7 +82,7 @@
 .app-shell
   :is(.ops-page, .customer-main)
   :is(.eyebrow, .section-heading > svg, .brand-mark svg, .owner-settings-choice > svg:first-child) {
-  color: var(--brass);
+  color: var(--salon-accent);
 }
 .app-shell :is(.ops-page, .customer-main) :is(.eyebrow, .pill, .muted-pill) {
   font-size: var(--type-caption);
@@ -93,9 +93,9 @@
 }
 .app-shell :is(.ops-page, .customer-main) .pill {
   border-radius: 20px;
-  color: #ffe3a9;
-  background: #3b3527;
-  border-color: #625237;
+  color: #881430;
+  background: #fbe3e5;
+  border-color: #efccd4;
   padding: 5px 11px;
   font-variant-numeric: tabular-nums;
 }
@@ -123,10 +123,10 @@
   padding: clamp(18px, 5vw, 40px);
   min-height: 235px;
   gap: 7px;
-  border: 1px solid #64583e;
+  border: 1px solid #eedbd5;
   border-radius: 20px;
   background:
-    linear-gradient(180deg, #0b1412a6, #08110e35 27%, #08110edb 62%, #091511 100%),
+    linear-gradient(180deg, #1e070fa6, #1e070f35 27%, #1e070fdb 62%, #3c091d 100%),
     url("/assets/salon-hero.webp") 42% 46% / cover;
 }
 .app-shell :is(.salon-entry, .salon-qr-entry) .brand-mark {
@@ -135,7 +135,7 @@
   color: #fff9ef;
 }
 .app-shell .salon-entry .eyebrow {
-  color: var(--brass);
+  color: var(--salon-accent);
   font-size: var(--type-caption);
   letter-spacing: 0.08em;
 }
@@ -152,7 +152,7 @@
 }
 .app-shell .salon-entry header .muted,
 .app-shell .customer-main .salon-qr-entry p {
-  color: #e4e5df;
+  color: #ffeadc;
   font-weight: 400;
   max-width: 39ch;
   margin: 0;
@@ -168,7 +168,7 @@
 }
 .app-shell .salon-qr-entry > svg,
 .app-shell .salon-entry :is(svg, .auth-forgot-button, .auth-legal-links a) {
-  color: var(--brass);
+  color: var(--salon-accent);
 }
 .app-shell .salon-entry .primary-button svg {
   color: inherit;
@@ -204,7 +204,7 @@
 }
 .app-shell .salon-entry .auth-tabs .active {
   background: var(--salon-selected);
-  color: #ffebc5;
+  color: #861b37;
 }
 .app-shell .salon-entry .field-note {
   font-size: 0.8125rem;
@@ -282,10 +282,10 @@
 }
 .app-shell .owner-page .owner-avatar {
   background: var(--salon-selected);
-  border-color: #506956;
+  border-color: #e5bac8;
 }
 .app-shell .owner-page .owner-topbar > .owner-avatar > span {
-  color: var(--brass);
+  color: var(--salon-accent);
   display: block;
   font-weight: 600;
 }
@@ -296,7 +296,7 @@
 }
 .app-shell .ops-page .ops-topbar .eyebrow {
   font-size: var(--type-caption);
-  color: var(--brass);
+  color: var(--salon-accent);
 }
 .app-shell .ops-page.owner-page .owner-tabs {
   position: static;
@@ -307,7 +307,7 @@
   gap: 3px;
 }
 .app-shell .ops-page.owner-page .owner-tabs button {
-  color: #c3ccc6;
+  color: #5f4746;
   padding: 6px 1px;
   min-height: 52px;
   gap: 5px;
@@ -321,8 +321,8 @@
 }
 .app-shell .ops-page.owner-page .owner-tabs button.active {
   background: var(--salon-selected);
-  color: #ffe0a3;
-  box-shadow: inset 0 0 0 1px #3a6754;
+  color: #861230;
+  box-shadow: inset 0 0 0 1px #e2b5c2;
 }
 .app-shell .ops-page.owner-page .owner-tabs svg {
   width: 18px;
@@ -347,7 +347,7 @@
 }
 .app-shell .ops-page .salon-free-wheel :is(.wheel-find, .wheel-selection) {
   background: var(--salon-input);
-  border-color: #607264;
+  border-color: #f7ccbd;
 }
 .app-shell .ops-page .salon-free-wheel .wheel-find input {
   background: transparent;
@@ -356,7 +356,7 @@
   outline: none;
 }
 .app-shell .ops-page .wheel-find:focus-within {
-  outline: 2px solid var(--brass);
+  outline: 2px solid var(--salon-accent);
   outline-offset: 3px;
 }
 .app-shell .ops-page .staff-topbar .queue-jump {
@@ -365,12 +365,12 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border: 1px solid #446858;
+  border: 1px solid #eac5cc;
   padding: 9px 14px;
   min-height: 46px;
   background: var(--salon-selected);
   border-radius: 14px;
-  color: var(--brass);
+  color: var(--salon-accent);
   text-decoration: none;
   margin-left: auto;
 }
@@ -387,7 +387,7 @@
   min-width: 0;
 }
 .app-shell .staff-queue:focus-visible {
-  outline: 2px solid var(--brass);
+  outline: 2px solid var(--salon-accent);
   outline-offset: 4px;
 }
 .app-shell .staff-queue .queue-heading {
@@ -525,7 +525,7 @@
   gap: 8px;
 }
 .app-shell .owner-page .approval-card > small {
-  color: var(--brass);
+  color: var(--salon-accent);
   padding: 8px 0;
   border-top: 1px solid var(--line);
 }
@@ -534,7 +534,7 @@
 }
 .app-shell .ops-page .secondary-button:disabled {
   opacity: 1;
-  color: #aab4ad;
+  color: #7c6b6a;
   background: var(--paper);
   border-color: var(--line);
 }
@@ -573,7 +573,7 @@
 }
 .app-shell .salon-directory > .inline-form .secondary-button:last-child {
   grid-column: 1/-1;
-  color: var(--brass);
+  color: var(--salon-accent);
   background: transparent;
   border-color: transparent;
   min-height: 44px;
@@ -615,7 +615,7 @@
 .app-shell .salon-directory .customer-result-card .directory-phone {
   grid-column: 1;
   font-size: var(--type-label);
-  color: #e5e9e3;
+  color: #41252e;
   font-variant-numeric: tabular-nums;
 }
 .app-shell .salon-directory .customer-name-editor:not(:has(input, p)) {
@@ -625,7 +625,7 @@
 .app-shell .salon-directory .customer-name-editor > button.secondary-button {
   background: transparent;
   border: 0;
-  color: var(--brass);
+  color: var(--salon-accent);
   padding-inline: 4px;
   min-height: 44px;
 }
@@ -664,7 +664,7 @@
   font-size: 0.8125rem;
 }
 .app-shell .salon-directory .customer-result-card .danger-button:hover {
-  background: #442a28;
+  background: #ffe1de;
 }
 @media (min-width: 380px) {
   .app-shell .owner-page .salon-directory {
@@ -732,8 +732,8 @@ html:has(.web-customer-nav) {
   scroll-padding-block-end: calc(100px + env(safe-area-inset-bottom));
 }
 .app-shell .bottom-nav.web-customer-nav {
-  border: 1px solid #43574d;
-  background: #14211d;
+  border: 1px solid #ddcfc6;
+  background: #fffefd;
   border-radius: 18px;
   box-shadow: 0 4px 26px #0006;
   padding: 5px;
@@ -742,11 +742,11 @@ html:has(.web-customer-nav) {
   border-radius: 13px;
   min-height: 54px;
   font-weight: 500;
-  color: #c7d1ca;
+  color: #70585c;
 }
 .app-shell .bottom-nav.web-customer-nav button.active {
   background: var(--salon-selected);
-  color: #ffe0a3;
+  color: #861230;
   font-weight: 600;
 }
 .app-shell .bottom-nav.web-customer-nav button.active svg,
@@ -754,10 +754,10 @@ html:has(.web-customer-nav) {
   .customer-main
   :is(.account-device, .list-item, .visit-update, .compact-actions button)
   > svg:first-child {
-  color: var(--brass);
+  color: var(--salon-accent);
 }
 .app-shell .bottom-nav.web-customer-nav button:focus-visible {
-  outline: 2px solid var(--brass);
+  outline: 2px solid var(--salon-accent);
   outline-offset: -3px;
 }
 .app-shell
@@ -775,16 +775,16 @@ html:has(.web-customer-nav) {
   font-weight: 600;
 }
 .app-shell .customer-main .customer-account-page .account-balance {
-  background: linear-gradient(120deg, #18382e, #1e493d);
-  border-color: #4a705e;
+  background: linear-gradient(120deg, #500c23, #a6163d);
+  border-color: #a01836;
   border-radius: 16px;
-  color: #fee1ab;
+  color: #fff0ce;
   align-items: center;
 }
 .app-shell .customer-main .account-balance > strong {
   font-size: 2.25rem;
   font-weight: 600;
-  color: var(--brass);
+  color: var(--salon-accent);
 }
 .app-shell .customer-main .customer-account-page .customer-hero > .brand-mark {
   margin-bottom: 14px;
@@ -800,11 +800,11 @@ html:has(.web-customer-nav) {
   font-weight: 500;
   border-radius: 12px;
   background: var(--salon-selected);
-  border: 1px solid #527461;
-  color: #ffe6b9;
+  border: 1px solid #e7c2ce;
+  color: #761230;
 }
 .app-shell .customer-main .customer-visit-photos > button:hover {
-  background: #315e4f;
+  background: #fcd4dc;
 }
 .app-shell .customer-main .customer-home .compact-actions button {
   gap: 12px;
@@ -839,4 +839,519 @@ html:has(.web-customer-nav) {
   .app-shell .customer-main .compact-actions .shortcut-arrow {
     display: none;
   }
+}
+
+/* Light canvas shared by the three signed-in workspaces. */
+.app-shell:has(.customer-main, .ops-page, .salon-entry) + .privacy-controls .privacy-choice {
+  max-width: 55rem;
+  margin-inline: auto;
+  text-align: left;
+  color: #381623;
+  background: #fffefd;
+  border-color: #d9c8c0;
+}
+.app-shell + .privacy-controls .privacy-choice p {
+  color: inherit;
+}
+.app-shell:has(.customer-main, .ops-page, .salon-entry) + .privacy-controls .privacy-choice button {
+  color: #74102b;
+  background: #fbefea;
+  border-color: #d5b6b2;
+}
+.app-shell:has(.customer-main, .ops-page, .salon-entry)
+  + .privacy-controls
+  .privacy-choice
+  button:hover {
+  background: #f5dcdb;
+}
+.app-shell:has(.customer-main, .ops-page, .salon-entry) .install-prompt {
+  color: var(--ink);
+  background: var(--paper);
+  border-color: var(--line);
+}
+.app-shell:has(.customer-main, .ops-page, .salon-entry) {
+  color-scheme: light;
+  --display: "Times New Roman", serif;
+  --rose: #941535;
+  --green: #7f2036;
+  --green-strong: #85233d;
+  --coral: #a92437;
+  --red: #9d1830;
+  --amber: #88451e;
+  --blue: #76172f;
+}
+.app-shell:has(.customer-main, .ops-page, .salon-entry) + .privacy-controls {
+  color: #6b514d;
+  background: #faf7f2;
+  width: 100%;
+  text-align: center;
+}
+.app-shell:has(.customer-main, .ops-page, .salon-entry)
+  + .privacy-controls
+  .privacy-settings-links {
+  justify-content: center;
+}
+.app-shell
+  :is(.ops-page, .customer-main, .salon-entry)
+  :is(.muted, .field-note, .session-sync-banner, .empty-state p) {
+  color: var(--muted);
+}
+.app-shell
+  :is(.ops-page, .customer-main, .salon-entry)
+  :is(
+    .field > span,
+    .auth-card > label,
+    .section-heading h2,
+    .ops-card-title,
+    .list-item strong,
+    .empty-state strong,
+    .form-panel h2
+  ) {
+  color: var(--ink);
+}
+.app-shell
+  :is(.ops-page, .customer-main)
+  :is(
+    .icon-text-button,
+    .reward-copy-button,
+    .reward-code-button,
+    .quick-note-row button,
+    .reward-code-status button,
+    .photo-capture-button,
+    .manual-card-actions .secondary-button
+  ),
+.app-shell .wide-main:has(.ops-page) .auth-bar button {
+  background: var(--paper);
+  color: var(--rose);
+  border-color: var(--line);
+}
+.app-shell .wide-main:has(.ops-page) .auth-bar button {
+  font-size: var(--type-caption);
+  padding: 5px 12px;
+  border-radius: 30px;
+}
+.app-shell .ops-page .ops-card:is(.active, .pending-card) {
+  background: #fff4ef;
+  border-color: #d3a494;
+  box-shadow: inset 3px 0 var(--rose);
+}
+.app-shell
+  :is(.ops-page, .customer-main)
+  :is(
+    .alert.success,
+    .service-state-card,
+    .session-status,
+    .reward-code-status,
+    .photo-consent.granted,
+    .photo-capture-icon,
+    .status-card,
+    .soft-chip
+  ) {
+  background: #f7e5de;
+  color: #712433;
+  border-color: #eeccc0;
+}
+.app-shell
+  :is(.ops-page, .customer-main)
+  :is(.alert.success, .service-state-card, .status-card, .photo-capture-button)
+  :is(span, p, small, strong, svg) {
+  color: inherit;
+}
+.app-shell :is(.ops-page, .customer-main, .salon-entry) :is(input, textarea, select) {
+  accent-color: var(--rose);
+}
+.app-shell :is(.ops-page, .customer-main) :is(.photo-consent:not(.granted), .alert.error) {
+  color: #8c1830;
+  background: #ffe3e1;
+  border-color: #f3c8c4;
+}
+.app-shell .salon-entry header :is(.eyebrow, .brand-mark svg),
+.app-shell .salon-qr-entry .brand-mark svg,
+.app-shell .salon-qr-entry > svg {
+  color: #ffdaae;
+}
+.app-shell .salon-entry header .eyebrow {
+  text-transform: none;
+  font-size: 0.9rem;
+  letter-spacing: 0;
+}
+.app-shell .salon-entry .auth-tabs .active {
+  background: var(--rose);
+  color: white;
+}
+.app-shell .salon-entry .auth-tabs .active svg {
+  color: inherit;
+}
+.app-shell .salon-entry .auth-tabs,
+.app-shell .salon-entry .auth-tabs button {
+  border-radius: 30px;
+}
+.app-shell .salon-entry .auth-form .auth-forgot-button {
+  color: var(--rose);
+}
+.app-shell .salon-entry:is(.entry-page, .web-customer-auth) header h1,
+.app-shell .customer-main .salon-qr-entry h1 {
+  font-family: var(--font-ui);
+  letter-spacing: -0.018em;
+}
+.app-shell .salon-entry > :is(.auth-hero, .customer-hero),
+.app-shell .customer-main .salon-qr-entry {
+  background-blend-mode: normal, luminosity;
+  background-color: #a5686b;
+}
+.app-shell .customer-main .salon-qr-entry .brand-mark {
+  color: white;
+}
+.app-shell .ops-page .ops-topbar h1,
+.app-shell
+  .customer-main
+  :is(.customer-home, .customer-account-page, .rewards-page, .history-page)
+  h1 {
+  font-family: var(--display);
+  color: #3a1620;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+.app-shell .ops-page .ops-topbar .eyebrow {
+  font-size: 0.8125rem;
+}
+.app-shell .ops-page .ops-topbar > div > span {
+  color: var(--muted);
+}
+.app-shell .ops-page .ops-topbar .brand-mark > span {
+  color: var(--ink);
+}
+.app-shell .ops-page .staff-topbar .queue-jump {
+  background: var(--ink);
+  color: #ffcf92;
+  border: none;
+}
+.app-shell .ops-page .staff-topbar .queue-jump span {
+  color: white;
+}
+.app-shell .ops-page .staff-topbar .queue-jump:hover {
+  background: var(--rose);
+}
+.app-shell .ops-page.owner-page .owner-tabs {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  gap: 4px;
+  background: none;
+}
+.app-shell .ops-page.owner-page .owner-tabs button {
+  border-radius: 12px;
+  color: #564542;
+}
+.app-shell .ops-page.owner-page .owner-tabs button.active {
+  color: var(--rose);
+  font-weight: 600;
+  background: #f5dfdf;
+  box-shadow: none;
+}
+.app-shell .ops-page.owner-page .owner-tabs button.active svg {
+  stroke-width: 2.3;
+}
+@media (min-width: 1280px) {
+  .app-shell .wide-main:has(.owner-page) {
+    width: min(100%, 1380px);
+  }
+  .app-shell .wide-main .ops-page.owner-page {
+    position: relative;
+    padding-left: 206px;
+  }
+  .app-shell .ops-page.owner-page > .owner-tabs {
+    position: absolute;
+    grid-column: auto;
+    inset: 0 auto auto 0;
+    width: 186px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border-right: 1px solid var(--line);
+    padding-right: 16px;
+  }
+  .app-shell .ops-page.owner-page > .owner-tabs button {
+    justify-content: flex-start;
+    gap: 13px;
+    padding: 12px;
+    font-size: 0.9375rem;
+  }
+  .app-shell .ops-page.owner-page > .owner-tabs svg {
+    width: 20px;
+    height: 20px;
+  }
+  .app-shell .ops-page.owner-page > .owner-tabs button.active {
+    color: white;
+    background: var(--rose);
+  }
+}
+
+/* The reward counter uses the same lacquer face in all three roles. */
+.app-shell .ops-page .salon-free-wheel-copy h2,
+.app-shell .customer-main .prize-intro h1 {
+  font: 700 clamp(1.75rem, 8vw, 2.24rem)/1.12 var(--display);
+  letter-spacing: -0.035em;
+  color: #fff3d7;
+}
+.app-shell .ops-page .salon-free-wheel-copy > p {
+  color: #fff0e4;
+}
+.app-shell .ops-page .salon-free-wheel .wheel-find {
+  border-radius: 36px;
+  background: #fffaf4;
+  padding: 3px 4px 3px 8px;
+  border: 0;
+  margin-top: 14px;
+  box-shadow: 0 6px 18px #2a000f30;
+}
+.app-shell .ops-page .salon-free-wheel .wheel-find:focus-within {
+  outline: 3px solid #ffc476;
+}
+.app-shell .ops-page .salon-free-wheel .wheel-find input {
+  color: #2b0d17;
+  padding-inline: 10px;
+  min-height: 44px;
+}
+.app-shell .ops-page .salon-free-wheel .wheel-find input::placeholder {
+  color: #776061;
+}
+.app-shell .ops-page .salon-free-wheel .wheel-find button {
+  background: var(--rose);
+  color: white;
+  border-radius: 50%;
+}
+.app-shell .ops-page .salon-free-wheel .wheel-find button:disabled {
+  background: #ead7d3;
+  color: #6e4442;
+}
+.app-shell .ops-page .salon-free-wheel .wheel-selection {
+  background: #380a19;
+  border-color: #ca8491;
+}
+.app-shell .ops-page .wheel-matches button {
+  background: #fff4e3;
+  color: #271017;
+}
+.app-shell .ops-page .wheel-matches small {
+  color: #79213b;
+}
+.app-shell .customer-main .prize-menu summary,
+.app-shell .customer-main .prize-prompt,
+.app-shell .customer-main .prize-intro p {
+  color: #ffeada;
+}
+.app-shell .customer-main .prize-salon .empty-state {
+  color: var(--ink);
+  background: var(--paper);
+}
+.app-shell .customer-main .reward-subnav button {
+  color: var(--muted);
+}
+.app-shell .customer-main .reward-subnav {
+  background: #efe6df;
+  border: none;
+  border-radius: 38px;
+}
+.app-shell .customer-main .reward-subnav button.active {
+  background: var(--rose);
+  color: white;
+  border-radius: 30px;
+}
+.app-shell
+  .ops-page.compact-ops-page:has(.salon-free-wheel)
+  > .manual-customer
+  > button[aria-expanded="true"] {
+  color: var(--rose);
+}
+@media (min-width: 900px) {
+  .app-shell .ops-page .salon-free-wheel-copy h2,
+  .app-shell .customer-main .prize-intro h1 {
+    font-size: clamp(3.125rem, 5vw, 4.85rem);
+    max-width: 11ch;
+    line-height: 1;
+  }
+  .app-shell .ops-page .salon-free-wheel-copy .wheel-terms {
+    font-size: 1rem;
+    margin-block: 18px 24px;
+  }
+}
+@media (max-width: 759px) {
+  .app-shell .ops-page .ops-topbar > div h1 {
+    font-size: clamp(1.4rem, 6.3vw, 1.85rem);
+    line-height: 1.16;
+  }
+  .app-shell .ops-page .salon-free-wheel {
+    padding-block: 22px 12px;
+  }
+}
+
+/* Membership pass with a detachable-looking spin tab. */
+.app-shell .customer-main .customer-home .home-wheel-card {
+  background: linear-gradient(122deg, #410b1b, #8b0f33 54%, #bd3252);
+  border: 0;
+  border-radius: 22px;
+  color: #fff7ed;
+  box-shadow: 0 12px 18px -13px #5c0b2694;
+  gap: 12px 6px;
+  padding-bottom: 16px;
+}
+.app-shell .customer-main .home-wheel-card::before {
+  background: url("./silk.svg") 74% 55% / 137% 97% no-repeat;
+  opacity: 0.44;
+  mask-image: linear-gradient(90deg, transparent 5%, #000 68%);
+}
+.app-shell .customer-main .home-wheel-card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 68px;
+  height: 18px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at left center, #faf7f2 8px, transparent 9px),
+    radial-gradient(circle at right center, #faf7f2 8px, transparent 9px);
+}
+.app-shell .customer-main .home-wheel-card .membership-card-top {
+  color: #ffdfb6;
+  font-weight: 600;
+  border-bottom-color: #ffddbe66;
+  padding-bottom: 10px;
+}
+.app-shell
+  .customer-main
+  .home-wheel-card
+  :is(.home-wheel-copy > span, .home-wheel-copy p, .home-wheel-progress > div:first-child) {
+  color: #fff0e9;
+}
+.app-shell .customer-main .home-wheel-card .home-points-value strong {
+  font-family: var(--display);
+  color: white;
+  font-size: clamp(3.6rem, 16vw, 5.35rem);
+  line-height: 0.95;
+  font-weight: 400;
+}
+.app-shell .customer-main .home-wheel-card .member-insignia {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: #ffdb9d;
+  width: 100%;
+}
+.app-shell .customer-main .member-insignia::before {
+  display: none;
+}
+.app-shell .customer-main .home-wheel-card .member-insignia > span:first-of-type {
+  font: italic 700 clamp(2.8rem, 12vw, 4rem)/1 var(--display);
+  letter-spacing: -0.13em;
+  padding-right: 0.17em;
+  color: #ffe2b3;
+  text-shadow: 0 2px 3px #5a081f69;
+}
+.app-shell .customer-main .home-wheel-progress {
+  border-bottom: 1px dashed #ffe8cc99;
+  padding-bottom: 14px;
+}
+.app-shell .customer-main .home-wheel-progress-track span {
+  background: #ffda9e;
+}
+.app-shell .customer-main .home-wheel-card .home-wheel-button {
+  min-height: 48px;
+  background: #fff4e0;
+  border: 0;
+  border-radius: 40px;
+  color: #70122c;
+  font-weight: 600;
+}
+.app-shell .customer-main .home-wheel-card .home-wheel-button:hover {
+  background: #ffe5b7;
+}
+.app-shell
+  .customer-main
+  .customer-home
+  :is(.member-greeting, .salon-contact-details a, .salon-contact-details svg) {
+  color: var(--rose);
+}
+.app-shell .customer-main .customer-home .salon-contact-details p,
+.app-shell .customer-main .hero-topline .soft-chip,
+.app-shell .customer-main .customer-home .visit-update p {
+  color: var(--muted);
+}
+.app-shell .customer-main .customer-home .visit-update {
+  background: transparent;
+  border: 0;
+  padding: 6px 0;
+  gap: 12px;
+}
+.app-shell .customer-main .customer-home .visit-update strong {
+  color: var(--ink);
+}
+.app-shell .customer-main .customer-home .compact-actions button:hover {
+  background: var(--paper-soft);
+}
+.app-shell .customer-main .customer-account-page .account-balance :is(span, strong, small) {
+  color: #ffedcf;
+}
+.app-shell .customer-main .empty-state > svg {
+  border-color: var(--line);
+  background: var(--paper-soft);
+  color: var(--rose);
+}
+.app-shell .bottom-nav.web-customer-nav {
+  box-shadow: 0 3px 21px #32101a19;
+}
+.app-shell .bottom-nav.web-customer-nav button.active {
+  background: var(--rose);
+  color: white;
+}
+.app-shell .bottom-nav.web-customer-nav button.active svg {
+  color: white;
+}
+.app-shell .bottom-nav.web-customer-nav button:focus-visible {
+  outline-color: #c38353;
+}
+.app-shell .salon-entry:is(.web-customer-auth, .auth-entry) header .muted {
+  color: #fff3e4;
+}
+.app-shell .customer-main .salon-entry .customer-hero :is(.eyebrow, .brand-mark svg),
+.app-shell .customer-main .prize-salon .brand-mark svg {
+  color: #ffdfad;
+}
+.app-shell
+  :is(.ops-page, .customer-main)
+  :is(.privacy-link, .text-button, .legal-link, .salon-contact-details a, .web-checkin-page a) {
+  color: var(--rose);
+}
+.app-shell .ops-page .photo-capture-button:disabled {
+  opacity: 1;
+  background: #f0ebe6;
+  color: #77615d;
+}
+.app-shell .customer-main .customer-home .soft-chip {
+  background: none;
+  color: var(--muted);
+}
+.app-shell .owner-page .owner-report .owner-next-actions button:first-child {
+  background: #fae5de;
+  border-color: #e8c1b3;
+}
+.app-shell .ops-page .staff-topbar .queue-jump:focus-visible {
+  outline-color: var(--rose);
+}
+.app-shell :is(.ops-page, .customer-main) .alert a {
+  color: inherit;
+}
+.app-shell .customer-main .web-checkin-page .permission-choice {
+  color: var(--ink);
+  background: var(--paper-soft);
+}
+.app-shell .customer-main .web-checkin-page .permission-choice span {
+  color: var(--ink);
+}
+.app-shell .ops-page :is(.auth-bar, .manual-card-heading, .customer-insight-grid) a {
+  color: var(--rose);
+}
+.app-shell .ops-page .prize-salon .wheel-matches button:focus-visible,
+.app-shell .prize-salon .prize-hub:focus-visible {
+  outline-color: #ffdfaa;
 }

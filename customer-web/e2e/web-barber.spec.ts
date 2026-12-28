@@ -106,7 +106,7 @@ test("Management entry respects a larger browser text setting without sideways s
   expect(audit.violations).toEqual([]);
 });
 
-test("Web barber: Phone login, dark pages, no narrow-screen overflow or serious a11y errors", async ({
+test("Web barber: Phone login, paper surfaces, no narrow-screen overflow or serious a11y errors", async ({
   page,
 }, testInfo) => {
   const errors: string[] = [];
@@ -131,9 +131,7 @@ test("Web barber: Phone login, dark pages, no narrow-screen overflow or serious 
   await expect(page.getByRole("status").filter({ hasText: "Chờ xác nhận điểm" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Thẻ thành viên" })).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
-  expect(await page.locator("body").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
-    "rgb(18, 18, 17)",
-  );
+  await expect(page.locator(".app-shell")).toHaveCSS("background-color", "rgb(250, 247, 242)");
   for (const label of ["Điểm", "Lịch sử", "Quà và quay", "Tài khoản"]) {
     await page
       .getByRole("navigation", { name: "Điều hướng" })
