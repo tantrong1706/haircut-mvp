@@ -454,7 +454,6 @@ export function AuthGate({ allowedRoles, children, unifiedEntry = false }: Props
               </span>
               <input
                 name="email"
-                type="email"
                 spellCheck={false}
                 autoCapitalize="none"
                 value={email}
@@ -600,7 +599,7 @@ export function AuthGate({ allowedRoles, children, unifiedEntry = false }: Props
 
           {!isPasswordReset ? (
             <p className="field-note">
-              Nhân viên đặt mật khẩu qua email mời của chủ salon.
+              Nhân viên dùng email được chủ salon mời để đặt mật khẩu.
               {" "}Trình duyệt sẽ ghi nhớ đăng nhập. Hãy đăng xuất nếu dùng máy chung.
             </p>
           ) : null}

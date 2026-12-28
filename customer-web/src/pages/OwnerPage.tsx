@@ -954,10 +954,7 @@ function OwnerAvatar({
       {avatarUrl ? (
         <img src={avatarUrl} alt="" />
       ) : (
-        <>
-          <UserRound size={large ? 30 : 22} aria-hidden="true" />
-          <span>{ownerInitials(name)}</span>
-        </>
+        <span>{ownerInitials(name)}</span>
       )}
     </div>
   );
@@ -1562,33 +1559,53 @@ function StaffManagementPanel({
       </div>
 
       <div className="staff-create-grid">
-        <input
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          placeholder="Email nhân viên"
-        />
-        <input
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          placeholder="Tên nhân viên"
-        />
-        <input
-          value={phone}
-          onChange={(event) => setPhone(event.target.value)}
-          placeholder="SĐT nội bộ"
-        />
-        <select
-          value={selectedBranchId}
-          onChange={(event) => setSelectedBranchId(event.target.value)}
-          aria-label="Chi nhánh làm việc của nhân viên mới"
-        >
-          <option value="">Chọn chi nhánh làm việc</option>
-          {branches.map((branch) => (
-            <option key={branch.id} value={branch.id}>
-              {branch.name}
-            </option>
-          ))}
-        </select>
+        <label className="field">
+          <span>Email nhân viên</span>
+          <input
+            name="staffEmail"
+            inputMode="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="ten@example.com"
+          />
+        </label>
+        <label className="field">
+          <span>Tên nhân viên</span>
+          <input
+            name="staffName"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder="Họ và tên"
+          />
+        </label>
+        <label className="field">
+          <span>SĐT nội bộ</span>
+          <input
+            name="staffPhone"
+            inputMode="tel"
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
+            placeholder="090 123 4567"
+          />
+        </label>
+        <label className="field">
+          <span>Chi nhánh làm việc</span>
+          <select
+            name="staffWorkBranch"
+            value={selectedBranchId}
+            onChange={(event) => setSelectedBranchId(event.target.value)}
+            aria-label="Chi nhánh làm việc của nhân viên mới"
+          >
+            <option value="">Chọn chi nhánh làm việc</option>
+            {branches.map((branch) => (
+              <option key={branch.id} value={branch.id}>
+                {branch.name}
+              </option>
+            ))}
+          </select>
+        </label>
         <label className="toggle-row inline-toggle">
           <input
             type="checkbox"

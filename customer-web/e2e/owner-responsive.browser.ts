@@ -210,6 +210,7 @@ test("directory puts search and actions within reach at narrow and wide sizes", 
 });
 
 test("all owner menu items fit without horizontal scrolling", async ({ page }, info) => {
+  await expect(page.locator(".owner-topbar .owner-avatar").getByText("CS")).toBeVisible();
   await page.screenshot({ path: info.outputPath("owner-home.png"), fullPage: true });
   const menu = page.locator(".owner-tabs");
   await expect(menu.getByRole("button")).toHaveCount(8);

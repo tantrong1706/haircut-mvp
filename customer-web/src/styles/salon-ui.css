@@ -153,6 +153,8 @@
 .app-shell .salon-entry header .muted,
 .app-shell .customer-main .salon-qr-entry p {
   color: #e4e5df;
+  font-weight: 400;
+  max-width: 39ch;
   margin: 0;
   font-size: var(--type-body);
   line-height: 1.55;
@@ -170,6 +172,13 @@
 }
 .app-shell .salon-entry .primary-button svg {
   color: inherit;
+}
+.app-shell .salon-entry .auth-reset-summary h2 {
+  color: var(--ink);
+  font-size: var(--type-subtitle);
+}
+.app-shell .salon-entry .auth-reset-icon {
+  background: var(--salon-selected);
 }
 .app-shell .salon-entry :is(.auth-panel, .auth-card) {
   padding: 0;
@@ -224,7 +233,7 @@
     grid-template-columns: 1.1fr minmax(0, 1fr);
     grid-template-rows: 1fr 1fr;
     gap: 20px var(--inset);
-    padding-right: var(--inset);
+    padding: 0 var(--inset) 0 0;
     background: var(--paper);
     border: 1px solid var(--line);
     border-radius: 22px;
@@ -270,6 +279,15 @@
   color: var(--muted);
   font-size: var(--type-label);
   margin-bottom: 16px;
+}
+.app-shell .owner-page .owner-avatar {
+  background: var(--salon-selected);
+  border-color: #506956;
+}
+.app-shell .owner-page .owner-topbar > .owner-avatar > span {
+  color: var(--brass);
+  display: block;
+  font-weight: 600;
 }
 .app-shell .ops-page .ops-topbar h1,
 .app-shell .ops-page h2 {
@@ -413,8 +431,11 @@
     gap: 8px;
   }
   .app-shell .ops-page.owner-page > .ops-topbar > .brand-mark,
-  .app-shell .ops-page.owner-page > .owner-topbar > div > span {
+  .app-shell .ops-page.owner-page > .owner-topbar > div:not(.owner-avatar) > span {
     display: none;
+  }
+  .app-shell .ops-page.owner-page > .owner-topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
   .app-shell .ops-page.compact-ops-page > .staff-topbar {
     display: grid;
@@ -442,6 +463,87 @@
   }
 }
 
+.app-shell .ops-page .section-heading > svg {
+  flex-shrink: 0;
+}
+.app-shell .ops-page .section-heading:has(> svg + div:last-child) {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+.app-shell .ops-page .section-heading > div {
+  min-width: 0;
+}
+.app-shell .owner-page .staff-create-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.app-shell .owner-page .staff-create-grid :is(.field, .inline-toggle) {
+  min-width: 0;
+}
+.app-shell .owner-page .staff-create-grid .inline-toggle {
+  min-height: 50px;
+  padding: 10px 12px;
+  white-space: normal;
+  font-size: var(--type-label);
+}
+.app-shell .owner-page .staff-create-grid input[type="checkbox"] {
+  min-height: 0;
+  padding: 0;
+  accent-color: var(--action);
+}
+@media (min-width: 680px) {
+  .app-shell .owner-page .staff-create-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .app-shell .owner-page .staff-create-grid .field {
+    align-content: end;
+  }
+  .app-shell .owner-page .staff-create-grid > button {
+    grid-column: 1/-1;
+    justify-self: end;
+    width: auto;
+    padding-inline: 22px;
+  }
+}
+.app-shell .ops-page .section-heading p {
+  font-size: var(--type-label);
+  line-height: 1.55;
+}
+.app-shell .owner-page .approval-card > .button-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.app-shell .ops-page .photo-consent {
+  max-width: 100%;
+  font-size: var(--type-caption);
+  line-height: 1.45;
+}
+.app-shell .ops-page .photo-capture-heading {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.app-shell .owner-page .approval-card > small {
+  color: var(--brass);
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.app-shell .ops-page :is(.photo-capture-button, .button-row button) > svg {
+  flex-shrink: 0;
+}
+.app-shell .ops-page .secondary-button:disabled {
+  opacity: 1;
+  color: #aab4ad;
+  background: var(--paper);
+  border-color: var(--line);
+}
+@media (max-width: 440px) {
+  .app-shell .ops-page .redeem-panel > .button-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 /* Directory: keep lookup, service and destructive actions visually distinct. */
 .app-shell .owner-page .salon-directory {
   padding: 0;
@@ -565,6 +667,20 @@
   background: #442a28;
 }
 @media (min-width: 380px) {
+  .app-shell .owner-page .salon-directory {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .app-shell .salon-directory > :not(.manual-customer, .section-heading) {
+    grid-column: 1/-1;
+  }
+  .app-shell .salon-directory > .manual-customer:has(form) {
+    grid-column: 1/-1;
+    justify-self: stretch;
+  }
+  .app-shell .salon-directory > .manual-customer > button {
+    padding-inline: 10px;
+  }
   .app-shell
     .salon-directory
     .customer-result-card
@@ -594,7 +710,10 @@
   .app-shell .salon-directory > * {
     grid-column: 1/-1;
   }
-  .app-shell .salon-directory > :is(.section-heading, .manual-customer, .field, .inline-form) {
+  .app-shell
+    .owner-page
+    .salon-directory
+    > :is(.section-heading, .manual-customer, .field, .inline-form) {
     grid-column: auto;
   }
   .app-shell .salon-directory > .manual-customer {
@@ -698,4 +817,26 @@ html:has(.web-customer-nav) {
   border-radius: 12px;
   background: var(--paper-soft);
   flex-shrink: 0;
+}
+@media (min-width: 360px) and (max-width: 899px) {
+  .app-shell .customer-main .customer-home .compact-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .app-shell .customer-main .customer-home .compact-actions button {
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+    padding: 12px 0;
+  }
+  .app-shell .customer-main .customer-home .compact-actions button > svg:first-child {
+    width: 22px;
+    height: 22px;
+    padding: 1px;
+    background: none;
+  }
+  .app-shell .customer-main .compact-actions .shortcut-arrow {
+    display: none;
+  }
 }

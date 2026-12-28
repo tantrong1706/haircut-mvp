@@ -100,6 +100,10 @@ test("Management entry respects a larger browser text setting without sideways s
   await expect(heading).toHaveCSS("font-size", "35px");
   await expect(page.getByLabel("Email", { exact: true })).toHaveCSS("font-size", "20px");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole("button", { name: "Quên mật khẩu?" }).click();
+  await expect(page.getByRole("heading", { name: "Email xác minh" })).toBeVisible();
+  const audit = await new AxeBuilder({ page }).include(".auth-reset-summary").analyze();
+  expect(audit.violations).toEqual([]);
 });
 
 test("Web barber: Phone login, dark pages, no narrow-screen overflow or serious a11y errors", async ({
