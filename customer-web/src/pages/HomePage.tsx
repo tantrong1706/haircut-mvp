@@ -96,7 +96,7 @@ export function HomePage({
           {accountOnly
             ? "Điểm, lịch sử và quà của bạn tại salon."
             : session.identityProvider === "firebase"
-              ? "Cảm ơn bạn đã ghé salon."
+              ? "Tóc mới đón Tết, cả năm như ý!"
               : shortStatusText(status, session.assignedStaffName)}
         </p>
         {session.identityProvider === "firebase" ? <SalonContactDetails {...session} /> : null}

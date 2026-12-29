@@ -14,6 +14,15 @@ import "../styles/customer-prizes.css";
 
 type DialSlot = { slotId: string; label: string };
 
+export function PrizeHeading({ as: Heading }: { as: "h1" | "h2" }) {
+  return (
+    <>
+      <span className="tet-wish">Chúc mừng năm mới</span>
+      <Heading>Vòng quay may mắn</Heading>
+    </>
+  );
+}
+
 const colors = ["#71132d", "#fff0d6", "#b32b43", "#71132d", "#fff0d6", "#b32b43"];
 
 function prizeIcon(slot: DialSlot) {

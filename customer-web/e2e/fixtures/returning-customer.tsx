@@ -6,6 +6,7 @@ import "../../src/styles/global.css";
 import "../../src/styles/staff.css";
 import "../../src/styles/barber-web.css";
 import "../../src/styles/salon-ui.css";
+import "../../src/styles/tet/theme.css";
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

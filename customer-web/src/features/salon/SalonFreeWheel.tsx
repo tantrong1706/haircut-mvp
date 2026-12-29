@@ -12,7 +12,7 @@ import {
 } from "../../services/operations";
 import { salonCustomerName, salonPhoneLabel } from "./customerLabel";
 
-import { PrizeDial } from "../../components/PrizeDial";
+import { PrizeDial, PrizeHeading } from "../../components/PrizeDial";
 import { usePrizeDial } from "../../components/usePrizeDial";
 
 type Props = {
@@ -222,7 +222,7 @@ export function SalonFreeWheel({
     <>
       <section className="salon-free-wheel prize-salon" aria-label="Vòng quay tự do">
         <div className="salon-free-wheel-copy">
-          <h2>Vòng quay may mắn</h2>
+          <PrizeHeading as="h2" />
           {canLookup && (
             <p className="wheel-terms">
               {threshold

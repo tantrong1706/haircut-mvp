@@ -13,6 +13,7 @@ test.beforeEach(async ({ page }) => {
 
 test("staff opens the same full-size gift wheel with a centered spin control", async ({ page }) => {
   const ownerDial = page.locator(".prize-dial");
+  await expect(page.getByText("Chúc mừng năm mới", { exact: true })).toBeVisible();
   const face = page.getByTestId("lucky-wheel");
   await expect(face).toHaveCSS("background-image", /rgb\(113, 19, 45\)/);
   const surface = await face.evaluate((element) => getComputedStyle(element).backgroundImage);
@@ -21,6 +22,7 @@ test("staff opens the same full-size gift wheel with a centered spin control", a
   await expect(page.getByRole("heading", { name: "Xác nhận tích điểm" })).toBeVisible();
   const wheel = page.getByRole("region", { name: "Vòng quay tự do" });
   const dial = wheel.locator(".prize-dial");
+  await expect(wheel.getByText("Chúc mừng năm mới", { exact: true })).toBeVisible();
   await expect(wheel.getByTestId("lucky-wheel")).toHaveCSS("background-image", surface);
   const spin = wheel.getByRole("button", { name: "Quay ngay" });
   await expect(spin).toBeInViewport({ ratio: 1 });
