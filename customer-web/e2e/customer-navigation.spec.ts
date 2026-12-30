@@ -139,6 +139,7 @@ test("chữ thẻ thành viên và điều hướng khách dễ đọc cả trê
   await page.goto(`/?${new URLSearchParams(qr)}`);
   const card=page.getByRole("region",{name:"Thẻ thành viên"});
   await expect(card).toBeVisible();
+  await expect(page.getByText("Tóc mới đón Tết, cả năm như ý!")).toBeVisible();
   const size=await card.getByText("Điểm hiện có").evaluate(e=>parseFloat(getComputedStyle(e).fontSize));
   expect(size).toBeGreaterThanOrEqual(14);
   const nav=page.getByRole("navigation",{name:"Điều hướng"});
@@ -170,6 +171,8 @@ test("vòng quay khách giữ nút ở tâm, không bị thanh điều hướng 
   await page.getByRole("button", { name: "Quay ngay" }).click();
   const wheel = page.getByTestId("lucky-wheel");
   await expect(wheel).toBeVisible();
+  await expect(wheel).toHaveCSS("background-image", /rgb\(113, 19, 45\)/);
+  await expect(page.getByText("Chúc mừng năm mới", { exact: true })).toBeVisible();
   const spin = page.getByRole("button", { name: "Quay ngay" });
   await expect(spin).toBeEnabled();
   const disk = (await wheel.boundingBox())!;

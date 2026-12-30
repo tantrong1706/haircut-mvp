@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
+  ArrowDown,
   ClipboardPenLine,
   Clock3,
   Send,
@@ -52,6 +53,7 @@ export function StaffPage({ currentUser }: Props) {
     return currentUser.salonId.trim();
   }, [currentUser.salonId]);
   const [sessions, setSessions] = useState<StaffSession[]>([]);
+  const queueRef = useRef<HTMLElement>(null);
   const [branches, setBranches] = useState<Array<{ id: string; name: string }>>([]);
   const [branchFilter, setBranchFilter] = useState(
     currentUser.role === "owner" ? "all" : currentUser.branchId || currentUser.branchIds?.[0] || "",
@@ -577,15 +579,19 @@ export function StaffPage({ currentUser }: Props) {
 
   return (
     <section className="ops-page compact-ops-page">
-      <header className="ops-topbar">
+      <header className="ops-topbar staff-topbar">
         <BrandLogo />
         <div>
           <p className="eyebrow">Nhân viên</p>
           <h1>Xác nhận tích điểm</h1>
-          <span>
-            {currentUser.name || "Nhân viên"} · {salonName || "Salon của bạn"} · {currentBranchName}
-          </span>
+          <span>{currentUser.name || "Nhân viên"} · {salonName || "Salon của bạn"}</span>
         </div>
+        <a className="queue-jump" href="#staff-queue"
+          onClick={() => queueRef.current?.focus({ preventScroll: true })}>
+          <span>Danh sách chờ</span>
+          <strong>{loaded ? sessions.length : "…"}</strong>
+          <ArrowDown size={16} aria-hidden="true" />
+        </a>
       </header>
 
       {salonId ? (
@@ -599,7 +605,7 @@ export function StaffPage({ currentUser }: Props) {
       {branches.length > 0 ? (
         <label className="field compact-field">
           <span>Chi nhánh hiện tại</span>
-          <select value={branchFilter} onChange={(event) => setBranchFilter(event.target.value)}>
+          <select name="staffBranch" value={branchFilter} onChange={(event) => setBranchFilter(event.target.value)}>
             {currentUser.role === "owner" ? <option value="all">Tất cả chi nhánh</option> : null}
             {branches.map((branch) => (
               <option key={branch.id} value={branch.id}>
@@ -659,7 +665,11 @@ export function StaffPage({ currentUser }: Props) {
       </div>
 
       <div className="ops-grid staff-workspace">
-        <div className="ops-list">
+        <section id="staff-queue" ref={queueRef} tabIndex={-1} className="ops-list staff-queue" aria-label="Danh sách chờ">
+          <div className="queue-heading">
+            <h2>Danh sách chờ</h2>
+            <span>{currentBranchName}</span>
+          </div>
           {!loaded ? (
             <div className="empty-state compact-empty">
               <Clock3 size={26} aria-hidden="true" />
@@ -700,7 +710,7 @@ export function StaffPage({ currentUser }: Props) {
               </button>
             ))
           )}
-        </div>
+        </section>
 
         {selectedSession ? (
           <div
@@ -912,8 +922,8 @@ export function StaffPage({ currentUser }: Props) {
 
         {currentUser.role === "staff" ? <a className="secondary-button" href="/delete-account/manage">Quản lý tài khoản cá nhân</a> : null}
 
-        {message ? <p className="alert success">{message}</p> : null}
-        {error ? <p className="alert error">{error}</p> : null}
+        {message ? <p className="alert success" role="status">{message}</p> : null}
+        {error ? <p className="alert error" role="alert">{error}</p> : null}
       </div>
     </section>
   );

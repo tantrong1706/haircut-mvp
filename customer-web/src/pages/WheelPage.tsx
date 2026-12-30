@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Coins, Gift, RefreshCcw, Sparkles, Ticket } from "lucide-react";
 import { BrandLogo } from "../components/BrandLogo";
 import { RewardNavigation } from "../components/RewardNavigation";
-import { PrizeDial } from "../components/PrizeDial";
+import { PrizeDial, PrizeHeading } from "../components/PrizeDial";
 import { usePrizeDial } from "../components/usePrizeDial";
 import { getCustomerWheelConfig, spinWheel } from "../services/api";
 import { trackEvent, withMonitoringTrace } from "../services/monitoring";
@@ -157,7 +157,7 @@ export function WheelPage({ session, onSessionChange, onOpenRewards }: Props) {
           </span>
         </div>
         <header className="prize-intro">
-          <h1>Vòng quay may mắn</h1>
+          <PrizeHeading as="h1" />
           <p id="customer-spin-cost">{loadingConfig ? "Đang tải vòng quay..." : cost}</p>
         </header>
         <div className="prize-stage">

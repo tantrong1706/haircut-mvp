@@ -93,6 +93,18 @@ const waitingSession: StaffSession = {
 let sessionsForTest: StaffSession[] = [waitingSession];
 
 describe("StaffPage", () => {
+  it("lets staff jump to the live queue without selecting or writing a visit", async () => {
+    const user = userEvent.setup();
+    render(<StaffPage currentUser={{uid:"staff-a",salonId:"salon-a",name:"Nam",avatarUrl:"",
+      role:"staff",isActive:true,branchId:"branch-a",branchIds:["branch-a"]}} />);
+    const link=await screen.findByRole("link",{name:/Danh sách chờ/});
+    const queue=screen.getByRole("region",{name:"Danh sách chờ"});
+    expect(link).toHaveAttribute("href","#"+queue.id);
+    await user.click(link);
+    expect(queue).toHaveFocus();
+    expect(mocks.claimServiceSession).not.toHaveBeenCalled();
+    expect(mocks.submitPointRequest).not.toHaveBeenCalled();
+  });
   it("opens the assigned salon's wheel with real gift labels, then checks the selected customer", async () => {
     const user = userEvent.setup();
     const display = { configVersion: 7, requiredPoints: 6, slots: [{slotId:"a", label:"Gội thư giãn"}] };

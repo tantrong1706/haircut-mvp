@@ -179,9 +179,6 @@
     line-height: 1.34;
     overflow-wrap: anywhere;
   }
-  .app-shell .ops-page:has(.salon-free-wheel) > .owner-topbar > div > span {
-    display: none;
-  }
   .app-shell .ops-page:has(.salon-free-wheel) > .owner-tabs {
     position: static;
     gap: 2px;

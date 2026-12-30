@@ -14,7 +14,16 @@ import "../styles/customer-prizes.css";
 
 type DialSlot = { slotId: string; label: string };
 
-const colors = ["#17483f", "#ffebbd", "#923326", "#17483f", "#ffebbd", "#923326"];
+export function PrizeHeading({ as: Heading }: { as: "h1" | "h2" }) {
+  return (
+    <>
+      <span className="tet-wish">Chúc mừng năm mới</span>
+      <Heading>Vòng quay may mắn</Heading>
+    </>
+  );
+}
+
+const colors = ["#71132d", "#fff0d6", "#b32b43", "#71132d", "#fff0d6", "#b32b43"];
 
 function prizeIcon(slot: DialSlot) {
   if (/may mắn|lần sau|không trúng/iu.test(slot.label)) return Sparkles;
@@ -27,7 +36,7 @@ function prizeIcon(slot: DialSlot) {
 }
 
 function dialBackground(count: number) {
-  if (!count) return "#223831";
+  if (!count) return "#481522";
   const step = 360 / count;
   return `conic-gradient(${Array.from({ length: count }, (_, index) => {
     // Keep the last and first sectors distinct, including four-prize wheels.
@@ -36,28 +45,27 @@ function dialBackground(count: number) {
   }).join(",")})`;
 }
 
-function BrassFrame() {
+function DialBezel() {
   return (
     <svg className="prize-frame" viewBox="0 0 400 400" aria-hidden="true">
-      <circle cx="200" cy="200" r="196" fill="none" stroke="#fff0c1" strokeWidth="1.4" />
-      <circle cx="200" cy="200" r="185" fill="none" stroke="#533517" strokeWidth="15" />
+      <circle cx="200" cy="200" r="195" fill="none" stroke="#ffedce" strokeWidth="2" />
+      <circle cx="200" cy="200" r="185" fill="none" stroke="#431421" strokeWidth="16" />
       <circle
         cx="200"
         cy="200"
         r="185"
         fill="none"
-        stroke="#d19850"
-        strokeWidth="12"
-        strokeDasharray="1.2 3.65"
+        stroke="#ddb081"
+        strokeWidth="6"
+        strokeDasharray="1 8.69"
       />
-      <circle cx="200" cy="200" r="192" fill="none" stroke="#ffe3a4" strokeWidth="1.5" />
-      <circle cx="200" cy="200" r="175" fill="none" stroke="#5f3c20" strokeWidth="1.5" />
-      {Array.from({ length: 24 }, (_, i) => (
-        <g key={i} transform={`rotate(${i * 15} 200 200)`}>
-          <circle cx="200" cy="15" r="5.7" fill="#452910" />
-          <circle cx="200" cy="14.8" r="4.4" fill="#eda853" />
-          <circle cx="200" cy="14" r="3.3" fill="#fff4c9" />
-        </g>
+      {Array.from({ length: 12 }, (_, i) => (
+        <path
+          key={i}
+          transform={`rotate(${i * 30} 200 200)`}
+          d="M200 7 204 15 200 23 196 15Z"
+          fill="#fff1c8"
+        />
       ))}
     </svg>
   );
@@ -92,7 +100,7 @@ export function PrizeDial({
 }: Props) {
   return (
     <div className="prize-dial">
-      <BrassFrame />
+      <DialBezel />
       <div
         ref={wheelRef}
         className={`wheel${spinning ? " spinning" : ""}${animating ? " animating" : ""}`}
@@ -134,14 +142,12 @@ export function PrizeDial({
         })}
       </div>
       <svg className="prize-needle" viewBox="0 0 54 66" aria-hidden="true">
+        <path d="M27 63 4 19 14 3h26l10 16Z" fill="#ffdb9d" stroke="#50172a" strokeWidth="2" />
+        <path d="M27 54 9 19l8-12h20l8 12Z" fill="#a30c32" />
         <path
-          d="M27 63C24 50 4 33 4 24a23 23 0 1 1 46 0c0 9-20 26-23 39Z"
-          fill="#ffd787"
-          stroke="#533015"
-          strokeWidth="3"
+          d="M27 11c1 9 3 11 11 12-8 1-10 3-11 13-1-10-3-12-11-13 8-1 10-3 11-12Z"
+          fill="#fff3da"
         />
-        <path d="M27 56 12 31a17 17 0 1 1 30 0Z" fill="#973426" stroke="#fff0c8" strokeWidth="2" />
-        <path d="M27 10 30 20 40 23 30 26 27 36 24 26 14 23 24 20Z" fill="#ffe6a4" />
       </svg>
       <button
         className="prize-hub"

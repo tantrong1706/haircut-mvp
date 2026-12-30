@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BrandLogo } from "../components/BrandLogo";
+import { QrCode } from "lucide-react";
 import { SalonContactDetails } from "../components/SalonContactDetails";
 import {
   beginCustomerPhoneSignIn,
@@ -248,8 +249,9 @@ export function WebCustomerEntryPage({ onReady }: Props) {
 
   if (!hasQrContext(qr) && !salonHint) {
     return (
-      <section className="panel empty-state" role="alert">
+      <section className="panel empty-state salon-qr-entry" role="alert">
         <BrandLogo />
+        <QrCode aria-hidden="true" size={38} />
         <h1>Cần QR của salon</h1>
         <p>Vui lòng quét QR do salon cung cấp để mở đúng chi nhánh.</p>
       </section>
@@ -268,7 +270,7 @@ export function WebCustomerEntryPage({ onReady }: Props) {
 
   if (authStatus === "signed_out") {
     return (
-      <section className="page web-customer-auth">
+      <section className="page web-customer-auth salon-entry">
         <header className="customer-hero compact-hero">
           <BrandLogo />
           <p className="eyebrow">Khách hàng</p>
@@ -279,6 +281,7 @@ export function WebCustomerEntryPage({ onReady }: Props) {
           <label htmlFor="customer-phone">Số điện thoại</label>
           <input
             id="customer-phone"
+            name="phone"
             type="tel"
             inputMode="tel"
             autoComplete="tel"
@@ -305,6 +308,7 @@ export function WebCustomerEntryPage({ onReady }: Props) {
               <label htmlFor="customer-otp">Mã OTP</label>
               <input
                 id="customer-otp"
+                name="otp"
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 value={otp}
