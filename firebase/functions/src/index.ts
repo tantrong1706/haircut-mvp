@@ -3190,12 +3190,13 @@ export const getWebCustomerContext = onCall(qrFunctionOptions, async (request) =
 export const checkInWebCustomer = onCall(qrFunctionOptions, async (request) => {
   const principal = requireWebPhonePrincipal(request.auth);
   const salonId = requireString(request.data?.salonId, "salonId");
-  const photoConsentGranted = request.data?.allowPhoto === true;
-  if (!photoConsentGranted) {
-    throw new HttpsError("failed-precondition", "Vui lòng đồng ý cho salon chụp và lưu ảnh trước khi yêu cầu tích điểm.", {
-      errorCode: "PHOTO_CONSENT_REQUIRED",
-    });
+  const photoChoice = request.data?.allowPhoto;
+  if (photoChoice !== undefined && typeof photoChoice !== "boolean") {
+    throw new HttpsError("invalid-argument", "Lựa chọn lưu ảnh không hợp lệ.");
   }
+  // A new points request does not depend on permission to take or retain photos.
+  // Older clients that omit the field must never be treated as consented.
+  const photoConsentGranted = photoChoice === true;
   await enforceAuthenticatedRateLimit("checkInWebCustomer", principal.uid, salonId);
   await assertFeatureEnabled(
     salonId,
@@ -3318,7 +3319,7 @@ export const checkInWebCustomer = onCall(qrFunctionOptions, async (request) => {
       pointsRequested,
       isOpen: true,
       photoConsentGranted,
-      photoConsentVersion: "web-checkin-v3",
+      photoConsentVersion: "web-checkin-v4",
       photoConsentAt: now,
       expiresAt,
       createdAt: now,
@@ -3344,7 +3345,7 @@ export const checkInWebCustomer = onCall(qrFunctionOptions, async (request) => {
       customerId, sessionId: newSessionRef.id, customerSummary,
       status: "pending", approvalMode: "staff_confirmation",
       pointsRequested, pointsAdded: pointsRequested,
-      photoConsentGranted, photoConsentVersion: "web-checkin-v3", photoConsentAt: now,
+      photoConsentGranted, photoConsentVersion: "web-checkin-v4", photoConsentAt: now,
       photoUrls: [], photoPaths: [], note: "", staffId: "", staffName: "",
       expiresAt, createdAt: now, updatedAt: now,
     });

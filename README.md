@@ -17,9 +17,9 @@ Push `main` chạy GitHub Actions **Build Web** và **CodeQL**, không tự depl
 
 1. Khách quét QR **của chi nhánh**. Không có bước chọn lại chi nhánh.
 2. Lần đầu xác thực số điện thoại bằng OTP. Lần sau, cùng trình duyệt còn phiên hợp lệ sẽ nhớ đăng nhập.
-3. Với yêu cầu mới từ QR, khách tích đồng ý chụp/lưu ảnh rồi bấm **Yêu cầu tích điểm**. Chưa tích thì không tạo yêu cầu; vẫn xem được tài khoản và có thể nhờ nhân viên hỗ trợ. Nhân viên đúng chi nhánh xác nhận, không bắt buộc tải ảnh để cộng điểm.
+3. Với yêu cầu mới từ QR, khách chọn riêng quyền chụp/lưu ảnh (mặc định tắt) rồi bấm **Yêu cầu tích điểm**. Không chọn vẫn gửi được yêu cầu; nhân viên đúng chi nhánh xác nhận và không được lưu ảnh nếu khách chưa đồng ý.
 4. Điểm được cộng một lần. Trong hai giờ sau khi cộng điểm, nút yêu cầu mới được ẩn; không hiện đồng hồ đếm ngược.
-5. Khách xem ngày cắt, điểm và quà. Ảnh/ghi chú là hồ sơ nội bộ: chủ salon và thợ được phân công cùng chi nhánh mới được xem. Khi đủ điều kiện, khách quay thưởng; nhân viên xác nhận dùng quà.
+5. Khách xem ngày cắt, điểm, quà và ảnh của chính mình khi quyền ảnh còn hiệu lực. Ghi chú chỉ dành cho chủ salon và thợ được phân công cùng chi nhánh. Khi đủ điều kiện, khách quay thưởng; nhân viên xác nhận dùng quà.
 
 Nhiều khách quét cùng QR vẫn có yêu cầu riêng. Điểm, lịch sử và quà tách theo khách/salon;
 backend quyết định danh tính, quyền truy cập, cooldown và kết quả vòng quay.

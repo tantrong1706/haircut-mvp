@@ -127,7 +127,7 @@ describe("WebCustomerEntryPage", () => {
     expect(screen.getByText("Thứ 2–CN, 09:00–20:00")).toBeVisible();
     expect(screen.queryByText("123 Nguyễn Huệ")).not.toBeInTheDocument();
   });
-  it("shows concise photo permission without a count or optional wording", async () => {
+  it("shows clear optional photo permission without a default choice", async () => {
     render(<WebCustomerEntryPage onReady={vi.fn()} />);
     act(() => mocks.authListener?.({ uid: "uid-a" }));
 
@@ -135,25 +135,21 @@ describe("WebCustomerEntryPage", () => {
       name: "Cho phép salon chụp và lưu ảnh",
     });
     expect(permission).not.toBeChecked();
-    expect(
-      screen.queryByText(/tối đa 3 ảnh|không bắt buộc|Không chọn vẫn được tích điểm/iu),
-    ).not.toBeInTheDocument();
+    expect(screen.getByText(/Không chọn vẫn được tích điểm/iu)).toBeVisible();
     expect(screen.getByRole("link", { name: "Tìm hiểu về ảnh" })).toHaveAttribute(
       "href",
       "/privacy#photo-consent",
     );
   });
 
-  it("blocks a new point request without photo consent but keeps account access", async () => {
+  it("allows a new point request without photo consent", async () => {
     render(<WebCustomerEntryPage onReady={vi.fn()} />);
     act(() => mocks.authListener?.({ uid: "uid-a" }));
     await screen.findByRole("heading", { name: "Salon A" });
     expect(screen.getByRole("checkbox", { name: /Cho phép salon.*ảnh/i })).not.toBeChecked();
     await userEvent.click(screen.getByRole("button", { name: "Yêu cầu tích điểm" }));
-    expect(mocks.checkInWebCustomer).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert")).toHaveTextContent(/đồng ý.*ảnh/i);
-    await userEvent.click(screen.getByRole("button", { name: "Xem điểm, lịch sử và quà" }));
-    expect(mocks.getWebCustomerAccount).toHaveBeenCalledWith("salon-a");
+    expect(mocks.checkInWebCustomer).toHaveBeenCalledWith(qr, false);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("sends photo permission only after the customer selects it explicitly", async () => {

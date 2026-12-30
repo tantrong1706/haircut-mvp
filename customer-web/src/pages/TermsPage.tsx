@@ -21,7 +21,7 @@ export function TermsPage({ onBack, onNavigate }: Props = {}) {
         <BrandLogo />
         <p className="eyebrow">CH Haircut Salon</p>
         <h1>Điều khoản sử dụng</h1>
-        <p className="muted">Cập nhật: 29/10/2026</p>
+        <p className="muted">Cập nhật: 23/12/2026</p>
       </header>
 
       <div className="panel privacy-content">
@@ -61,7 +61,8 @@ export function TermsPage({ onBack, onNavigate }: Props = {}) {
           Nhân viên chỉ được lưu ảnh kiểu tóc khi khách đã đồng ý. Ghi chú và ảnh phải phục vụ trực
           tiếp cho lần cắt tóc, không được dùng cho mục đích khác hoặc chứa nội dung không phù hợp.
           Ảnh và ghi chú có thể được lưu trước khi xác nhận cộng điểm hoặc bổ sung vào lượt cắt gần nhất đã hoàn tất.
-          Đây là hồ sơ nội bộ dành cho chủ salon và nhân viên được phân quyền, không hiển thị trong lịch sử của khách.
+          Ghi chú chỉ dành cho chủ salon và nhân viên được phân quyền. Khách đã đăng nhập có thể xem ảnh của chính mình trong Lịch sử khi ảnh được lưu với sự đồng ý và quyền ảnh còn hiệu lực.
+          Việc từ chối lưu ảnh không cản trở yêu cầu tích điểm từ QR; nhân viên vẫn xác nhận điểm.
         </p>
 
         <h2>6. Dữ liệu cá nhân</h2>
